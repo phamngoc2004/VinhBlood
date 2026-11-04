@@ -1,0 +1,426 @@
+@*
+    VinhBlood - Cổng thông tin & Quản lý Hiến máu tình nguyện Trường Đại học Vinh
+    Thiết kế chuẩn CSDL VinhBlood: tb_Setting, tb_Menu, tb_Campaign, tb_BloodType, tb_Stock, tb_Chat, tb_Gift
+*@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " - " : "")VinhBlood | Hiến Máu Tình Nguyện - Trường Đại Học Vinh</title>
+    <meta name="description" content="Hệ thống đăng ký và quản lý hiến máu tình nguyện Trường Đại học Vinh. Một giọt máu cho đi - Một cuộc đời ở lại." />
+    <meta name="keywords" content="hiến máu đại học vinh, VinhBlood, giọt hồng đại học vinh, hiến máu tình nguyện, ngân hàng máu nghệ an" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="~/assets/img/logo-clb.jpg" />
+    <link rel="apple-touch-icon" href="~/assets/img/logo-clb.jpg" />
+
+    <!-- Google Fonts: Be Vietnam Pro (Chuẩn tiếng Việt đẹp nhất) & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Vendor CSS Files -->
+    <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
+
+    <!-- VinhBlood Main CSS -->
+    <link href="~/assets/css/main.css" rel="stylesheet" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+    <!-- TOPBAR: THÔNG TIN LIÊN HỆ & THAY CỔNG QUẢN TRỊ BẰNG ĐĂNG KÝ / ĐĂNG NHẬP -->
+    <div class="vb-topbar d-none d-lg-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-4">
+                <span>
+                    <i class="bi bi-geo-alt-fill me-1"></i> 182 Lê Duẩn, TP. Vinh, Nghệ An (Trường Đại học Vinh)
+                </span>
+                <span>
+                    <i class="bi bi-telephone-fill me-1"></i> Hotline: <a href="tel:02381234567" class="fw-bold">0238 123 4567</a>
+                </span>
+                <span>
+                    <i class="bi bi-envelope-fill me-1"></i> <a href="mailto:contact@vinhblood.vn">contact@vinhblood.vn</a>
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="vb-topbar-badge">
+                    <i class="bi bi-heart-pulse-fill"></i> Giọt hồng Đại học Vinh
+                </span>
+                <a href="https://facebook.com/vinhblood" target="_blank" title="Fanpage Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="#" title="Kênh Youtube"><i class="bi bi-youtube"></i></a>
+                <span class="text-white-50">|</span>
+                
+                <!-- Thay thế nút Cổng Quản Trị bằng Đăng nhập / Đăng ký (Trang Quản trị được tích hợp an toàn bên trong Modal) -->
+                <a href="#authModal" data-bs-toggle="modal" class="fw-semibold">
+                    <i class="bi bi-person-fill-lock me-1"></i> Đăng nhập / Đăng ký
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER / NAVIGATION (DỰA TRÊN TB_MENU & YÊU CẦU MENU MỚI) -->
+    <header class="vb-header">
+        <div class="container d-flex align-items-center justify-content-between">
+
+            <!-- LOGO CLB VẬN ĐỘNG HIẾN MÁU TRƯỜNG ĐẠI HỌC VINH -->
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="vb-brand me-3">
+                <div class="vb-brand-icon-wrap">
+                    <img src="~/assets/img/logo-clb.jpg" alt="Logo CLB Vận Động Hiến Máu ĐH Vinh" class="vb-logo-img" />
+                </div>
+                <div class="vb-brand-info">
+                    <h1>VinhBlood</h1>
+                    <span>CLB HIẾN MÁU ĐH VINH</span>
+                </div>
+            </a>
+
+            <!-- NAV MENU CHÍNH: HIỂN THỊ ĐỘNG TỪ BẢNG tb_Menu QUA VIEWCOMPONENT -->
+            <nav class="vb-navmenu d-none d-lg-block">
+                <ul>
+                    @await Component.InvokeAsync("MenuTop")
+                </ul>
+            </nav>
+
+            <!-- CALL TO ACTION & NÚT ĐĂNG NHẬP / ĐĂNG KÝ -->
+            <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-2">
+                <a href="#register-section" class="btn-vb-primary d-none d-sm-inline-flex">
+                    <i class="bi bi-heart-fill"></i> Đăng Ký Hiến Máu
+                </a>
+
+                <!-- Nút mở Modal Đăng nhập / Đăng ký -->
+                <button class="btn btn-outline-danger rounded-circle p-2" type="button" data-bs-toggle="modal" data-bs-target="#authModal" title="Đăng nhập / Đăng ký tài khoản">
+                    <i class="bi bi-person-circle fs-5"></i>
+                </button>
+
+                <i class="mobile-nav-toggle d-lg-none bi bi-list fs-2 text-dark ms-2 cursor-pointer"></i>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- THANH TRẠNG THÁI KHO MÁU (TB_STOCK LIVE TICKER) -->
+    <div class="vb-stock-ticker">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-danger me-2"><i class="bi bi-bell-fill"></i> Tình trạng kho máu ĐH Vinh:</span>
+                <span class="d-none d-md-inline text-muted me-2 small">Cập nhật theo dữ liệu thực tế:</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center my-1 gap-1">
+                <span class="stock-pill"><span class="stock-badge-dot"></span> O+: <strong>526 ml</strong></span>
+                <span class="stock-pill low" title="Nhóm máu đang khan hiếm!"><span class="stock-badge-dot"></span> O-: <strong>45 ml ⚠️ Cần gấp</strong></span>
+                <span class="stock-pill"><span class="stock-badge-dot"></span> A+: <strong>382 ml</strong></span>
+                <span class="stock-pill"><span class="stock-badge-dot"></span> B+: <strong>245 ml</strong></span>
+                <span class="stock-pill low" title="Nhóm máu đang khan hiếm!"><span class="stock-badge-dot"></span> AB-: <strong>18 ml ⚠️ Cần gấp</strong></span>
+            </div>
+            <div>
+                <a href="#register-section" class="text-danger fw-bold text-decoration-none small">
+                    <i class="bi bi-arrow-right-circle-fill"></i> Tiếp máu ngay
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN BODY -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- FLOATING CHATBOT WIDGET (TB_CHAT) -->
+    <div class="vb-chat-widget-btn" data-bs-toggle="modal" data-bs-target="#chatAiModal" title="VinhBlood AI Assistant - Trợ lý hiến máu 24/7">
+        <i class="bi bi-chat-heart-fill"></i>
+        <span class="vb-chat-badge" title="Đang trực tuyến"></span>
+    </div>
+
+    <!-- MODAL CHATBOT AI (TB_CHAT SIMULATION) -->
+    <div class="modal fade" id="chatAiModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-danger text-white">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-white text-danger rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:38px; height:38px;">
+                            <i class="bi bi-robot fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="modal-title mb-0 fw-bold">VinhBlood AI Assistant</h6>
+                            <small class="text-white-50"><i class="bi bi-circle-fill text-success" style="font-size:8px;"></i> Sẵn sàng hỗ trợ sinh viên ĐH Vinh</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3" id="chatMessages" style="min-height: 340px; max-height: 420px; background-color: #f8fafc;">
+                    <div class="d-flex gap-2 mb-3">
+                        <div class="bg-danger text-white rounded-circle p-1 d-flex align-items-center justify-content-center flex-shrink-0" style="width:30px; height:30px; font-size:12px;">AI</div>
+                        <div class="bg-white p-3 rounded-3 shadow-sm border" style="max-width: 80%;">
+                            <p class="mb-1 text-dark small">Xin chào! Em là <strong>VinhBlood AI</strong>. Bạn cần hỗ trợ thông tin gì về hoạt động hiến máu tại Trường Đại học Vinh hôm nay ạ?</p>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Điều kiện hiến máu là gì?'; document.getElementById('chatSendBtn').click();">Điều kiện hiến máu?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Chiến dịch sắp tới ở đâu?'; document.getElementById('chatSendBtn').click();">Chiến dịch sắp tới?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Hiến máu xong nhận quà gì?'; document.getElementById('chatSendBtn').click();">Chế độ quà tặng?</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer p-2 bg-white border-top">
+                    <div class="input-group">
+                        <input type="text" id="chatInput" class="form-control border-danger-subtle" placeholder="Nhập câu hỏi của bạn tại đây...">
+                        <button class="btn btn-danger" id="chatSendBtn" type="button"><i class="bi bi-send-fill"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL ĐĂNG NHẬP / ĐĂNG KÝ & CỔNG QUẢN TRỊ VIÊN BẢO MẬT (AUTH MODAL)
+         =================================================================== -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-danger text-white py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-lock-fill fs-4"></i>
+                        <h5 class="modal-title fw-bold mb-0" id="authModalLabel">Cổng Xác Thực Hệ Thống VinhBlood</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Nav Tabs: Đăng nhập Sinh viên, Đăng ký, Cán bộ Quản trị -->
+                    <ul class="nav nav-pills nav-fill vb-auth-nav mb-4 gap-1 p-1 bg-light rounded-3" id="authTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active py-2" id="tab-login" data-bs-toggle="pill" data-bs-target="#pills-login" type="button" role="tab">
+                                <i class="bi bi-person-fill me-1"></i> Sinh Viên
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-2" id="tab-register" data-bs-toggle="pill" data-bs-target="#pills-register" type="button" role="tab">
+                                <i class="bi bi-person-plus-fill me-1"></i> Đăng Ký
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-2 text-danger" id="tab-admin" data-bs-toggle="pill" data-bs-target="#pills-admin" type="button" role="tab">
+                                <i class="bi bi-key-fill me-1"></i> Quản Trị Viên
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="authTabContent">
+                        
+                        <!-- TAB 1: ĐĂNG NHẬP SINH VIÊN / TÌNH NGUYỆN VIÊN -->
+                        <div class="tab-pane fade show active" id="pills-login" role="tabpanel">
+                            <form onsubmit="event.preventDefault(); alert('Đăng nhập thành công với vai trò Người hiến máu!'); $('#authModal').modal('hide');">
+                                <div class="mb-3">
+                                    <label class="form-label">Mã sinh viên hoặc Email / SĐT</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                        <input type="text" class="form-control" placeholder="sinhvien01 hoặc SV001" required value="sinhvien01" />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                        <input type="password" class="form-control" placeholder="Nhập mật khẩu" required value="123456" />
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="rememberMe" checked />
+                                        <label class="form-check-label small" for="rememberMe">Ghi nhớ đăng nhập</label>
+                                    </div>
+                                    <a href="#" class="small text-danger">Quên mật khẩu?</a>
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng Nhập
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- TAB 2: ĐĂNG KÝ THÀNH VIÊN -->
+                        <div class="tab-pane fade" id="pills-register" role="tabpanel">
+                            <form onsubmit="event.preventDefault(); alert('Đăng ký tài khoản thành công!'); $('#authModal').modal('hide');">
+                                <div class="mb-3">
+                                    <label class="form-label">Họ và tên</label>
+                                    <input type="text" class="form-control" placeholder="Nguyễn Văn A" required />
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Mã sinh viên</label>
+                                        <input type="text" class="form-control" placeholder="SV..." />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <input type="tel" class="form-control" placeholder="0912..." required />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu đăng ký</label>
+                                    <input type="password" class="form-control" placeholder="Tối thiểu 6 ký tự" required />
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold">
+                                    <i class="bi bi-check2-circle me-1"></i> Hoàn Tất Đăng Ký
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- TAB 3: CÁN BỘ QUẢN TRỊ (ADMIN GATEWAY) -->
+                        <div class="tab-pane fade" id="pills-admin" role="tabpanel">
+                            <div class="alert alert-danger-subtle text-danger small mb-3 border-danger-subtle">
+                                <i class="bi bi-shield-exclamation me-1"></i> Khu vực dành riêng cho Quản trị viên và Nhân viên phân công điều phối nguồn máu.
+                            </div>
+                            <form method="get" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                                <div class="mb-3">
+                                    <label class="form-label">Tài khoản Quản trị viên</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                                        <input type="text" class="form-control" placeholder="admin hoặc staff01" required value="admin" />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Mật khẩu bảo mật</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                        <input type="password" class="form-control" placeholder="Nhập mật khẩu" required value="123456" />
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-dark w-100 py-2 rounded-pill fw-bold">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Truy Cập Bảng Điều Khiển Admin
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÔNG BÁO ĐĂNG KÝ THÀNH CÔNG -->
+    <div class="modal fade" id="regSuccessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-body p-4" id="regSuccessBody"></div>
+                <div class="modal-footer border-0 pt-0 justify-content-center">
+                    <button type="button" class="btn btn-danger px-4 rounded-pill" data-bs-dismiss="modal">Đã Hiểu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER TRƯỜNG ĐẠI HỌC VINH (DỰA TRÊN TB_SETTING, TB_CAMPAIGN) -->
+    <footer class="vb-footer">
+        <div class="container pb-5">
+            <div class="row gy-4">
+                
+                <!-- Cột 1: Thông tin VinhBlood & ĐH Vinh -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="vb-brand-icon-wrap" style="width: 48px; height: 48px; border-radius: 12px; padding: 2px; background: #ffffff;">
+                            <img src="~/assets/img/logo-clb.jpg" alt="VinhBlood Logo" class="w-100 h-100" style="object-fit: contain;" />
+                        </div>
+                        <h4 class="text-white fw-bold mb-0">VinhBlood</h4>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        Cổng thông tin và đăng ký hiến máu tình nguyện Trường Đại học Vinh. Kết nối tấm lòng nhân ái của sinh viên, cán bộ giảng viên và cộng đồng vì sự sống người bệnh.
+                    </p>
+                    <div class="d-flex flex-column gap-2 small text-secondary">
+                        <div><i class="bi bi-geo-alt-fill text-danger me-2"></i> 182 Lê Duẩn, Phường Bến Thủy, TP. Vinh, Nghệ An</div>
+                        <div><i class="bi bi-telephone-fill text-danger me-2"></i> Hotline: 0238 123 4567</div>
+                        <div><i class="bi bi-envelope-fill text-danger me-2"></i> Email: contact@vinhblood.vn</div>
+                        <div><i class="bi bi-clock-fill text-danger me-2"></i> Thời gian: Thứ 2 - Thứ 7 (07:30 - 17:00)</div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="https://facebook.com/vinhblood" target="_blank" class="btn btn-sm btn-outline-light rounded-circle"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle"><i class="bi bi-youtube"></i></a>
+                        <a href="#" class="btn btn-sm btn-outline-light rounded-circle"><i class="bi bi-tiktok"></i></a>
+                        <a href="mailto:contact@vinhblood.vn" class="btn btn-sm btn-outline-light rounded-circle"><i class="bi bi-envelope"></i></a>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Các chiến dịch nổi bật (tb_Campaign) -->
+                <div class="col-lg-3 col-md-6">
+                    <h5>Chiến Dịch Nổi Bật</h5>
+                    <ul class="vb-footer-links small">
+                        <li class="mb-3">
+                            <a href="#campaigns" class="fw-semibold text-white d-block">Giọt hồng Đại học Vinh</a>
+                            <span class="text-secondary"><i class="bi bi-calendar-event me-1"></i> 20/12/2025 | Hội trường A</span>
+                        </li>
+                        <li class="mb-3">
+                            <a href="#campaigns" class="fw-semibold text-white d-block">Xuân Yêu Thương</a>
+                            <span class="text-secondary"><i class="bi bi-calendar-event me-1"></i> 15/01/2026 | TT Hỗ trợ Sinh viên</span>
+                        </li>
+                        <li class="mb-3">
+                            <a href="#campaigns" class="fw-semibold text-white d-block">Tết Sẻ Chia</a>
+                            <span class="text-secondary"><i class="bi bi-calendar-event me-1"></i> 10/02/2026 | Sân vận động ĐH Vinh</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3: Dành cho người hiến máu (tb_Gift) -->
+                <div class="col-lg-2 col-md-6">
+                    <h5>Dành Cho Người Hiến Máu</h5>
+                    <ul class="vb-footer-links small">
+                        <li><a href="#about"><i class="bi bi-chevron-right me-1"></i> Điều kiện hiến máu</a></li>
+                        <li><a href="#process"><i class="bi bi-chevron-right me-1"></i> Quy trình 4 bước</a></li>
+                        <li><a href="#gifts"><i class="bi bi-chevron-right me-1"></i> Danh mục quà tặng</a></li>
+                        <li><a href="#blood-stock"><i class="bi bi-chevron-right me-1"></i> Tra cứu kho máu</a></li>
+                        <li><a href="#blog"><i class="bi bi-chevron-right me-1"></i> Tin tức hoạt động</a></li>
+                        <li><a href="#authModal" data-bs-toggle="modal"><i class="bi bi-chevron-right me-1"></i> Đăng nhập hệ thống</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4: Nhận thông báo (tb_Notify) & Đối tác -->
+                <div class="col-lg-3 col-md-6">
+                    <h5>Nhận Bản Tin Khẩn Cấp</h5>
+                    <p class="small text-secondary">
+                        Đăng ký nhận thông báo SMS/Email khi bệnh viện cần khẩn cấp nhóm máu của bạn.
+                    </p>
+                    <form class="mb-3" onsubmit="event.preventDefault(); alert('Cảm ơn bạn! Hệ thống đã ghi nhận thông tin nhận thông báo hiến máu khẩn cấp.'); this.reset();">
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-sm" placeholder="Email hoặc SĐT..." required />
+                            <button class="btn btn-danger btn-sm" type="submit">Đăng ký</button>
+                        </div>
+                    </form>
+                    <div>
+                        <span class="small text-white-50 d-block mb-2">Đơn vị phối hợp chuyên môn:</span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-secondary p-2">TT Huyết học - Truyền máu Nghệ An</span>
+                            <span class="badge bg-secondary p-2">Đoàn TN - Hội SV ĐH Vinh</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BẢN QUYỀN FOOTER -->
+        <div class="vb-footer-bottom">
+            <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <div>
+                    © 2026 <strong>VinhBlood</strong> - Cổng thông tin & Đăng ký hiến máu tình nguyện Trường Đại học Vinh.
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-secondary">Chính sách bảo mật</a>
+                    <a href="#" class="text-secondary">Điều khoản dịch vụ</a>
+                    <a href="#" class="text-secondary">Hỗ trợ kỹ thuật</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll Top -->
+    <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+    <!-- Vendor Scripts -->
+    <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/assets/js/main.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

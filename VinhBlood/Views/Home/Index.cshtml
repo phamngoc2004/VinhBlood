@@ -1,0 +1,1078 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<!-- ===================================================================
+     1. HERO BANNER SECTION (TB_SETTING: SiteTitle, HomeBannerTitle)
+     =================================================================== -->
+<section class="vb-hero position-relative">
+    <div class="vb-hero-blob vb-hero-blob-1"></div>
+    <div class="vb-hero-blob vb-hero-blob-2"></div>
+
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <span class="vb-hero-badge">
+                    <i class="bi bi-heart-pulse-fill text-danger"></i> Cổng thông tin Hiến máu tình nguyện ĐH Vinh
+                </span>
+                <h1 class="vb-hero-title">
+                    Một Giọt Máu Cho Đi<br />
+                    <span>Một Cuộc Đời Ở Lại</span>
+                </h1>
+                <p class="vb-hero-subtitle">
+                    Hãy cùng <strong>VinhBlood</strong> lan tỏa nghĩa cử cao đẹp, trao gửi niềm hy vọng và cứu sống những bệnh nhân đang cần máu tại các cơ sở y tế trên địa bàn Nghệ An và cả nước.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#register-section" class="btn-vb-primary fs-6">
+                        <i class="bi bi-heart-fill"></i> Đăng Ký Hiến Máu Ngay
+                    </a>
+                    <a href="#blood-stock" class="btn-vb-outline fs-6">
+                        <i class="bi bi-droplet-half"></i> Tra Cứu Kho Máu
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="vb-hero-visual text-center">
+                    <div class="vb-hero-main-card">
+                        <!-- Hình ảnh sinh viên ĐH Vinh và bác sĩ đang lấy máu an toàn -->
+                        <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1200&q=85" 
+                             alt="Bác sĩ đang lấy máu cho sinh viên Đại học Vinh" 
+                             class="vb-hero-img" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+
+                        <!-- Huy hiệu vị trí tổ chức tại ĐH Vinh -->
+                        <div class="vb-hero-img-overlay">
+                            <span class="badge bg-danger px-3 py-2 rounded-pill shadow-sm">
+                                <i class="bi bi-geo-alt-fill me-1"></i> Bàn lấy máu • Hội trường A - ĐH Vinh
+                            </span>
+                            <span class="badge bg-dark bg-opacity-75 px-3 py-2 rounded-pill text-white shadow-sm">
+                                <i class="bi bi-heart-pulse-fill text-danger me-1"></i> Bác sĩ & Sinh viên ĐH Vinh
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ nổi bật 1 -->
+                    <div class="vb-hero-floating-card vb-hero-card-1 d-none d-sm-flex">
+                        <div class="bg-danger text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <div class="text-start">
+                            <h6 class="mb-0 fw-bold text-dark">100% An Toàn</h6>
+                            <small class="text-muted">Trang thiết bị vô trùng chuẩn y khoa</small>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ nổi bật 2 -->
+                    <div class="vb-hero-floating-card vb-hero-card-2 d-none d-sm-flex">
+                        <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <i class="bi bi-award fs-4"></i>
+                        </div>
+                        <div class="text-start">
+                            <h6 class="mb-0 fw-bold text-dark">Chứng Nhận & Điểm Rèn Luyện</h6>
+                            <small class="text-muted">Cộng điểm rèn luyện cho SV ĐH Vinh</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- THỐNG KÊ 10.000+ TRẢI ĐỀU TRÁI - PHẢI, CĂN GIỮA VÀ VỪA KHUNG TRANG CHỦ -->
+        <div class="row mt-5 pt-3">
+            <div class="col-12">
+                <div class="vb-hero-stats-banner">
+                    <div class="row text-center align-items-center g-0">
+                        <div class="col-md-4 col-12 vb-stat-col border-end-md">
+                            <div class="vb-stat-content">
+                                <h3 class="vb-stat-num text-danger">10,000+</h3>
+                                <p class="vb-stat-desc">Lượt SV & Cán bộ Đại học Vinh</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12 vb-stat-col border-end-md">
+                            <div class="vb-stat-content">
+                                <h3 class="vb-stat-num text-danger">15,200+</h3>
+                                <p class="vb-stat-desc">Đơn vị máu tiếp nhận</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12 vb-stat-col">
+                            <div class="vb-stat-content">
+                                <h3 class="vb-stat-num text-danger">50+</h3>
+                                <p class="vb-stat-desc">Chiến dịch hiến máu thành công</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     2. ABOUT SECTION - GIỚI THIỆU PHONG TRÀO HIẾN MÁU ĐẠI HỌC VINH
+     =================================================================== -->
+<section id="about" class="vb-section vb-section-light">
+    <div class="container">
+        <div class="row align-items-stretch gy-5">
+            <!-- Cột hình ảnh: Tự động căng trọn vẹn chiều cao (h-100) khớp hoàn hảo với khung chữ bên cạnh -->
+            <div class="col-lg-6 d-flex flex-column">
+                <div class="vb-about-image-card">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=85" 
+                         class="vb-about-img" 
+                         alt="Hoạt động hiến máu tại Trường Đại học Vinh" 
+                         onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                    
+                    <div class="vb-about-badge">
+                        <h6><i class="bi bi-hospital text-danger me-2"></i>Đơn vị phối hợp chuyên môn</h6>
+                        <small>Trung tâm Huyết học - Truyền máu Nghệ An & Đoàn TN - Hội Sinh viên ĐH Vinh.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột thông tin chữ bên cạnh -->
+            <div class="col-lg-6 d-flex flex-column justify-content-center">
+                <span class="vb-section-subtitle">Về Chúng Tôi</span>
+                <h2 class="vb-section-title">Phong Trào Hiến Máu Tình Nguyện Trường Đại Học Vinh</h2>
+                <p class="text-muted mb-4">
+                    Trường Đại học Vinh là một trong những đơn vị dẫn đầu phong trào hiến máu nhân đạo tại khu vực Bắc Miền Trung. Hệ thống <strong>VinhBlood</strong> ra đời nhằm số hóa quy trình đăng ký, điều phối nguồn máu và chăm sóc người hiến máu nhanh chóng, minh bạch.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="vb-about-feature-box">
+                            <i class="bi bi-person-hearts text-danger fs-3 mb-2 d-block"></i>
+                            <h6 class="fw-bold text-dark mb-1">Kết Nối Yêu Thương</h6>
+                            <small class="text-muted">Thu hút đông đảo cán bộ, giảng viên và sinh viên các khoa tham gia sôi nổi.</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="vb-about-feature-box">
+                            <i class="bi bi-clipboard2-pulse text-danger fs-3 mb-2 d-block"></i>
+                            <h6 class="fw-bold text-dark mb-1">Kiểm Tra Sức Khỏe</h6>
+                            <small class="text-muted">Được xét nghiệm máu, đo huyết áp và tư vấn sức khỏe hoàn toàn miễn phí.</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="vb-about-feature-box">
+                            <i class="bi bi-gift text-danger fs-3 mb-2 d-block"></i>
+                            <h6 class="fw-bold text-dark mb-1">Quà Tặng & Bồi Dưỡng</h6>
+                            <small class="text-muted">Nhận quà lưu niệm độc quyền VinhBlood, suất ăn bồi dưỡng và hỗ trợ đi lại.</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="vb-about-feature-box">
+                            <i class="bi bi-clock-history text-danger fs-3 mb-2 d-block"></i>
+                            <h6 class="fw-bold text-dark mb-1">Bồi Hoàn Máu Miễn Phí</h6>
+                            <small class="text-muted">Được bồi hoàn lượng máu đã hiến tại các bệnh viện công lập trên toàn quốc.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     3. CHIẾN DỊCH HIẾN MÁU NỔI BẬT (TB_CAMPAIGN)
+     =================================================================== -->
+<section id="campaigns" class="vb-section">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Sự Kiện Sắp Diễn Ra</span>
+            <h2 class="vb-section-title">Chiến Dịch Hiến Máu Đại Học Vinh</h2>
+            <p class="vb-section-desc">
+                Chọn một chiến dịch phù hợp với lịch trình của bạn để chung tay hiến máu cứu người.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Chiến dịch 1: Giọt hồng Đại học Vinh -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vb-campaign-card">
+                    <div class="vb-campaign-thumb">
+                        <img src="https://images.unsplash.com/photo-1615461066841-6116e61058f4?auto=format&fit=crop&w=700&q=80" 
+                             alt="Chiến dịch Giọt hồng Đại học Vinh" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                        <span class="vb-campaign-status status-open">Đang mở đăng ký</span>
+                    </div>
+                    <div class="vb-campaign-body">
+                        <span class="vb-campaign-code">Mã: CD2025-01</span>
+                        <h4 class="vb-campaign-title">Giọt hồng Đại học Vinh</h4>
+                        <p class="small text-muted mb-3">
+                            Chương trình hiến máu tình nguyện quy mô lớn dành cho toàn thể sinh viên và người dân tại thành phố Vinh.
+                        </p>
+
+                        <div class="vb-campaign-meta">
+                            <div><i class="bi bi-calendar3"></i> <strong>Thời gian:</strong> 20/12/2025 (07:30 - 16:30)</div>
+                            <div><i class="bi bi-geo-alt"></i> <strong>Địa điểm:</strong> Hội trường A - ĐH Vinh</div>
+                            <div><i class="bi bi-bullseye"></i> <strong>Chỉ tiêu:</strong> 500 đơn vị máu</div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Tiến độ tiếp nhận</span>
+                                <span class="fw-bold text-danger">412 / 500 (82%)</span>
+                            </div>
+                            <div class="vb-progress">
+                                <div class="vb-progress-bar" style="width: 82%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="vb-campaign-footer text-center">
+                            <a href="#register-section" class="btn btn-outline-danger w-100 rounded-pill fw-semibold" onclick="document.getElementById('regCampaign').value='CD2025-01';">
+                                <i class="bi bi-pencil-square me-1"></i> Đăng Ký Tham Gia
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chiến dịch 2: Xuân Yêu Thương -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vb-campaign-card">
+                    <div class="vb-campaign-thumb">
+                        <img src="https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=700&q=80" 
+                             alt="Chiến dịch Xuân yêu thương" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-2.jpg';" />
+                        <span class="vb-campaign-status status-open">Đang mở đăng ký</span>
+                    </div>
+                    <div class="vb-campaign-body">
+                        <span class="vb-campaign-code">Mã: CD2026-01</span>
+                        <h4 class="vb-campaign-title">Xuân Yêu Thương 2026</h4>
+                        <p class="small text-muted mb-3">
+                            Chương trình hiến máu đầu năm mới, mang giọt máu ấm áp đến những người bệnh cần truyền máu dịp Tết.
+                        </p>
+
+                        <div class="vb-campaign-meta">
+                            <div><i class="bi bi-calendar3"></i> <strong>Thời gian:</strong> 15/01/2026 (07:30 - 16:30)</div>
+                            <div><i class="bi bi-geo-alt"></i> <strong>Địa điểm:</strong> TT Hỗ trợ Sinh viên - ĐH Vinh</div>
+                            <div><i class="bi bi-bullseye"></i> <strong>Chỉ tiêu:</strong> 300 đơn vị máu</div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Tiến độ tiếp nhận</span>
+                                <span class="fw-bold text-danger">145 / 300 (48%)</span>
+                            </div>
+                            <div class="vb-progress">
+                                <div class="vb-progress-bar" style="width: 48%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="vb-campaign-footer text-center">
+                            <a href="#register-section" class="btn btn-outline-danger w-100 rounded-pill fw-semibold" onclick="document.getElementById('regCampaign').value='CD2026-01';">
+                                <i class="bi bi-pencil-square me-1"></i> Đăng Ký Tham Gia
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chiến dịch 3: Tết Sẻ Chia -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vb-campaign-card">
+                    <div class="vb-campaign-thumb">
+                        <img src="https://images.unsplash.com/photo-1536856136534-bb679c52a9aa?auto=format&fit=crop&w=700&q=80" 
+                             alt="Chiến dịch Tết sẻ chia" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-3.jpg';" />
+                        <span class="vb-campaign-status status-draft">Sắp diễn ra</span>
+                    </div>
+                    <div class="vb-campaign-body">
+                        <span class="vb-campaign-code">Mã: CD2026-02</span>
+                        <h4 class="vb-campaign-title">Tết Sẻ Chia 2026</h4>
+                        <p class="small text-muted mb-3">
+                            Chiến dịch hiến máu vì cộng đồng trước kỳ nghỉ Tết Nguyên đán, chuẩn bị nguồn máu dự trữ điều trị.
+                        </p>
+
+                        <div class="vb-campaign-meta">
+                            <div><i class="bi bi-calendar3"></i> <strong>Thời gian:</strong> 10/02/2026 (07:30 - 16:30)</div>
+                            <div><i class="bi bi-geo-alt"></i> <strong>Địa điểm:</strong> Sân vận động ĐH Vinh</div>
+                            <div><i class="bi bi-bullseye"></i> <strong>Chỉ tiêu:</strong> 400 đơn vị máu</div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Kế hoạch chỉ tiêu</span>
+                                <span class="fw-bold text-muted">Chuẩn bị mở cổng</span>
+                            </div>
+                            <div class="vb-progress">
+                                <div class="vb-progress-bar bg-warning" style="width: 15%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="vb-campaign-footer text-center">
+                            <button class="btn btn-secondary w-100 rounded-pill fw-semibold" disabled>
+                                <i class="bi bi-clock me-1"></i> Sắp Mở Cổng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     4. KHO MÁU & TƯƠNG THÍCH NHÓM MÁU (TB_STOCK, TB_BLOODTYPE)
+     =================================================================== -->
+<section id="blood-stock" class="vb-section vb-section-light">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Ngân Hàng Máu Thời Gian Thực</span>
+            <h2 class="vb-section-title">Tình Trạng Kho Máu Đại Học Vinh</h2>
+            <p class="vb-section-desc">
+                Cập nhật lượng máu hiện có theo từng nhóm máu (tính theo đơn vị ml). Các nhóm máu ở mức thấp đang rất cần sự hỗ trợ của các bạn!
+            </p>
+        </div>
+
+        <div class="row g-3">
+            <!-- O+ -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card">
+                    <div class="vb-blood-type-badge">O+</div>
+                    <div class="vb-blood-amount">526 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Đầy đủ</span>
+                </div>
+            </div>
+            <!-- O- -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card is-low border-danger">
+                    <div class="vb-blood-type-badge bg-danger">O-</div>
+                    <div class="vb-blood-amount text-danger">45 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-warning"><i class="bi bi-exclamation-triangle me-1"></i> Cần gấp</span>
+                </div>
+            </div>
+            <!-- A+ -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card">
+                    <div class="vb-blood-type-badge">A+</div>
+                    <div class="vb-blood-amount">382 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Đầy đủ</span>
+                </div>
+            </div>
+            <!-- A- -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card">
+                    <div class="vb-blood-type-badge">A-</div>
+                    <div class="vb-blood-amount">60 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Ổn định</span>
+                </div>
+            </div>
+            <!-- B+ -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card">
+                    <div class="vb-blood-type-badge">B+</div>
+                    <div class="vb-blood-amount">245 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Đầy đủ</span>
+                </div>
+            </div>
+            <!-- B- -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card is-low border-danger">
+                    <div class="vb-blood-type-badge bg-danger">B-</div>
+                    <div class="vb-blood-amount text-danger">32 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-warning"><i class="bi bi-exclamation-triangle me-1"></i> Cần gấp</span>
+                </div>
+            </div>
+            <!-- AB+ -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card">
+                    <div class="vb-blood-type-badge">AB+</div>
+                    <div class="vb-blood-amount">115 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Ổn định</span>
+                </div>
+            </div>
+            <!-- AB- -->
+            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+                <div class="vb-blood-card is-low border-danger">
+                    <div class="vb-blood-type-badge bg-danger">AB-</div>
+                    <div class="vb-blood-amount text-danger">18 <small class="fs-6 text-muted">ml</small></div>
+                    <span class="vb-blood-status status-warning"><i class="bi bi-exclamation-triangle me-1"></i> Cần gấp</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <div class="alert alert-danger d-inline-flex align-items-center gap-2 px-4 py-3 rounded-4 shadow-sm border-0">
+                <i class="bi bi-megaphone-fill fs-4"></i>
+                <div class="text-start">
+                    <strong>Thông báo khẩn:</strong> Các nhóm máu âm (<strong>O-, B-, AB-</strong>) đang ở mức dự trữ tối thiểu. Kính mời quý thầy cô và các bạn sinh viên có nhóm máu này đăng ký tiếp máu khẩn cấp!
+                </div>
+                <a href="#register-section" class="btn btn-sm btn-danger ms-3 rounded-pill fw-bold text-nowrap">Đăng ký ngay</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     5. QUY TRÌNH HIẾN MÁU AN TOÀN (4 BƯỚC CHUẨN Y KHOA)
+     =================================================================== -->
+<section id="process" class="vb-section">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Chỉ Mất 15 - 20 Phút</span>
+            <h2 class="vb-section-title">Quy Trình Hiến Máu 4 Bước Chuẩn Y Khoa</h2>
+            <p class="vb-section-desc">
+                Quy trình tiếp nhận máu được thực hiện khép kín, an toàn tuyệt đối bởi các bác sĩ Trung tâm Huyết học - Truyền máu Nghệ An.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Bước 1 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="vb-process-step">
+                    <div class="vb-step-num">01</div>
+                    <div class="vb-step-icon">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Đăng Ký & Khám Sàng Lọc</h5>
+                    <p class="small text-muted mb-0">
+                        Điền phiếu đăng ký hiến máu, đo huyết áp, nhịp tim và được bác sĩ thăm khám tình trạng sức khỏe tổng quát.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bước 2 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="vb-process-step">
+                    <div class="vb-step-num">02</div>
+                    <div class="vb-step-icon">
+                        <i class="bi bi-droplet-half"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Xét Nghiệm Máu Nhanh</h5>
+                    <p class="small text-muted mb-0">
+                        Xét nghiệm nhanh nồng độ huyết sắc tố (Hb) và kiểm tra kháng nguyên virus cơ bản để đảm bảo máu đủ điều kiện hiến.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bước 3 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="vb-process-step">
+                    <div class="vb-step-num">03</div>
+                    <div class="vb-step-icon">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Tiếp Nhận Máu An Toàn</h5>
+                    <p class="small text-muted mb-0">
+                        Lấy từ 250ml đến 450ml máu bằng túi lấy máu chuyên dụng, kim tiêm vô trùng sử dụng duy nhất một lần (mất 5-10 phút).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bước 4 -->
+            <div class="col-lg-3 col-md-6">
+                <div class="vb-process-step">
+                    <div class="vb-step-num">04</div>
+                    <div class="vb-step-icon">
+                        <i class="bi bi-award"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Nghỉ Ngơi & Nhận Quà</h5>
+                    <p class="small text-muted mb-0">
+                        Nghỉ ngơi 10-15 phút, dùng trà đường, nhận Giấy chứng nhận hiến máu nhân đạo và các phần quà lưu niệm VinhBlood.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     6. QUÀ TẶNG & QUYỀN LỢI NGƯỜI HIẾN MÁU (TB_GIFT)
+     =================================================================== -->
+<section id="gifts" class="vb-section vb-section-light">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Tri Ân Người Hiến Máu</span>
+            <h2 class="vb-section-title">Danh Mục Quà Tặng & Quyền Lợi (tb_Gift)</h2>
+            <p class="vb-section-desc">
+                Người hiến máu thành công tại VinhBlood sẽ nhận được các gói quà tặng lưu niệm và quyền lợi sức khỏe theo quy định của Bộ Y tế.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- GIFT01 -->
+            <div class="col-lg-6">
+                <div class="vb-gift-card">
+                    <div class="vb-gift-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h5 class="fw-bold text-dark mb-0">Áo Lưu Niệm VinhBlood (GIFT01)</h5>
+                            <span class="badge bg-danger-subtle text-danger">Còn 500 cái</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Áo thun thể thao lưu niệm in biểu tượng Giọt hồng Đại học Vinh cao cấp, thoáng mát, ý nghĩa đồng hành.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIFT02 -->
+            <div class="col-lg-6">
+                <div class="vb-gift-card">
+                    <div class="vb-gift-icon">
+                        <i class="bi bi-cup-hot"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h5 class="fw-bold text-dark mb-0">Bình Nước Giữ Nhiệt VinhBlood (GIFT02)</h5>
+                            <span class="badge bg-danger-subtle text-danger">Còn 300 cái</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Bình nước cá nhân giữ nhiệt inox 304 in logo VinhBlood, dung tích 500ml tiện lợi cho sinh viên đi học.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIFT03 -->
+            <div class="col-lg-6">
+                <div class="vb-gift-card">
+                    <div class="vb-gift-icon">
+                        <i class="bi bi-umbrella"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h5 class="fw-bold text-dark mb-0">Ô Lưu Niệm VinhBlood (GIFT03)</h5>
+                            <span class="badge bg-danger-subtle text-danger">Còn 200 cái</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Ô che mưa nắng tự động gấp gọn tiện ích in thông điệp "Một giọt máu - Một cuộc đời".
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIFT04 -->
+            <div class="col-lg-6">
+                <div class="vb-gift-card">
+                    <div class="vb-gift-icon">
+                        <i class="bi bi-bag-heart"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h5 class="fw-bold text-dark mb-0">Túi Quà Sức Khỏe (GIFT04)</h5>
+                            <span class="badge bg-danger-subtle text-danger">Còn 400 suất</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Gói bồi bổ sức khỏe gồm viên sắt bổ máu, vitamin C tăng đề kháng, hộp sữa đặc và bánh ăn nhẹ sau hiến máu.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     7. FORM ĐĂNG KÝ HIẾN MÁU TRỰC TUYẾN (TB_REGISTER, TB_DONOR, TB_DEPARTMENT, TB_CLASS)
+     =================================================================== -->
+<section id="register-section" class="vb-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="vb-reg-card">
+                    <div class="vb-reg-header text-center">
+                        <h3 class="fw-bold mb-2 text-white">Phiếu Đăng Ký Hiến Máu Tình Nguyện</h3>
+                        <p class="mb-0 text-white-50">
+                            Vui lòng điền thông tin chính xác theo Căn cước công dân để hệ thống VinhBlood cấp mã hồ sơ trực tuyến.
+                        </p>
+                    </div>
+
+                    <div class="vb-reg-body">
+                        <form id="bloodDonationForm">
+                            
+                            <!-- Nhóm 1: Đối tượng người hiến máu -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Đối tượng hiến máu <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="donorTypeSelect" required>
+                                        <option value="Student" selected>Sinh viên Trường Đại học Vinh</option>
+                                        <option value="External">Cán bộ / Người ngoài trường</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Chọn chiến dịch hiến máu <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="regCampaign" required>
+                                        <option value="CD2025-01" selected>CD2025-01: Giọt hồng Đại học Vinh (20/12/2025 - Hội trường A)</option>
+                                        <option value="CD2026-01">CD2026-01: Xuân yêu thương (15/01/2026 - TT Hỗ trợ SV)</option>
+                                        <option value="CD2026-02">CD2026-02: Tết sẻ chia (10/02/2026 - Sân vận động ĐH Vinh)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 2: Thông tin sinh viên (nếu có) -->
+                            <div class="row g-3 mb-4 student-only-field">
+                                <div class="col-md-4">
+                                    <label class="form-label">Mã sinh viên <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" placeholder="Ví dụ: SV001, SV002..." />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Khoa / Viện đào tạo <span class="text-danger">*</span></label>
+                                    <select class="form-select">
+                                        <option value="CNTT" selected>Khoa Công nghệ thông tin</option>
+                                        <option value="KT">Khoa Kinh tế</option>
+                                        <option value="NN">Khoa Ngoại ngữ</option>
+                                        <option value="L">Khoa Luật</option>
+                                        <option value="SP">Khoa Sư phạm</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Lớp sinh hoạt <span class="text-danger">*</span></label>
+                                    <select class="form-select">
+                                        <option value="64A1" selected>Công nghệ thông tin 64A1</option>
+                                        <option value="64A2">Công nghệ thông tin 64A2</option>
+                                        <option value="63K1">Kinh tế 63K1</option>
+                                        <option value="64N1">Ngoại ngữ 64N1</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 3: Thông tin cá nhân -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" id="regFullName" class="form-control" placeholder="Nguyễn Văn A" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Ngày sinh <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" value="2004-05-12" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Giới tính <span class="text-danger">*</span></label>
+                                    <select class="form-select" required>
+                                        <option value="Male" selected>Nam</option>
+                                        <option value="Female">Nữ</option>
+                                        <option value="Other">Khác</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 4: Số điện thoại, CCCD & Email -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label class="form-label">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                    <input type="tel" id="regPhone" class="form-control" placeholder="0912 345 678" required />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Số Căn cước công dân (CCCD) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" placeholder="12 chữ số trên CCCD" required />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Email nhận giấy báo</label>
+                                    <input type="email" class="form-control" placeholder="name@vinhuni.edu.vn" />
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 5: Nhóm máu & Giờ hẹn hiến máu -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label class="form-label">Nhóm máu của bạn</label>
+                                    <select class="form-select">
+                                        <option value="">Chưa biết nhóm máu (Bác sĩ sẽ kiểm tra)</option>
+                                        <option value="O+">O dương (O+)</option>
+                                        <option value="O-">O âm (O-)</option>
+                                        <option value="A+">A dương (A+)</option>
+                                        <option value="A-">A âm (A-)</option>
+                                        <option value="B+">B dương (B+)</option>
+                                        <option value="B-">B âm (B-)</option>
+                                        <option value="AB+">AB dương (AB+)</option>
+                                        <option value="AB-">AB âm (AB-)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Khung giờ hẹn hiến máu <span class="text-danger">*</span></label>
+                                    <select class="form-select" required>
+                                        <option value="08:00">07:30 - 08:30 (Sáng sớm)</option>
+                                        <option value="09:00" selected>08:30 - 09:30 (Sáng)</option>
+                                        <option value="10:00">09:30 - 10:30 (Sáng)</option>
+                                        <option value="14:00">13:30 - 14:30 (Đầu chiều)</option>
+                                        <option value="15:00">14:30 - 16:00 (Chiều)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Chọn quà tặng lưu niệm mong muốn</label>
+                                    <select class="form-select">
+                                        <option value="GIFT01" selected>Áo lưu niệm VinhBlood</option>
+                                        <option value="GIFT02">Bình nước giữ nhiệt</option>
+                                        <option value="GIFT03">Ô lưu niệm VinhBlood</option>
+                                        <option value="GIFT04">Túi quà chăm sóc sức khỏe</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm 6: Ghi chú sức khỏe -->
+                            <div class="mb-4">
+                                <label class="form-label">Ghi chú sức khỏe hoặc lưu ý đặc biệt (nếu có)</label>
+                                <textarea class="form-control" rows="3" placeholder="Ví dụ: Đã từng hiến máu 2 lần, sức khỏe tốt..."></textarea>
+                            </div>
+
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required checked />
+                                <label class="form-check-label small text-muted" for="agreeTerms">
+                                    Tôi cam kết các thông tin khai báo trên là đúng sự thật, hiện không mắc các bệnh truyền nhiễm và sẵn sàng tham gia hiến máu tình nguyện.
+                                </label>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn-vb-primary fs-6 px-5 py-3">
+                                    <i class="bi bi-send-check-fill"></i> Xác Nhận Đăng Ký Hiến Máu
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     8. TIN TỨC & BLOG (TB_BLOG, TB_BLOGCATEGORY)
+     =================================================================== -->
+<section id="blog" class="vb-section vb-section-light">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Góc Chia Sẻ & Kiến Thức</span>
+            <h2 class="vb-section-title">Tin Tức & Hoạt Động Hiến Máu</h2>
+            <p class="vb-section-desc">
+                Cập nhật những thông tin y khoa bổ ích và những câu chuyện truyền cảm hứng từ các chiến dịch hiến máu tại Trường Đại học Vinh.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Blog 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vb-blog-card">
+                    <div class="vb-blog-thumb">
+                        <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=700&q=80" 
+                             alt="Những điều cần biết trước khi hiến máu" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-4.jpg';" />
+                    </div>
+                    <div class="vb-blog-body">
+                        <span class="vb-blog-badge">Kiến thức hiến máu</span>
+                        <h5 class="vb-blog-title">Những điều cần biết trước và sau khi tham gia hiến máu</h5>
+                        <p class="vb-blog-desc">
+                            Trước khi hiến máu, bạn nên ăn nhẹ, uống đủ nước và ngủ đủ giấc. Không nên sử dụng rượu bia hoặc thức khuya trước ngày hiến máu.
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center small text-muted pt-3 border-top mt-auto">
+                            <span><i class="bi bi-eye me-1"></i> 125 lượt xem</span>
+                            <span class="text-danger fw-semibold">Đọc chi tiết <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blog 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vb-blog-card">
+                    <div class="vb-blog-thumb">
+                        <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=700&q=80" 
+                             alt="Một lần hiến máu - Nhiều cuộc đời được cứu" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-5.jpg';" />
+                    </div>
+                    <div class="vb-blog-body">
+                        <span class="vb-blog-badge">Câu chuyện người hiến máu</span>
+                        <h5 class="vb-blog-title">Một lần hiến máu - Nhiều cuộc đời được hồi sinh kỳ diệu</h5>
+                        <p class="vb-blog-desc">
+                            Máu là món quà vô giá mà chưa có sản phẩm nhân tạo nào thay thế được. Sự đóng góp của mỗi bạn trẻ là chiếc phao cứu sinh cho người bệnh.
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center small text-muted pt-3 border-top mt-auto">
+                            <span><i class="bi bi-eye me-1"></i> 245 lượt xem</span>
+                            <span class="text-danger fw-semibold">Đọc chi tiết <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blog 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="vb-blog-card">
+                    <div class="vb-blog-thumb">
+                        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80" 
+                             alt="Chiến dịch Giọt hồng Đại học Vinh" 
+                             onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                    </div>
+                    <div class="vb-blog-body">
+                        <span class="vb-blog-badge">Tin tức hoạt động</span>
+                        <h5 class="vb-blog-title">Khởi động chiến dịch "Giọt hồng Đại học Vinh" năm học mới</h5>
+                        <p class="vb-blog-desc">
+                            Chiến dịch Giọt hồng Đại học Vinh được tổ chức nhằm lan tỏa tinh thần tương thân tương ái trong sinh viên và cán bộ giảng viên nhà trường.
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center small text-muted pt-3 border-top mt-auto">
+                            <span><i class="bi bi-eye me-1"></i> 380 lượt xem</span>
+                            <span class="text-danger fw-semibold">Đọc chi tiết <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     9. TESTIMONIALS - CẢM NHẬN NGƯỜI HIẾN MÁU (TB_DONOR: Nguyễn Văn An, Trần Thị Bình...)
+     =================================================================== -->
+<section id="testimonials" class="vb-section">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Sinh Viên Chia Sẻ</span>
+            <h2 class="vb-section-title">Cảm Nhận Người Hiến Máu Tiêu Biểu</h2>
+            <p class="vb-section-desc">
+                Cùng lắng nghe những suy nghĩ chân thật từ các bạn sinh viên đã nhiều lần tham gia phong trào hiến máu tình nguyện tại trường.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Người 1 -->
+            <div class="col-lg-4">
+                <div class="vb-testimonial-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="vb-testimonial-avatar bg-danger">
+                            AN
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-dark">Nguyễn Văn An</h6>
+                            <small class="text-muted">Sinh viên CNTT 64A1 • Nhóm máu O+</small>
+                        </div>
+                    </div>
+                    <p class="vb-testimonial-quote">
+                        "Lần đầu đi hiến máu mình cũng hồi hộp, nhưng các bác sĩ tại Trường Đại học Vinh hướng dẫn rất tận tình, quy trình êm ái và không hề đau. Cảm giác giọt máu của mình giúp được người khác thật sự rất hạnh phúc!"
+                    </p>
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
+                        <div class="text-danger small">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <span class="badge bg-danger-subtle text-danger fw-bold">Đã hiến 3 lần</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Người 2 -->
+            <div class="col-lg-4">
+                <div class="vb-testimonial-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="vb-testimonial-avatar bg-primary">
+                            BÌ
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-dark">Trần Thị Bình</h6>
+                            <small class="text-muted">Sinh viên CNTT 64A2 • Nhóm máu A+</small>
+                        </div>
+                    </div>
+                    <p class="vb-testimonial-quote">
+                        "Tham gia hiến máu không những được kiểm tra sức khỏe, nhận quà lưu niệm siêu xinh của VinhBlood mà còn được cộng điểm rèn luyện. Mình sẽ tiếp tục rủ các bạn cùng lớp tham gia các đợt tới."
+                    </p>
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
+                        <div class="text-danger small">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary fw-bold">Đã hiến 2 lần</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Người 3 -->
+            <div class="col-lg-4">
+                <div class="vb-testimonial-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="vb-testimonial-avatar bg-success">
+                            HO
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-dark">Lê Minh Hoàng</h6>
+                            <small class="text-muted">Sinh viên Kinh tế 63K1 • Nhóm máu B+</small>
+                        </div>
+                    </div>
+                    <p class="vb-testimonial-quote">
+                        "Là một sinh viên Đại học Vinh, việc hiến máu là trách nhiệm và niềm tự hào của tuổi trẻ. Website VinhBlood mới này rất tiện lợi, mình có thể theo dõi kho máu và đăng ký giờ hẹn trước không phải chờ đợi."
+                    </p>
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
+                        <div class="text-danger small">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success fw-bold">Đã hiến 4 lần</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     10. FAQ SECTION - CÂU HỎI THƯỜNG GẶP
+     =================================================================== -->
+<section id="faq" class="vb-section vb-section-light">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Giải Đáp Thắc Mắc</span>
+            <h2 class="vb-section-title">Câu Hỏi Thường Gặp Khi Hiến Máu</h2>
+            <p class="vb-section-desc">
+                Những thắc mắc phổ biến của các bạn sinh viên trước khi tham gia ngày hội hiến máu.
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion" id="faqAccordion">
+                    
+                    <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header" id="faq1">
+                            <button class="accordion-button fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1" aria-expanded="true">
+                                1. Hiến máu có ảnh hưởng xấu đến sức khỏe hay không?
+                            </button>
+                        </h2>
+                        <div id="collapse1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                <strong>Hoàn toàn không có hại.</strong> Lượng máu hiến (khoảng 350ml) chỉ chiếm khoảng 1/10 lượng máu trong cơ thể. Tủy xương sẽ được kích thích tái tạo lượng máu mới tươi trẻ hơn, giúp thúc đẩy quá trình lưu thông khí huyết.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header" id="faq2">
+                            <button class="accordion-button collapsed fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+                                2. Khoảng cách giữa 2 lần hiến máu liên tiếp là bao lâu?
+                            </button>
+                        </h2>
+                        <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Theo quy định của Bộ Y tế, khoảng cách tối thiểu giữa 2 lần hiến máu toàn phần là <strong>12 tuần (84 ngày)</strong> đối với cả nam và nữ để cơ thể phục hồi hoàn toàn các chỉ số hồng cầu.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header" id="faq3">
+                            <button class="accordion-button collapsed fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3">
+                                3. Người có hình xăm có được hiến máu tại Đại học Vinh không?
+                            </button>
+                        </h2>
+                        <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Người có hình xăm, xỏ khuyên tai/mũi vẫn được hiến máu bình thường nếu thời gian xăm đã <strong>qua 6 tháng</strong> tính đến ngày hiến máu và không có các biểu hiện viêm nhiễm.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header" id="faq4">
+                            <button class="accordion-button collapsed fw-bold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapse4">
+                                4. Sinh viên Đại học Vinh hiến máu được những quyền lợi gì?
+                            </button>
+                        </h2>
+                        <div id="collapse4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Sinh viên được cấp Giấy chứng nhận hiến máu tình nguyện, được <strong>cộng điểm rèn luyện</strong> học kỳ, nhận suất quà bồi dưỡng (áo thun/bình nước VinhBlood) và được bồi hoàn lại lượng máu tương đương khi chẳng may cần truyền máu tại bệnh viện.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================
+     11. LIÊN HỆ & BẢN ĐỒ TRƯỜNG ĐẠI HỌC VINH (TB_CONTACT, TB_SETTING)
+     =================================================================== -->
+<section id="contact" class="vb-section">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Thông Tin Kết Nối</span>
+            <h2 class="vb-section-title">Liên Hệ Với Ban Chỉ Đạo Hiến Máu ĐH Vinh</h2>
+            <p class="vb-section-desc">
+                Nếu bạn cần hỗ trợ, tư vấn sức khỏe hoặc đăng ký tổ chức hiến máu theo khoa, hãy gửi tin nhắn cho chúng tôi.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="p-4 bg-white rounded-4 border shadow-sm h-100">
+                    <h5 class="fw-bold text-dark mb-4">Văn Phòng Ban Chỉ Đạo</h5>
+                    
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div class="bg-danger text-white rounded-3 p-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                            <i class="bi bi-geo-alt-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Địa chỉ:</h6>
+                            <p class="small text-muted mb-0">Hội trường A / Trạm Y tế, Trường Đại học Vinh, 182 Lê Duẩn, TP. Vinh, Nghệ An</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div class="bg-danger text-white rounded-3 p-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                            <i class="bi bi-telephone-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Đường dây nóng:</h6>
+                            <p class="small text-muted mb-0"><a href="tel:02381234567" class="fw-bold text-danger">0238 123 4567</a> (Hỗ trợ 24/7)</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div class="bg-danger text-white rounded-3 p-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                            <i class="bi bi-envelope-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Hộp thư điện tử:</h6>
+                            <p class="small text-muted mb-0"><a href="mailto:contact@vinhblood.vn">contact@vinhblood.vn</a></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="fw-bold mb-2">Đơn vị chủ quản:</h6>
+                        <small class="text-muted d-block mb-1">• Đoàn Thanh niên - Hội Sinh viên Trường Đại học Vinh</small>
+                        <small class="text-muted d-block">• Câu lạc bộ Giọt Hồng Đại học Vinh</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="p-4 bg-white rounded-4 border shadow-sm">
+                    <h5 class="fw-bold text-dark mb-4">Gửi Câu Hỏi / Phản Hồi Cho VinhBlood</h5>
+                    
+                    <form onsubmit="event.preventDefault(); alert('Cảm ơn bạn! Ban tổ chức đã tiếp nhận tin nhắn và sẽ phản hồi qua số điện thoại/email sớm nhất.'); this.reset();">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Họ và tên của bạn <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" placeholder="Nguyễn Văn A" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" placeholder="0912 345 678" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email của bạn</label>
+                                <input type="email" class="form-control" placeholder="name@example.com" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Chủ đề cần hỏi <span class="text-danger">*</span></label>
+                                <select class="form-select" required>
+                                    <option value="Hỏi về lịch hiến máu" selected>Hỏi về lịch hiến máu chiến dịch</option>
+                                    <option value="Đăng ký người ngoài trường">Đăng ký người ngoài trường</option>
+                                    <option value="Quyền lợi & Điểm rèn luyện">Quyền lợi & Điểm rèn luyện</option>
+                                    <option value="Tra cứu chứng nhận">Tra cứu giấy chứng nhận hiến máu</option>
+                                    <option value="Khác">Chủ đề khác</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Nội dung câu hỏi / Góp ý <span class="text-danger">*</span></label>
+                                <textarea class="form-control" rows="4" placeholder="Nhập chi tiết thắc mắc của bạn..." required></textarea>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn-vb-primary px-4 py-2">
+                                    <i class="bi bi-send-fill me-1"></i> Gửi Tin Nhắn
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

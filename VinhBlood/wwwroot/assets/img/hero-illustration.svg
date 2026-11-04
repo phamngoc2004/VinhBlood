@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff1f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef233c" />
+      <stop offset="100%" stop-color="#d90429" />
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="600" height="450" rx="24" fill="url(#bgGrad)" />
+
+  <!-- Heart Pulse Line Background -->
+  <path d="M 50 250 L 150 250 L 180 200 L 210 290 L 240 180 L 270 270 L 300 250 L 550 250" 
+        fill="none" stroke="#fca5a5" stroke-width="3" stroke-dasharray="6,6" opacity="0.6" />
+
+  <!-- Blood Bag Graphic -->
+  <g transform="translate(180, 50)">
+    <!-- Tube -->
+    <path d="M 120 20 L 120 60" stroke="#ef4444" stroke-width="4" fill="none" />
+    <!-- Hook -->
+    <path d="M 110 10 C 110 0, 130 0, 130 10 L 130 20 L 110 20 Z" fill="#94a3b8" />
+    <!-- Bag Body -->
+    <rect x="50" y="50" width="140" height="200" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+    <path d="M 52 110 Q 120 125 188 110 L 188 230 Q 120 248 52 230 Z" fill="url(#redGrad)" opacity="0.9" />
+    <!-- Bag Label -->
+    <rect x="70" y="70" width="100" height="50" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+    <text x="120" y="92" font-family="'Poppins', sans-serif" font-weight="bold" font-size="14" fill="#d90429" text-anchor="middle">VINHBLOOD</text>
+    <text x="120" y="110" font-family="'Inter', sans-serif" font-weight="600" font-size="11" fill="#475569" text-anchor="middle">350 ML</text>
+    
+    <!-- Heart Icon inside Bag -->
+    <path d="M 120 160 C 105 140, 75 160, 120 200 C 165 160, 135 140, 120 160 Z" fill="#ffffff" />
+  </g>
+
+  <!-- Floating Droplets -->
+  <g transform="translate(420, 100)">
+    <path d="M 30 10 C 30 10, 10 35, 10 50 C 10 65, 20 75, 30 75 C 40 75, 50 65, 50 50 C 50 35, 30 10, 30 10 Z" fill="url(#redGrad)" />
+    <text x="30" y="55" font-family="'Poppins', sans-serif" font-weight="bold" font-size="13" fill="#ffffff" text-anchor="middle">A+</text>
+  </g>
+
+  <g transform="translate(80, 120)">
+    <path d="M 30 10 C 30 10, 10 35, 10 50 C 10 65, 20 75, 30 75 C 40 75, 50 65, 50 50 C 50 35, 30 10, 30 10 Z" fill="url(#redGrad)" />
+    <text x="30" y="55" font-family="'Poppins', sans-serif" font-weight="bold" font-size="13" fill="#ffffff" text-anchor="middle">O+</text>
+  </g>
+
+  <g transform="translate(450, 240)">
+    <path d="M 30 10 C 30 10, 10 35, 10 50 C 10 65, 20 75, 30 75 C 40 75, 50 65, 50 50 C 50 35, 30 10, 30 10 Z" fill="url(#redGrad)" />
+    <text x="30" y="55" font-family="'Poppins', sans-serif" font-weight="bold" font-size="13" fill="#ffffff" text-anchor="middle">B+</text>
+  </g>
+
+  <!-- Big Heart Card with Students -->
+  <g transform="translate(100, 310)">
+    <rect width="400" height="90" rx="16" fill="#ffffff" stroke="#f1f5f9" stroke-width="2" filter="drop-shadow(0 8px 16px rgba(0,0,0,0.06))" />
+    <circle cx="50" cy="45" r="24" fill="#fee2e2" />
+    <path d="M 50 35 C 44 28, 32 36, 50 52 C 68 36, 56 28, 50 35 Z" fill="#d90429" />
+    <text x="90" y="40" font-family="'Poppins', sans-serif" font-weight="bold" font-size="15" fill="#0f172a">Đại Học Vinh - Chung Tay Vì Sự Sống</text>
+    <text x="90" y="62" font-family="'Inter', sans-serif" font-weight="500" font-size="12" fill="#64748b">Hơn 10,000 lượt hiến máu nhân đạo từ giảng viên & sinh viên</text>
+  </g>
+</svg>

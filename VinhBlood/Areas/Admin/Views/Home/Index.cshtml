@@ -1,0 +1,400 @@
+﻿@{
+    ViewData["Title"] = "Tổng quan";
+}
+
+<div class="dashboard-page">
+    <div class="dashboard-heading">
+        <div>
+            <h2>Tổng quan hệ thống</h2>
+            <p>Theo dõi hoạt động hiến máu trong hệ thống VinhBlood.</p>
+        </div>
+
+        <a class="btn btn-primary-custom"
+           asp-area="Admin"
+           asp-controller="Campaigns"
+           asp-action="Index">
+            <i class="bi bi-plus-lg"></i>
+            Tạo chiến dịch
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-red">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <span>Tổng người hiến máu</span>
+                    <strong>2,845</strong>
+                    <small class="text-success">
+                        <i class="bi bi-arrow-up"></i>
+                        12.5% so với tháng trước
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-blue">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+                <div>
+                    <span>Lịch đăng ký tháng này</span>
+                    <strong>486</strong>
+                    <small class="text-success">
+                        <i class="bi bi-arrow-up"></i>
+                        8.2% so với tháng trước
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-orange">
+                    <i class="bi bi-droplet-fill"></i>
+                </div>
+                <div>
+                    <span>Đơn vị máu trong kho</span>
+                    <strong>1,268</strong>
+                    <small class="text-warning">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Cần bổ sung nhóm O-
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-green">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <div>
+                    <span>Ca hiến máu thành công</span>
+                    <strong>1,936</strong>
+                    <small class="text-success">
+                        <i class="bi bi-arrow-up"></i>
+                        18.7% so với tháng trước
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <div class="dashboard-card chart-card">
+                <div class="card-heading">
+                    <div>
+                        <h5>Lượt hiến máu</h5>
+                        <p>Thống kê số lượt hiến máu trong 7 tháng gần nhất</p>
+                    </div>
+
+                    <select class="form-select dashboard-select">
+                        <option>7 tháng gần nhất</option>
+                        <option>30 ngày gần nhất</option>
+                        <option>Năm 2025</option>
+                    </select>
+                </div>
+
+                <div class="chart-area">
+                    <div class="chart-y-axis">
+                        <span>500</span>
+                        <span>400</span>
+                        <span>300</span>
+                        <span>200</span>
+                        <span>100</span>
+                        <span>0</span>
+                    </div>
+
+                    <div class="bar-chart">
+                        <div class="chart-grid-line line-1"></div>
+                        <div class="chart-grid-line line-2"></div>
+                        <div class="chart-grid-line line-3"></div>
+                        <div class="chart-grid-line line-4"></div>
+                        <div class="chart-grid-line line-5"></div>
+
+                        <div class="bar-column">
+                            <div class="bar" style="height: 48%;"></div>
+                            <span>Tháng 6</span>
+                        </div>
+                        <div class="bar-column">
+                            <div class="bar" style="height: 62%;"></div>
+                            <span>Tháng 7</span>
+                        </div>
+                        <div class="bar-column">
+                            <div class="bar" style="height: 55%;"></div>
+                            <span>Tháng 8</span>
+                        </div>
+                        <div class="bar-column">
+                            <div class="bar" style="height: 73%;"></div>
+                            <span>Tháng 9</span>
+                        </div>
+                        <div class="bar-column">
+                            <div class="bar" style="height: 67%;"></div>
+                            <span>Tháng 10</span>
+                        </div>
+                        <div class="bar-column">
+                            <div class="bar" style="height: 86%;"></div>
+                            <span>Tháng 11</span>
+                        </div>
+                        <div class="bar-column">
+                            <div class="bar bar-current" style="height: 78%;"></div>
+                            <span>Tháng 12</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="dashboard-card blood-summary-card">
+                <div class="card-heading">
+                    <div>
+                        <h5>Tình trạng kho máu</h5>
+                        <p>Cập nhật hôm nay, 08:30</p>
+                    </div>
+                    <i class="bi bi-three-dots"></i>
+                </div>
+
+                <div class="blood-summary-list">
+                    <div class="blood-summary-item">
+                        <div class="blood-type blood-type-o">O</div>
+                        <div class="blood-progress">
+                            <div class="d-flex justify-content-between">
+                                <strong>Nhóm O</strong>
+                                <span>526 đơn vị</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: 82%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="blood-summary-item">
+                        <div class="blood-type blood-type-a">A</div>
+                        <div class="blood-progress">
+                            <div class="d-flex justify-content-between">
+                                <strong>Nhóm A</strong>
+                                <span>382 đơn vị</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-primary" style="width: 68%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="blood-summary-item">
+                        <div class="blood-type blood-type-b">B</div>
+                        <div class="blood-progress">
+                            <div class="d-flex justify-content-between">
+                                <strong>Nhóm B</strong>
+                                <span>245 đơn vị</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" style="width: 48%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="blood-summary-item">
+                        <div class="blood-type blood-type-ab">AB</div>
+                        <div class="blood-progress">
+                            <div class="d-flex justify-content-between">
+                                <strong>Nhóm AB</strong>
+                                <span>115 đơn vị</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" style="width: 28%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a class="view-all-link"
+                   asp-area="Admin"
+                   asp-controller="BloodUnits"
+                   asp-action="Index">
+                    Xem chi tiết kho máu
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="dashboard-card">
+                <div class="card-heading">
+                    <div>
+                        <h5>Lịch đăng ký gần đây</h5>
+                        <p>Các lịch hiến máu mới nhất trong hệ thống</p>
+                    </div>
+
+                    <a class="view-all-link"
+                       asp-area="Admin"
+                       asp-controller="Registrations"
+                       asp-action="Index">
+                        Xem tất cả
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Người hiến máu</th>
+                                <th>Nhóm máu</th>
+                                <th>Địa điểm</th>
+                                <th>Ngày đăng ký</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="donor-info">
+                                        <div class="donor-avatar donor-avatar-pink">NT</div>
+                                        <div>
+                                            <strong>Nguyễn Thị Trang</strong>
+                                            <small>trang.nguyen@email.com</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="blood-label">O+</span></td>
+                                <td>Bệnh viện Đa khoa tỉnh</td>
+                                <td>20/12/2025</td>
+                                <td><span class="status-badge status-pending">Chờ duyệt</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="donor-info">
+                                        <div class="donor-avatar donor-avatar-blue">LM</div>
+                                        <div>
+                                            <strong>Lê Minh Hoàng</strong>
+                                            <small>hoang.le@email.com</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="blood-label">A+</span></td>
+                                <td>Trung tâm VinhBlood</td>
+                                <td>20/12/2025</td>
+                                <td><span class="status-badge status-confirmed">Đã xác nhận</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="donor-info">
+                                        <div class="donor-avatar donor-avatar-green">PH</div>
+                                        <div>
+                                            <strong>Phạm Hoàng Nam</strong>
+                                            <small>nam.pham@email.com</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="blood-label">B-</span></td>
+                                <td>Bệnh viện Thành phố</td>
+                                <td>19/12/2025</td>
+                                <td><span class="status-badge status-completed">Hoàn tất</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="donor-info">
+                                        <div class="donor-avatar donor-avatar-orange">TH</div>
+                                        <div>
+                                            <strong>Trần Hoài Anh</strong>
+                                            <small>anh.tran@email.com</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="blood-label">AB+</span></td>
+                                <td>Trung tâm VinhBlood</td>
+                                <td>19/12/2025</td>
+                                <td><span class="status-badge status-cancelled">Đã hủy</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="dashboard-card campaign-card">
+                <div class="card-heading">
+                    <div>
+                        <h5>Chiến dịch sắp tới</h5>
+                        <p>Các chương trình đang được triển khai</p>
+                    </div>
+                </div>
+
+                <div class="campaign-item">
+                    <div class="campaign-date">
+                        <strong>24</strong>
+                        <span>THÁNG 12</span>
+                    </div>
+                    <div>
+                        <strong>Giọt hồng yêu thương</strong>
+                        <small>
+                            <i class="bi bi-geo-alt"></i>
+                            Trung tâm VinhBlood
+                        </small>
+                        <small>
+                            <i class="bi bi-people"></i>
+                            86 người đã đăng ký
+                        </small>
+                    </div>
+                </div>
+
+                <div class="campaign-item">
+                    <div class="campaign-date campaign-date-blue">
+                        <strong>28</strong>
+                        <span>THÁNG 12</span>
+                    </div>
+                    <div>
+                        <strong>Tết sẻ chia</strong>
+                        <small>
+                            <i class="bi bi-geo-alt"></i>
+                            Bệnh viện Đa khoa tỉnh
+                        </small>
+                        <small>
+                            <i class="bi bi-people"></i>
+                            54 người đã đăng ký
+                        </small>
+                    </div>
+                </div>
+
+                <div class="campaign-item">
+                    <div class="campaign-date campaign-date-green">
+                        <strong>05</strong>
+                        <span>THÁNG 01</span>
+                    </div>
+                    <div>
+                        <strong>Xuân tình nguyện</strong>
+                        <small>
+                            <i class="bi bi-geo-alt"></i>
+                            Bệnh viện Thành phố
+                        </small>
+                        <small>
+                            <i class="bi bi-people"></i>
+                            31 người đã đăng ký
+                        </small>
+                    </div>
+                </div>
+
+                <a class="view-all-link"
+                   asp-area="Admin"
+                   asp-controller="Campaigns"
+                   asp-action="Index">
+                    Quản lý chiến dịch
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

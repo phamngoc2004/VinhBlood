@@ -1,0 +1,1363 @@
+/* ===================================================================
+   VINHBLOOD - HỆ THỐNG QUẢN LÝ HIẾN MÁU TRƯỜNG ĐẠI HỌC VINH
+   Brand New Design System & Typography (Be Vietnam Pro & Plus Jakarta Sans)
+   =================================================================== */
+
+:root {
+    --vb-primary: #d90429;
+    --vb-primary-hover: #b00020;
+    --vb-primary-light: #ef233c;
+    --vb-primary-subtle: #fff1f2;
+    --vb-primary-border: #fecdd3;
+    
+    --vb-secondary: #0284c7;
+    --vb-secondary-hover: #0369a1;
+    --vb-secondary-subtle: #f0f9ff;
+    
+    --vb-accent: #f59e0b;
+    --vb-success: #10b981;
+    --vb-warning: #f59e0b;
+    --vb-danger: #ef4444;
+    
+    --vb-dark: #0f172a;
+    --vb-dark-card: #1e293b;
+    --vb-text-main: #334155;
+    --vb-text-muted: #64748b;
+    --vb-bg-light: #f8fafc;
+    --vb-white: #ffffff;
+    
+    --vb-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --vb-shadow-md: 0 10px 25px -5px rgba(217, 4, 41, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+    --vb-shadow-lg: 0 20px 35px -5px rgba(217, 4, 41, 0.12), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
+    --vb-shadow-glow: 0 0 25px rgba(217, 4, 41, 0.35);
+    
+    --vb-radius-sm: 8px;
+    --vb-radius-md: 14px;
+    --vb-radius-lg: 20px;
+    --vb-radius-full: 9999px;
+    
+    --vb-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base & Typography: Be Vietnam Pro siêu rõ nét, chuẩn dấu tiếng Việt */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    color: var(--vb-text-main);
+    background-color: var(--vb-white);
+    line-height: 1.68;
+    letter-spacing: -0.012em;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+    font-weight: 700;
+    color: var(--vb-dark);
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+}
+
+a {
+    color: var(--vb-primary);
+    text-decoration: none;
+    transition: var(--vb-transition);
+}
+
+a:hover {
+    color: var(--vb-primary-hover);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--vb-primary);
+}
+
+/* ===================================================================
+   TOPBAR
+   =================================================================== */
+.vb-topbar {
+    background: linear-gradient(135deg, #991b1b 0%, #d90429 100%);
+    color: #ffffff;
+    font-size: 0.84rem;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.vb-topbar a {
+    color: #fee2e2;
+    text-decoration: none;
+}
+
+.vb-topbar a:hover {
+    color: #ffffff;
+}
+
+.vb-topbar-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 3px 12px;
+    border-radius: var(--vb-radius-full);
+    font-weight: 600;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* ===================================================================
+   HEADER & LOGO CỰC ĐẸP (KHÔNG DÍNH CHỮ, TRÌNH BÀY ĐẲNG CẤP)
+   =================================================================== */
+.vb-header {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    transition: var(--vb-transition);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding: 9px 0;
+}
+
+.vb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.vb-brand-icon-wrap {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(217, 4, 41, 0.15);
+    border: 1.5px solid #fee2e2;
+    padding: 2px;
+    transition: var(--vb-transition);
+}
+
+.vb-brand:hover .vb-brand-icon-wrap {
+    transform: scale(1.05);
+    border-color: var(--vb-primary);
+    box-shadow: 0 6px 18px rgba(217, 4, 41, 0.22);
+}
+
+.vb-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+}
+
+.vb-brand-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.vb-brand-info h1 {
+    font-size: 1.55rem;
+    margin: 0;
+    line-height: 1.1;
+    font-weight: 800;
+    background: linear-gradient(135deg, #b91c1c 0%, #d90429 60%, #ef233c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.6px;
+    white-space: nowrap;
+}
+
+.vb-brand-info span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #64748b;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+/* ===================================================================
+   NAVIGATION MENU (CHỐNG DÍNH CHỮ, DROPDOWN CHỈ HIỆN KHI BẤM VÀO)
+   =================================================================== */
+.vb-navmenu {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.vb-navmenu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.vb-navmenu > ul > li {
+    position: relative;
+    white-space: nowrap;
+}
+
+.vb-navmenu a, 
+.vb-navmenu a:focus {
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.94rem;
+    padding: 8px 14px;
+    border-radius: var(--vb-radius-full);
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: var(--vb-transition);
+    text-decoration: none;
+}
+
+.vb-navmenu a i {
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.vb-navmenu a:hover,
+.vb-navmenu a.active {
+    color: var(--vb-primary) !important;
+    background-color: var(--vb-primary-subtle);
+}
+
+/* DROPDOWN MENU "HIẾN MÁU" - MẶC ĐỊNH ẨN HOÀN TOÀN, CHỈ HIỆN KHI CLICK */
+.vb-navmenu .dropdown {
+    position: relative;
+}
+
+.vb-navmenu .dropdown-toggle::after {
+    margin-left: 6px;
+    vertical-align: 0.15em;
+    transition: transform 0.2s ease;
+}
+
+.vb-navmenu .dropdown.show .dropdown-toggle::after {
+    transform: rotate(180deg);
+}
+
+/* Đảm bảo tuyệt đối KHÔNG tự động bung ra khi chưa click */
+.vb-navmenu .dropdown-menu {
+    display: none !important;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid var(--vb-primary-border);
+    border-radius: var(--vb-radius-md);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(217, 4, 41, 0.06);
+    padding: 8px;
+    min-width: 210px;
+    background: #ffffff;
+    z-index: 1050;
+    margin: 0;
+    flex-direction: column; /* Dàn theo hàng dọc chuẩn chỉ */
+}
+
+/* Chỉ hiển thị khi có class .show do người dùng nhấn chuột */
+.vb-navmenu .dropdown-menu.show {
+    display: flex !important;
+    animation: vbDropdownPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes vbDropdownPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -6px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+.vb-navmenu .dropdown-item {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--vb-transition);
+    white-space: nowrap;
+}
+
+.vb-navmenu .dropdown-item:hover {
+    background-color: var(--vb-primary-subtle);
+    color: var(--vb-primary) !important;
+    transform: translateX(3px);
+}
+
+/* ===================================================================
+   BUTTONS
+   =================================================================== */
+.btn-vb-primary {
+    background: linear-gradient(135deg, var(--vb-primary) 0%, var(--vb-primary-light) 100%);
+    color: #ffffff !important;
+    font-weight: 600;
+    padding: 9px 20px;
+    border-radius: var(--vb-radius-full);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(217, 4, 41, 0.35);
+    transition: var(--vb-transition);
+}
+
+.btn-vb-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(217, 4, 41, 0.45);
+    background: linear-gradient(135deg, var(--vb-primary-hover) 0%, var(--vb-primary) 100%);
+}
+
+.btn-vb-outline {
+    background: transparent;
+    color: var(--vb-primary) !important;
+    border: 1.5px solid var(--vb-primary);
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: var(--vb-radius-full);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: var(--vb-transition);
+}
+
+.btn-vb-outline:hover {
+    background-color: var(--vb-primary-subtle);
+    border-color: var(--vb-primary-hover);
+}
+
+/* ===================================================================
+   BLOOD STOCK TICKER (TB_STOCK)
+   =================================================================== */
+.vb-stock-ticker {
+    background: #fff1f2;
+    border-bottom: 1px solid #fecdd3;
+    padding: 8px 0;
+    font-size: 0.85rem;
+}
+
+.stock-pill {
+    background: #ffffff;
+    border: 1px solid #fca5a5;
+    padding: 3px 12px;
+    border-radius: var(--vb-radius-full);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #991b1b;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: var(--vb-transition);
+}
+
+.stock-pill.low {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+}
+
+.stock-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.stock-pill.low .stock-badge-dot {
+    background: #ef4444;
+    animation: vbBlink 1.5s infinite;
+}
+
+@keyframes vbBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ===================================================================
+   HERO BANNER SECTION
+   =================================================================== */
+.vb-hero {
+    position: relative;
+    padding: 70px 0 90px;
+    background: linear-gradient(135deg, #fff5f5 0%, #ffffff 50%, #eff6ff 100%);
+    overflow: hidden;
+}
+
+.vb-hero-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.vb-hero-blob-1 {
+    width: 450px;
+    height: 450px;
+    background: rgba(217, 4, 41, 0.08);
+    top: -100px;
+    right: -100px;
+}
+
+.vb-hero-blob-2 {
+    width: 350px;
+    height: 350px;
+    background: rgba(2, 132, 199, 0.08);
+    bottom: -50px;
+    left: -100px;
+}
+
+.vb-hero-badge {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 6px 16px;
+    border-radius: var(--vb-radius-full);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #fecdd3;
+}
+
+.vb-hero-title {
+    font-size: 3.2rem;
+    line-height: 1.22;
+    font-weight: 800;
+    color: var(--vb-dark);
+    margin-bottom: 20px;
+}
+
+.vb-hero-title span {
+    background: linear-gradient(135deg, var(--vb-primary) 0%, #b91c1c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.vb-hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--vb-text-muted);
+    margin-bottom: 35px;
+    max-width: 580px;
+}
+
+.vb-hero-stats {
+    display: flex;
+    gap: 30px;
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.vb-hero-stat-item h3 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--vb-primary);
+    margin-bottom: 2px;
+}
+
+.vb-hero-stat-item p {
+    font-size: 0.85rem;
+    color: var(--vb-text-muted);
+    margin: 0;
+    font-weight: 500;
+}
+
+/* ===================================================================
+   KHỐI THỐNG KÊ 10.000+ TRẢI ĐỀU TRÁI PHẢI, CĂN GIỮA, VỪA KHUNG VÀ ĐẲNG CẤP
+   =================================================================== */
+.vb-hero-stats-banner {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(217, 4, 41, 0.08), 0 4px 16px rgba(15, 23, 42, 0.04);
+    border: 1.5px solid #fee2e2;
+    padding: 28px 40px;
+    width: 100%;
+    transition: var(--vb-transition);
+}
+
+.vb-hero-stats-banner:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 45px rgba(217, 4, 41, 0.14);
+    border-color: #fca5a5;
+}
+
+.vb-stat-col {
+    padding: 12px 24px;
+}
+
+.vb-stat-col.border-end-md {
+    border-right: 1.5px solid #fee2e2;
+}
+
+.vb-stat-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.vb-stat-num, .vb-stat-number {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--vb-primary) !important;
+    margin-bottom: 6px;
+    letter-spacing: -0.8px;
+}
+
+.vb-stat-desc {
+    font-size: 1.02rem;
+    color: #475569;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.35;
+}
+
+@media (max-width: 991px) {
+    .vb-hero-stats-banner {
+        padding: 24px 20px;
+    }
+    .vb-stat-col {
+        padding: 10px 14px;
+    }
+    .vb-stat-num, .vb-stat-number {
+        font-size: 2.2rem;
+    }
+    .vb-stat-desc {
+        font-size: 0.92rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .vb-hero-stats-banner {
+        padding: 20px 16px;
+    }
+    .vb-stat-col.border-end-md {
+        border-right: none;
+        border-bottom: 1.5px solid #fee2e2;
+        padding: 16px 0;
+    }
+    .vb-stat-col:last-child {
+        border-bottom: none;
+        padding-bottom: 4px;
+    }
+    .vb-stat-col:first-child {
+        padding-top: 4px;
+    }
+    .vb-stat-num, .vb-stat-number {
+        font-size: 1.9rem;
+    }
+}
+
+/* KHỐI HÌNH ẢNH HERO ĐẨY LÊN TRÊN, TO HƠN, VỪA KHUNG */
+.vb-hero-visual {
+    position: relative;
+    z-index: 1;
+    margin-top: -25px; /* Đẩy ảnh lên trên 1 tí */
+}
+
+.vb-hero-main-card {
+    border-radius: 24px;
+    box-shadow: 0 24px 50px -10px rgba(217, 4, 41, 0.28);
+    overflow: hidden;
+    position: relative;
+    border: 6px solid #ffffff;
+    height: 480px; /* To hơn, vừa vặn khung hơn */
+    min-height: 480px;
+    background: #fee2e2;
+}
+
+.vb-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    display: block;
+    transition: transform 0.6s ease;
+}
+
+.vb-hero-main-card:hover .vb-hero-img {
+    transform: scale(1.03);
+}
+
+.vb-hero-img-overlay {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    z-index: 2;
+}
+
+.vb-hero-floating-card {
+    position: absolute;
+    background: #ffffff;
+    padding: 12px 18px;
+    border-radius: var(--vb-radius-md);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 3;
+    border: 1px solid #f1f5f9;
+    white-space: nowrap;
+}
+
+.vb-hero-card-1 {
+    top: -14px;
+    left: -14px;
+}
+
+.vb-hero-card-2 {
+    bottom: -14px;
+    right: -14px;
+}
+
+/* ===================================================================
+   SECTION HEADINGS
+   =================================================================== */
+.vb-section {
+    padding: 85px 0;
+}
+
+.vb-section-light {
+    background-color: var(--vb-bg-light);
+}
+
+.vb-section-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 55px;
+}
+
+.vb-section-subtitle {
+    color: var(--vb-primary);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.vb-section-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--vb-dark);
+    margin-bottom: 14px;
+}
+
+.vb-section-desc {
+    color: var(--vb-text-muted);
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* ===================================================================
+   ABOUT SECTION - HÌNH ẢNH TO VỪA KHUNG KHỚP HOÀN TOÀN VỚI CỘT CHỮ
+   =================================================================== */
+.vb-about-image-card {
+    position: relative;
+    height: 100%;
+    min-height: 520px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    border: 5px solid #ffffff;
+    background: #f8fafc;
+    display: flex;
+}
+
+.vb-about-img {
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vb-about-image-card:hover .vb-about-img {
+    transform: scale(1.03);
+}
+
+.vb-about-badge {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    padding: 16px 20px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    border-left: 5px solid var(--vb-primary);
+    max-width: 420px;
+    z-index: 2;
+}
+
+.vb-about-badge h6 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--vb-dark);
+    margin-bottom: 4px;
+}
+
+.vb-about-badge small {
+    font-size: 0.83rem;
+    color: var(--vb-text-muted);
+    line-height: 1.4;
+    display: block;
+}
+
+.vb-about-feature-box {
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    transition: var(--vb-transition);
+    height: 100%;
+}
+
+.vb-about-feature-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(217, 4, 41, 0.08);
+    border-color: #fee2e2;
+}
+
+@media (max-width: 991px) {
+    .vb-about-image-card {
+        min-height: 380px;
+    }
+    .vb-about-img {
+        min-height: 380px;
+    }
+}
+
+/* ===================================================================
+   CAMPAIGNS SECTION (TB_CAMPAIGN)
+   =================================================================== */
+.vb-campaign-card {
+    background: #ffffff;
+    border-radius: var(--vb-radius-md);
+    box-shadow: var(--vb-shadow-sm);
+    border: 1px solid #f1f5f9;
+    overflow: hidden;
+    transition: var(--vb-transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.vb-campaign-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--vb-shadow-lg);
+    border-color: var(--vb-primary-border);
+}
+
+.vb-campaign-thumb {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.vb-campaign-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.vb-campaign-card:hover .vb-campaign-thumb img {
+    transform: scale(1.06);
+}
+
+.vb-campaign-status {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 5px 12px;
+    border-radius: var(--vb-radius-full);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-open {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.status-draft {
+    background: #f59e0b;
+    color: #ffffff;
+}
+
+.status-closed {
+    background: #64748b;
+    color: #ffffff;
+}
+
+.vb-campaign-body {
+    padding: 24px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.vb-campaign-code {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--vb-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.vb-campaign-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--vb-dark);
+    margin-bottom: 12px;
+    line-height: 1.35;
+}
+
+.vb-campaign-meta {
+    font-size: 0.85rem;
+    color: var(--vb-text-muted);
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vb-campaign-meta i {
+    color: var(--vb-primary);
+    width: 18px;
+}
+
+.vb-progress {
+    height: 8px;
+    border-radius: var(--vb-radius-full);
+    background-color: #f1f5f9;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.vb-progress-bar {
+    background: linear-gradient(90deg, var(--vb-primary) 0%, var(--vb-primary-light) 100%);
+    border-radius: var(--vb-radius-full);
+}
+
+.vb-campaign-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+/* ===================================================================
+   BLOOD STOCK INVENTORY CARDS (TB_STOCK & TB_BLOODTYPE)
+   =================================================================== */
+.vb-blood-card {
+    background: #ffffff;
+    border-radius: var(--vb-radius-md);
+    padding: 24px;
+    text-align: center;
+    border: 1px solid #f1f5f9;
+    box-shadow: var(--vb-shadow-sm);
+    transition: var(--vb-transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.vb-blood-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--vb-shadow-md);
+    border-color: var(--vb-primary-border);
+}
+
+.vb-blood-type-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--vb-primary) 0%, #b91c1c 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 12px rgba(217, 4, 41, 0.25);
+}
+
+.vb-blood-card.is-low .vb-blood-type-badge {
+    animation: vbPulse 1.8s infinite;
+}
+
+@keyframes vbPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+.vb-blood-amount {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--vb-dark);
+    margin-bottom: 2px;
+}
+
+.vb-blood-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--vb-radius-full);
+    display: inline-block;
+    margin-top: 8px;
+}
+
+.status-safe {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.status-warning {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecdd3;
+}
+
+/* ===================================================================
+   DONATION PROCESS (4 BƯỚC HIẾN MÁU)
+   =================================================================== */
+.vb-process-step {
+    background: #ffffff;
+    border-radius: var(--vb-radius-md);
+    padding: 30px 24px;
+    box-shadow: var(--vb-shadow-sm);
+    border: 1px solid #f1f5f9;
+    text-align: center;
+    position: relative;
+    height: 100%;
+    transition: var(--vb-transition);
+}
+
+.vb-process-step:hover {
+    transform: translateY(-5px);
+    border-color: var(--vb-primary-border);
+    box-shadow: var(--vb-shadow-md);
+}
+
+.vb-step-num {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #f1f5f9;
+    line-height: 1;
+}
+
+.vb-step-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--vb-primary-subtle);
+    color: var(--vb-primary);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 20px;
+}
+
+/* ===================================================================
+   GIFTS SECTION (TB_GIFT)
+   =================================================================== */
+.vb-gift-card {
+    background: #ffffff;
+    border-radius: var(--vb-radius-md);
+    padding: 24px;
+    border: 1px solid #f1f5f9;
+    box-shadow: var(--vb-shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: var(--vb-transition);
+}
+
+.vb-gift-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--vb-shadow-md);
+    border-color: var(--vb-primary-border);
+}
+
+.vb-gift-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #b45309;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+}
+
+/* ===================================================================
+   REGISTRATION FORM (TB_REGISTER & TB_DONOR)
+   =================================================================== */
+.vb-reg-card {
+    background: #ffffff;
+    border-radius: var(--vb-radius-lg);
+    box-shadow: var(--vb-shadow-lg);
+    border: 1px solid #f1f5f9;
+    overflow: hidden;
+}
+
+.vb-reg-header {
+    background: linear-gradient(135deg, #b91c1c 0%, #d90429 100%);
+    color: #ffffff;
+    padding: 30px;
+}
+
+.vb-reg-body {
+    padding: 40px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--vb-dark);
+    margin-bottom: 6px;
+}
+
+.form-control, .form-select {
+    padding: 11px 16px;
+    border-radius: var(--vb-radius-sm);
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: var(--vb-transition);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--vb-primary);
+    box-shadow: 0 0 0 4px rgba(217, 4, 41, 0.12);
+}
+
+/* ===================================================================
+   BLOG & NEWS (TB_BLOG)
+   =================================================================== */
+.vb-blog-card {
+    background: #ffffff;
+    border-radius: var(--vb-radius-md);
+    border: 1px solid #f1f5f9;
+    box-shadow: var(--vb-shadow-sm);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: var(--vb-transition);
+}
+
+.vb-blog-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--vb-shadow-lg);
+}
+
+.vb-blog-thumb {
+    height: 200px;
+    overflow: hidden;
+}
+
+.vb-blog-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.vb-blog-card:hover .vb-blog-thumb img {
+    transform: scale(1.08);
+}
+
+.vb-blog-body {
+    padding: 24px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.vb-blog-badge {
+    background: var(--vb-primary-subtle);
+    color: var(--vb-primary);
+    padding: 4px 10px;
+    border-radius: var(--vb-radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.vb-blog-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--vb-dark);
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.vb-blog-desc {
+    font-size: 0.9rem;
+    color: var(--vb-text-muted);
+    margin-bottom: 16px;
+    flex-grow: 1;
+}
+
+/* ===================================================================
+   TESTIMONIALS SECTION (CHỐNG DÍNH CHỮ, DÀN HÀNG DỌC CHUẨN)
+   =================================================================== */
+.vb-testimonial-card {
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+    border-radius: var(--vb-radius-md);
+    padding: 26px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    height: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between;
+    transition: var(--vb-transition);
+}
+
+.vb-testimonial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(217, 4, 41, 0.1);
+    border-color: var(--vb-primary-border);
+}
+
+.vb-testimonial-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.vb-testimonial-quote {
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: #475569;
+    font-style: italic;
+    margin-bottom: 22px;
+    flex-grow: 1;
+    display: block !important;
+    width: 100% !important;
+}
+
+/* ===================================================================
+   CHAT AI & FLOATING WIDGET (TB_CHAT)
+   =================================================================== */
+.vb-chat-widget-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 62px;
+    height: 62px;
+    background: linear-gradient(135deg, var(--vb-primary) 0%, #ff4d6d 100%);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: 0 10px 30px rgba(217, 4, 41, 0.4);
+    cursor: pointer;
+    z-index: 1000;
+    transition: var(--vb-transition);
+    border: 3px solid #ffffff;
+}
+
+.vb-chat-widget-btn:hover {
+    transform: scale(1.1);
+    color: #ffffff;
+}
+
+.vb-chat-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    background: #10b981;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+}
+
+/* ===================================================================
+   AUTH MODAL STYLING (LOGIN / REGISTER / ADMIN GATEWAY)
+   =================================================================== */
+.vb-auth-nav .nav-link {
+    font-weight: 700;
+    color: #64748b;
+    border-radius: 8px;
+    padding: 10px 18px;
+    transition: var(--vb-transition);
+}
+
+.vb-auth-nav .nav-link.active {
+    background-color: #fee2e2;
+    color: var(--vb-primary);
+}
+
+/* ===================================================================
+   FOOTER
+   =================================================================== */
+.vb-footer {
+    background-color: #0b1120;
+    color: #94a3b8;
+    padding-top: 70px;
+    font-size: 0.95rem;
+}
+
+.vb-footer h5 {
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.vb-footer h5::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 40px;
+    height: 3px;
+    background: var(--vb-primary);
+    border-radius: 2px;
+}
+
+.vb-footer a {
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.vb-footer a:hover {
+    color: #ffffff;
+}
+
+.vb-footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.vb-footer-links li {
+    margin-bottom: 10px;
+}
+
+.vb-footer-bottom {
+    background-color: #030712;
+    padding: 22px 0;
+    border-top: 1px solid #1e293b;
+    font-size: 0.86rem;
+    color: #64748b;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .vb-navmenu {
+        display: none;
+    }
+    .mobile-nav-active .vb-navmenu {
+        display: block;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #ffffff;
+        padding: 20px;
+        overflow-y: auto;
+        z-index: 1010;
+    }
+    .mobile-nav-active .vb-navmenu ul {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .mobile-nav-active .vb-navmenu a {
+        font-size: 1.1rem;
+        padding: 10px 16px;
+        width: 100%;
+    }
+    .vb-hero-title {
+        font-size: 2.3rem;
+    }
+    .vb-hero-stats {
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+    .vb-section {
+        padding: 60px 0;
+    }
+}

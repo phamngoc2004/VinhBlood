@@ -1,0 +1,50 @@
+@model IEnumerable<VinhBlood.Models.TbMenu>
+
+@{
+    var rootMenus = Model.Where(m => m.ParentId == null).OrderBy(m => m.SortOrder).ToList();
+}
+
+@foreach (var item in rootMenus)
+{
+    var subMenus = Model.Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder).ToList();
+
+    if (subMenus.Any())
+    {
+        <li class="dropdown">
+            <a class="dropdown-toggle" href="javascript:void(0)" id="menuDropdown_@item.MenuId" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                @if (!string.IsNullOrEmpty(item.Icon))
+                {
+                    <i class="bi @item.Icon"></i>
+                }
+                @item.Title
+            </a>
+            <ul class="dropdown-menu shadow-lg border-0" aria-labelledby="menuDropdown_@item.MenuId">
+                @foreach (var sub in subMenus)
+                {
+                    <li>
+                        <a class="dropdown-item" href="@sub.Url" target="@sub.Target">
+                            @if (!string.IsNullOrEmpty(sub.Icon))
+                            {
+                                <i class="bi @sub.Icon me-2 text-danger"></i>
+                            }
+                            @sub.Title
+                        </a>
+                    </li>
+                }
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li>
+            <a href="@item.Url" target="@item.Target">
+                @if (!string.IsNullOrEmpty(item.Icon))
+                {
+                    <i class="bi @item.Icon"></i>
+                }
+                @item.Title
+            </a>
+        </li>
+    }
+}
+
