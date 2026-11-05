@@ -187,6 +187,7 @@ a:hover {
     line-height: 1.1;
     font-weight: 800;
     background: linear-gradient(135deg, #b91c1c 0%, #d90429 60%, #ef233c 100%);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     letter-spacing: -0.6px;
@@ -249,9 +250,12 @@ a:hover {
 }
 
 .vb-navmenu a:hover,
-.vb-navmenu a.active {
+.vb-navmenu a.active,
+.vb-navmenu a:focus-visible,
+.vb-navmenu .dropdown.show > .dropdown-toggle,
+.vb-navmenu .dropdown.active > .dropdown-toggle {
     color: var(--vb-primary) !important;
-    background-color: var(--vb-primary-subtle);
+    background-color: var(--vb-primary-subtle) !important;
 }
 
 /* DROPDOWN MENU "HIẾN MÁU" - MẶC ĐỊNH ẨN HOÀN TOÀN, CHỈ HIỆN KHI CLICK */
@@ -274,17 +278,19 @@ a:hover {
     display: none !important;
     position: absolute;
     top: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    border: 1px solid var(--vb-primary-border);
-    border-radius: var(--vb-radius-md);
+    left: 0;
+    border: 1.5px solid var(--vb-primary-border);
+    border-radius: 14px;
     box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(217, 4, 41, 0.06);
     padding: 8px;
-    min-width: 210px;
+    min-width: 230px;
     background: #ffffff;
     z-index: 1050;
     margin: 0;
-    flex-direction: column; /* Dàn theo hàng dọc chuẩn chỉ */
+    flex-direction: column !important;
+    align-items: stretch !important; /* XÓA CĂN GIỮA: Căng toàn bộ chiều ngang */
+    text-align: left !important;
+    list-style: none;
 }
 
 /* Chỉ hiển thị khi có class .show do người dùng nhấn chuột */
@@ -296,31 +302,51 @@ a:hover {
 @keyframes vbDropdownPop {
     from {
         opacity: 0;
-        transform: translate(-50%, -6px) scale(0.97);
+        transform: translateY(-6px) scale(0.98);
     }
     to {
         opacity: 1;
-        transform: translate(-50%, 0) scale(1);
+        transform: translateY(0) scale(1);
     }
 }
 
-.vb-navmenu .dropdown-item {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #334155;
-    border-radius: 8px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: var(--vb-transition);
-    white-space: nowrap;
+.vb-navmenu .dropdown-menu > li {
+    width: 100% !important;
+    display: block !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-.vb-navmenu .dropdown-item:hover {
-    background-color: var(--vb-primary-subtle);
+/* CÁC THANH MỤC CON: CĂN TRÁI HOÀN TOÀN (XÓA BỎ CĂN GIỮA) */
+.vb-navmenu .dropdown-item {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #334155;
+    border-radius: 10px;
+    padding: 10px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important; /* CĂN TRÁI THẲNG HÀNG */
+    text-align: left !important;
+    gap: 12px;
+    transition: var(--vb-transition);
+    white-space: nowrap;
+    width: 100% !important;
+}
+
+.vb-navmenu .dropdown-item i {
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 1.15rem;
+}
+
+.vb-navmenu .dropdown-item:hover,
+.vb-navmenu .dropdown-item.active {
+    background-color: var(--vb-primary-subtle) !important;
     color: var(--vb-primary) !important;
-    transform: translateX(3px);
+    transform: translateX(4px);
 }
 
 /* ===================================================================
@@ -473,6 +499,7 @@ a:hover {
 
 .vb-hero-title span {
     background: linear-gradient(135deg, var(--vb-primary) 0%, #b91c1c 100%);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }

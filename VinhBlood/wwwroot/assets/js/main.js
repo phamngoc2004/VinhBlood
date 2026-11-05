@@ -24,36 +24,108 @@ document.addEventListener('DOMContentLoaded', function () {
                 mobileNavToggle();
             }
             // Đóng dropdown Hiến máu sau khi chọn
-            const dropdownToggle = document.getElementById('hienMauDropdown');
-            if (dropdownToggle && typeof bootstrap !== 'undefined') {
-                const bsDropdown = bootstrap.Dropdown.getInstance(dropdownToggle);
-                if (bsDropdown) {
-                    bsDropdown.hide();
+            document.querySelectorAll('.vb-navmenu .dropdown-toggle').forEach(toggle => {
+                if (typeof bootstrap !== 'undefined') {
+                    const bsDropdown = bootstrap.Dropdown.getInstance(toggle);
+                    if (bsDropdown) {
+                        bsDropdown.hide();
+                    }
+                }
+            });
+        });
+    });
+
+    // 2. Click Menu chuyển màu đỏ & Tự động active khi cuộn trang
+    const navLinks = document.querySelectorAll('.vb-navmenu a');
+    const sections = document.querySelectorAll('section[id]');
+
+    const sectionRouteMap = {
+        'about': ['/home/about', '#about'],
+        'campaigns': ['/campaign', '#campaigns'],
+        'blood-stock': ['/bloodstock', '#blood-stock'],
+        'process': ['/blooddonation/process', '#process'],
+        'gifts': ['/blooddonation/gifts', '#gifts'],
+        'blog': ['/blog', '#blog'],
+        'contact': ['/home/contact', '#contact']
+    };
+
+    // Khi CLICK trực tiếp vào bất kỳ mục menu nào:
+    navLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+            const href = (this.getAttribute('href') || '').toLowerCase();
+            
+            // Xóa active khỏi tất cả
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('.vb-navmenu .dropdown').forEach(d => d.classList.remove('active'));
+            
+            // Kích hoạt màu đỏ cho mục vừa nhấn
+            this.classList.add('active');
+
+            // Nếu là mục con trong dropdown:
+            const parentDropdown = this.closest('.dropdown');
+            if (parentDropdown) {
+                parentDropdown.classList.add('active');
+                const toggle = parentDropdown.querySelector('.dropdown-toggle');
+                if (toggle) toggle.classList.add('active');
+            }
+
+            // Nếu ở trang chủ, hỗ trợ cuộn êm đến section tương ứng
+            if (window.location.pathname === '/' || window.location.pathname === '/Home/Index' || window.location.pathname === '') {
+                for (const [secId, routes] of Object.entries(sectionRouteMap)) {
+                    if (routes.includes(href)) {
+                        const targetSection = document.getElementById(secId);
+                        if (targetSection) {
+                            e.preventDefault();
+                            targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            break;
+                        }
+                    }
                 }
             }
         });
     });
 
-    // 2. Active Menu State on Scroll
-    const navLinks = document.querySelectorAll('.vb-navmenu a');
-    const sections = document.querySelectorAll('section[id]');
-    
+    // Tự động chuyển màu đỏ khi cuộn tới các phần trên trang
     function scrollActive() {
-        const scrollY = window.pageYOffset;
+        const scrollY = window.scrollY;
+        let foundActive = false;
+
         sections.forEach(current => {
             const sectionHeight = current.offsetHeight;
-            const sectionTop = current.offsetTop - 120;
+            const sectionTop = current.offsetTop - 140;
             const sectionId = current.getAttribute('id');
             
             if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                foundActive = true;
+                const routes = sectionRouteMap[sectionId] || ['#' + sectionId];
+
                 navLinks.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href') === '#' + sectionId || link.getAttribute('href') === '/' + '#' + sectionId) {
+                    const href = (link.getAttribute('href') || '').toLowerCase();
+                    if (routes.includes(href)) {
+                        navLinks.forEach(l => l.classList.remove('active'));
                         link.classList.add('active');
+
+                        const parentDropdown = link.closest('.dropdown');
+                        if (parentDropdown) {
+                            const toggle = parentDropdown.querySelector('.dropdown-toggle');
+                            if (toggle) toggle.classList.add('active');
+                        }
                     }
                 });
             }
         });
+
+        // Nếu ở đỉnh trang (scrollY < 100), active mục Trang chủ
+        if (scrollY < 100 && !foundActive) {
+            navLinks.forEach(link => {
+                const href = (link.getAttribute('href') || '').toLowerCase();
+                if (href === '/' || href === '/home' || href === '#') {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
     }
     window.addEventListener('scroll', scrollActive);
 

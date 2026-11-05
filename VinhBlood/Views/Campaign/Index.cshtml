@@ -1,0 +1,45 @@
+@using VinhBlood.Models
+@model IEnumerable<VinhBlood.Models.TbCampaign>
+@{
+    ViewData["Title"] = "Chiến dịch hiến máu";
+}
+
+<!-- Page Header / Breadcrumb -->
+<section class="vb-section-light py-5 border-bottom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-danger fw-semibold"><i class="bi bi-house-door-fill me-1"></i>Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chiến dịch</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-dark mb-2">Chiến Dịch Hiến Máu Tình Nguyện</h1>
+        <p class="text-muted mb-0">Danh sách các chương trình và ngày hội hiến máu do CLB Hiến Máu Trường Đại Học Vinh tổ chức.</p>
+    </div>
+</section>
+
+<!-- Main Campaign List -->
+<section id="campaigns" class="vb-section">
+    <div class="container">
+        <div class="vb-section-header">
+            <span class="vb-section-subtitle">Sự Kiện Sắp Diễn Ra</span>
+            <h2 class="vb-section-title">Chiến Dịch Hiến Máu Đại Học Vinh</h2>
+            <p class="vb-section-desc">
+                Chọn một chiến dịch phù hợp với lịch trình của bạn để chung tay hiến máu cứu người.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            @await Component.InvokeAsync("Campaign")
+        </div>
+
+        <div class="mt-5 text-center p-4 bg-light rounded-4 border">
+            <h5 class="fw-bold mb-2">Bạn muốn đăng ký hiến máu ngay hôm nay?</h5>
+            <p class="text-muted mb-3">Điền thông tin vào phiếu đăng ký trực tuyến để được xếp lịch nhanh nhất.</p>
+            <a href="/#register-section" class="btn btn-danger rounded-pill px-4 py-2 fw-semibold">
+                <i class="bi bi-heart-fill me-1"></i> Đi tới Phiếu Đăng Ký
+            </a>
+        </div>
+    </div>
+</section>
+

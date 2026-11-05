@@ -1,0 +1,102 @@
+@using VinhBlood.Models
+@model IEnumerable<VinhBlood.Models.TbCampaign>
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var item in Model)
+    {
+        var isOpen = string.Equals(item.Status, "Open", StringComparison.OrdinalIgnoreCase);
+        var isDraft = string.Equals(item.Status, "Draft", StringComparison.OrdinalIgnoreCase);
+
+        var target = item.TargetNumber ?? 0;
+        var received = item.ReceivedNumber ?? 0;
+        var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
+
+        var statusClass = isOpen ? "status-open" : (isDraft ? "status-draft" : "status-closed");
+        var statusText = isOpen ? "ĐANG MỞ ĐĂNG KÝ" : (isDraft ? "SẮP DIỄN RA" : "ĐÃ KẾT THÚC");
+
+        var imgSrc = !string.IsNullOrEmpty(item.ImageUrl)
+            ? item.ImageUrl
+            : "/assets/img/departments-1.jpg";
+
+        <div class="col-lg-4 col-md-6">
+            <div class="vb-campaign-card h-100">
+                <div class="vb-campaign-thumb position-relative">
+                    <img src="@imgSrc" 
+                         alt="@item.Name" 
+                         onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                    <span class="vb-campaign-status @statusClass">@statusText</span>
+                </div>
+                <div class="vb-campaign-body d-flex flex-column">
+                    <span class="vb-campaign-code">MÃ: @item.Code</span>
+                    <h4 class="vb-campaign-title">@item.Name</h4>
+                    <p class="small text-muted mb-3">
+                        @item.Description
+                    </p>
+
+                    <div class="vb-campaign-meta mb-3">
+                        <div>
+                            <i class="bi bi-calendar3"></i> 
+                            <strong>Thời gian:</strong> @item.StartDate.ToString("dd/MM/yyyy") (@item.StartDate.ToString("HH:mm") - @item.EndDate.ToString("HH:mm"))
+                        </div>
+                        <div>
+                            <i class="bi bi-geo-alt"></i> 
+                            <strong>Địa điểm:</strong> @item.Location
+                        </div>
+                        <div>
+                            <i class="bi bi-bullseye"></i> 
+                            <strong>Chỉ tiêu:</strong> @target đơn vị máu
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+                        @if (isOpen || received > 0)
+                        {
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Tiến độ tiếp nhận</span>
+                                <span class="fw-bold text-danger">@received / @target (@percent%)</span>
+                            </div>
+                            <div class="vb-progress mb-3">
+                                <div class="vb-progress-bar" style="width: @percent%;"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Kế hoạch chỉ tiêu</span>
+                                <span class="fw-bold text-muted">Chuẩn bị mở cổng</span>
+                            </div>
+                            <div class="vb-progress mb-3">
+                                <div class="vb-progress-bar bg-warning" style="width: 15%;"></div>
+                            </div>
+                        }
+
+                        <div class="vb-campaign-footer pt-3">
+                            @if (isOpen)
+                            {
+                                <a href="#register-section" 
+                                   class="btn btn-outline-danger w-100 rounded-pill fw-semibold" 
+                                   onclick="var el=document.getElementById('regCampaign'); if(el){el.value='@item.Code';}">
+                                    <i class="bi bi-pencil-square me-1"></i> Đăng Ký Tham Gia
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary w-100 rounded-pill fw-semibold opacity-75" disabled>
+                                    <i class="bi bi-clock me-1"></i> Sắp Mở Cổng
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="col-12 text-center py-5">
+        <p class="text-muted">Hiện tại chưa có chiến dịch hiến máu nào.</p>
+    </div>
+}
+

@@ -1,0 +1,60 @@
+@using VinhBlood.Models
+@model VinhBlood.Models.TbAbout
+
+@if (Model != null)
+{
+    var features = Model.TbAboutFeatures?
+        .Where(f => f.IsActive)
+        .OrderBy(f => f.SortOrder)
+        .ToList();
+
+    var imgSrc = !string.IsNullOrEmpty(Model.ImageUrl) 
+        ? Model.ImageUrl 
+        : "/assets/img/about.jpg";
+
+    <div class="row align-items-stretch gy-5">
+        <!-- Cột hình ảnh: Tự động căng trọn vẹn chiều cao (h-100) khớp hoàn hảo với khung chữ bên cạnh -->
+        <div class="col-lg-6 d-flex flex-column">
+            <div class="vb-about-image-card">
+                <img src="@imgSrc" 
+                     class="vb-about-img" 
+                     alt="@Model.Title" 
+                     onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                
+                @if (!string.IsNullOrEmpty(Model.PartnerTitle))
+                {
+                    <div class="vb-about-badge">
+                        <h6><i class="bi bi-hospital text-danger me-2"></i>@Model.PartnerTitle</h6>
+                        <small>@Model.PartnerDescription</small>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Cột thông tin chữ bên cạnh -->
+        <div class="col-lg-6 d-flex flex-column justify-content-center">
+            <span class="vb-section-subtitle">@(Model.Subtitle ?? "Về Chúng Tôi")</span>
+            <h2 class="vb-section-title">@Model.Title</h2>
+            <p class="text-muted mb-4">
+                @Model.Description
+            </p>
+
+            <div class="row g-3">
+                @if (features != null && features.Any())
+                {
+                    @foreach (var f in features)
+                    {
+                        <div class="col-sm-6">
+                            <div class="vb-about-feature-box">
+                                <i class="bi @(string.IsNullOrEmpty(f.Icon) ? "bi-check-circle" : f.Icon) text-danger fs-3 mb-2 d-block"></i>
+                                <h6 class="fw-bold text-dark mb-1">@f.Title</h6>
+                                <small class="text-muted">@f.Description</small>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+

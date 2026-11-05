@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +14,10 @@ public partial class VinhBloodContext : DbContext
         : base(options)
     {
     }
+
+    public virtual DbSet<TbAbout> TbAbouts { get; set; }
+
+    public virtual DbSet<TbAboutFeature> TbAboutFeatures { get; set; }
 
     public virtual DbSet<TbAccount> TbAccounts { get; set; }
 

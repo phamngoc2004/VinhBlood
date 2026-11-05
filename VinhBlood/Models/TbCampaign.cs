@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace VinhBlood.Models;
@@ -26,6 +26,12 @@ public partial class TbCampaign
     public int? CreatedBy { get; set; }
 
     public DateTime CreatedDate { get; set; }
+
+    public string? ImageUrl { get; set; }
+
+    public int? ReceivedNumber { get; set; }
+
+    public DateTime? UpdatedDate { get; set; }
 
     public virtual TbAccount? CreatedByNavigation { get; set; }
 
