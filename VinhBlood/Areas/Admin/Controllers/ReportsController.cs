@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using VinhBlood.Areas.Admin.Models;
 using VinhBlood.Models;
 
 namespace VinhBlood.Areas.Admin.Controllers
@@ -48,14 +49,14 @@ namespace VinhBlood.Areas.Admin.Controllers
             // Nhóm theo nhóm máu
             var bloodGroupStats = donations
                 .GroupBy(d => d.BloodType.Name)
-                .Select(g => new { BloodType = g.Key, Count = g.Count(), TotalVolume = g.Sum(d => d.VolumeMl) })
+                .Select(g => new BloodGroupStatViewModel { BloodType = g.Key, Count = g.Count(), TotalVolume = g.Sum(d => d.VolumeMl) })
                 .ToList();
 
             // Nhóm theo Khoa / Viện
             var deptStats = donations
                 .Where(d => d.Register.Donor.Class?.Department != null)
                 .GroupBy(d => d.Register.Donor.Class!.Department.Name)
-                .Select(g => new { Department = g.Key, Count = g.Count(), TotalVolume = g.Sum(d => d.VolumeMl) })
+                .Select(g => new DepartmentStatViewModel { Department = g.Key, Count = g.Count(), TotalVolume = g.Sum(d => d.VolumeMl) })
                 .OrderByDescending(g => g.Count)
                 .ToList();
 

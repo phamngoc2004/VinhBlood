@@ -3,8 +3,8 @@
     ViewData["Title"] = "Báo Cáo Thống Kê & Điểm Rèn Luyện";
     var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
     int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
-    var bloodStats = ViewBag.BloodGroupStats as dynamic;
-    var deptStats = ViewBag.DeptStats as dynamic;
+    var bloodStats = ViewBag.BloodGroupStats as List<VinhBlood.Areas.Admin.Models.BloodGroupStatViewModel>;
+    var deptStats = ViewBag.DeptStats as List<VinhBlood.Areas.Admin.Models.DepartmentStatViewModel>;
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">

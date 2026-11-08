@@ -1,7 +1,7 @@
 @model List<VinhBlood.Models.TbChat>
 @{
-    ViewData["Title"] = "Tư Vấn & Hỗ Trợ Sinh Viên";
-    var conversations = ViewBag.Conversations as dynamic;
+    ViewData["Title"] = "Tư Vấn & Hỗ Trợ Tình Nguyện Viên";
+    var conversations = ViewBag.Conversations as List<VinhBlood.Areas.Admin.Models.ChatConversationViewModel>;
     string activeCode = ViewBag.ActiveCode as string ?? "";
 }
 
@@ -24,7 +24,7 @@
                 <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-inbox-fill text-danger me-2"></i>Danh Sách Hội Thoại</h6>
             </div>
             <div class="list-group list-group-flush overflow-auto" style="max-height: 500px;">
-                @if (conversations != null)
+                @if (conversations != null && conversations.Any())
                 {
                     foreach (var c in conversations)
                     {
@@ -41,6 +41,13 @@
                             }
                         </a>
                     }
+                }
+                else
+                {
+                    <div class="p-4 text-center text-muted small">
+                        <i class="bi bi-chat-dots fs-3 d-block mb-2 text-secondary"></i>
+                        Chưa có cuộc trò chuyện nào.
+                    </div>
                 }
             </div>
         </div>

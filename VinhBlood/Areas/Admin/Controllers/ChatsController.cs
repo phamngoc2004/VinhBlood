@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using VinhBlood.Areas.Admin.Models;
 using VinhBlood.Models;
 
 namespace VinhBlood.Areas.Admin.Controllers
@@ -17,18 +18,22 @@ namespace VinhBlood.Areas.Admin.Controllers
         // GET: /Admin/Chats
         public async Task<IActionResult> Index(string? conversationCode)
         {
-            var conversations = await _context.TbChats
+            var allChats = await _context.TbChats
                 .Include(c => c.Donor)
+                .OrderByDescending(c => c.CreatedDate)
+                .ToListAsync();
+
+            var conversations = allChats
                 .GroupBy(c => c.ConversationCode)
-                .Select(g => new
+                .Select(g => new ChatConversationViewModel
                 {
                     Code = g.Key,
-                    LastMessage = g.OrderByDescending(c => c.CreatedDate).FirstOrDefault(),
-                    Donor = g.OrderByDescending(c => c.CreatedDate).FirstOrDefault()!.Donor,
+                    LastMessage = g.FirstOrDefault(),
+                    Donor = g.FirstOrDefault()?.Donor,
                     UnreadCount = g.Count(c => !c.IsRead && c.SenderType != "Admin"),
                     TotalMessages = g.Count()
                 })
-                .ToListAsync();
+                .ToList();
 
             ViewBag.Conversations = conversations;
 
