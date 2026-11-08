@@ -1,0 +1,257 @@
+@model VinhBlood.Models.TbDonor
+@{
+    ViewData["Title"] = "Hồ Sơ & Thẻ Hiến Máu Điện Tử - " + Model.FullName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var regs = ViewBag.Registrations as List<VinhBlood.Models.TbRegister> ?? new List<VinhBlood.Models.TbRegister>();
+    var donations = ViewBag.Donations as List<VinhBlood.Models.TbDonation> ?? new List<VinhBlood.Models.TbDonation>();
+    var bloodGroup = Model.BloodType?.Name ?? "Chưa xác định";
+    var totalVolume = donations.Sum(d => d.VolumeMl);
+    var qrData = $"VINHBLOOD:DONOR:{Model.Code}:STUDENT:{Model.StudentCode ?? Model.Phone}";
+    var qrUrl = $"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={Uri.EscapeDataString(qrData)}";
+}
+
+<div class="py-5" style="background-color: #f8fafc; min-height: 85vh;">
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/" class="text-danger text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Hồ sơ cá nhân & Thẻ hiến máu</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Cột trái: Thẻ Hiến Máu Điện Tử & QR Check-in -->
+            <div class="col-lg-5">
+                
+                <!-- Digital Blood Donor Card -->
+                <div class="card border-0 text-white rounded-4 shadow-lg p-4 mb-4" 
+                     style="background: linear-gradient(135deg, #c31432 0%, #240b36 100%); position: relative; overflow: hidden;">
+                    <!-- Decor Watermark -->
+                    <div style="position: absolute; right: -25px; bottom: -25px; opacity: 0.12; font-size: 11rem; pointer-events: none;">
+                        <i class="bi bi-droplet-half"></i>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-white rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                                <img src="/assets/img/logo-clb.jpg" alt="Logo" class="rounded-circle w-100 h-100" style="object-fit: cover;" onerror="this.src='/assets/img/departments-1.jpg';" />
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-uppercase tracking-wider">Trường Đại Học Vinh</h6>
+                                <small class="text-white-50">THẺ HIẾN MÁU TÌNH NGUYỆN ĐIỆN TỬ</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-white text-danger fw-bold px-3 py-2 fs-6 rounded-pill shadow-sm">
+                            @bloodGroup
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="small text-white-50">HỌ VÀ TÊN</div>
+                        <h3 class="fw-bold mb-1">@Model.FullName</h3>
+                        <div class="d-flex flex-wrap gap-3 small text-white-70 mt-2">
+                            @if (!string.IsNullOrWhiteSpace(Model.StudentCode))
+                            {
+                                <span><i class="bi bi-person-badge me-1"></i>Mã SV: <strong>@Model.StudentCode</strong></span>
+                            }
+                            else
+                            {
+                                <span><i class="bi bi-person-badge me-1"></i>Đối tượng: <strong>@(Model.DonorType == "External" ? "Tình nguyện viên tự do" : "Cá nhân hiến máu")</strong></span>
+                            }
+
+                            @if (Model.Class != null)
+                            {
+                                <span><i class="bi bi-mortarboard me-1"></i>Lớp: <strong>@Model.Class.Name</strong></span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row g-2 pt-3 border-top border-white-20 align-items-center">
+                        <div class="col-7">
+                            <div class="small text-white-50">MÃ ĐỊNH DANH (ID)</div>
+                            <div class="fw-bold font-monospace fs-6">@Model.Code</div>
+                            <small class="text-white-50">Đơn vị: @(Model.Class?.Department?.Name ?? "Trường ĐH Vinh & Cộng đồng")</small>
+                        </div>
+                        <div class="col-5 text-end">
+                            <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">
+                                <i class="bi bi-award-fill me-1"></i>@donations.Count lần hiến
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thẻ Mã QR Điểm Danh Cá Nhân -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white mb-4">
+                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-qr-code-scan text-danger me-2"></i>Mã QR Check-in Điểm Danh</h6>
+                    <p class="small text-muted mb-3">Chìa mã QR này tại bàn đón tiếp của Ban tổ chức khi đến ngày hội hiến máu</p>
+
+                    <div class="d-inline-block p-2 bg-light rounded-3 border mb-3">
+                        <img src="@qrUrl" alt="QR Code" class="img-fluid rounded-2" style="width: 170px; height: 170px;" />
+                    </div>
+
+                    <div class="small font-monospace text-muted">Token: @Model.Code</div>
+                </div>
+
+                <!-- Thống kê cá nhân -->
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+                            <div class="fs-3 fw-bold text-danger">@donations.Count</div>
+                            <small class="text-muted">Lần hiến máu</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+                            <div class="fs-3 fw-bold text-success">@totalVolume <small class="fs-6">ml</small></div>
+                            <small class="text-muted">Thể tích đóng góp</small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Cột phải: Lịch sử Đăng ký & Giấy chứng nhận -->
+            <div class="col-lg-7">
+
+                <!-- Tab điều hướng -->
+                <ul class="nav nav-pills mb-4 p-1 bg-white shadow-sm rounded-3 gap-2" id="profileTab" role="tablist">
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link active w-100 fw-bold py-2" id="regs-tab" data-bs-toggle="pill" data-bs-target="#tab-regs" type="button" role="tab">
+                            <i class="bi bi-calendar2-check-fill me-1"></i> Lịch Đăng Ký (@regs.Count)
+                        </button>
+                    </li>
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link w-100 fw-bold py-2" id="certs-tab" data-bs-toggle="pill" data-bs-target="#tab-certs" type="button" role="tab">
+                            <i class="bi bi-award-fill me-1"></i> Giấy Chứng Nhận (@donations.Count)
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="profileTabContent">
+
+                    <!-- TAB 1: LỊCH ĐĂNG KÝ -->
+                    <div class="tab-pane fade show active" id="tab-regs" role="tabpanel">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0 text-dark">Các Chiến Dịch Đã Đăng Ký</h5>
+                                <a href="/Campaign" class="btn btn-outline-danger btn-sm rounded-pill">
+                                    <i class="bi bi-plus-lg me-1"></i> Đăng ký đợt mới
+                                </a>
+                            </div>
+
+                            @if (!regs.Any())
+                            {
+                                <div class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x fs-1 d-block mb-2 text-secondary"></i>
+                                    Bạn chưa đăng ký tham gia chiến dịch hiến máu nào.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-column gap-3">
+                                    @foreach (var r in regs)
+                                    {
+                                        var status = r.Status ?? "Pending";
+                                        string badgeClass = status switch
+                                        {
+                                            "Confirmed" => "bg-primary text-white",
+                                            "CheckedIn" => "bg-info text-white",
+                                            "Completed" => "bg-success text-white",
+                                            "Cancelled" => "bg-danger text-white",
+                                            _ => "bg-warning text-dark"
+                                        };
+                                        string statusText = status switch
+                                        {
+                                            "Confirmed" => "Đã duyệt tham gia",
+                                            "CheckedIn" => "Đã điểm danh tại chỗ",
+                                            "Completed" => "Hoàn tất hiến máu",
+                                            "Cancelled" => "Đã hủy",
+                                            _ => "Chờ duyệt hồ sơ"
+                                        };
+
+                                        <div class="p-3 bg-light rounded-3 border hover-card">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div>
+                                                    <span class="badge bg-light text-dark border font-monospace me-2">@r.Code</span>
+                                                    <h6 class="fw-bold text-dark d-inline mb-0">@(r.Campaign?.Name ?? "Chiến dịch")</h6>
+                                                </div>
+                                                <span class="badge @badgeClass">@statusText</span>
+                                            </div>
+
+                                            <div class="small text-muted mb-2">
+                                                <div><i class="bi bi-geo-alt-fill text-danger me-1"></i>Địa điểm: @(r.Campaign?.Location ?? "Trường Đại học Vinh")</div>
+                                                <div><i class="bi bi-clock-fill text-danger me-1"></i>Thời gian: @(r.Campaign?.StartDate.ToString("dd/MM/yyyy HH:mm") ?? "")</div>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                                <small class="text-muted">Đăng ký ngày: @r.RegisterDate.ToString("dd/MM/yyyy")</small>
+                                                <a href="/Campaign/HealthDeclaration?registerId=@r.RegisterId" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-clipboard2-pulse me-1"></i> Khai báo y tế
+                                                </a>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: GIẤY CHỨNG NHẬN ĐIỆN TỬ -->
+                    <div class="tab-pane fade" id="tab-certs" role="tabpanel">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                            <h5 class="fw-bold mb-3 text-dark">Giấy Chứng Nhận Hiến Máu Tình Nguyện</h5>
+                            <p class="text-muted small mb-4">Các giấy chứng nhận do Ban Chỉ đạo Vận động Hiến máu Trường Đại học Vinh cấp có mã tra cứu xác thực công khai.</p>
+
+                            @if (!donations.Any())
+                            {
+                                <div class="text-center py-5 text-muted">
+                                    <i class="bi bi-award fs-1 d-block mb-2 text-secondary"></i>
+                                    Chưa có giấy chứng nhận nào được cấp. Sau khi bạn tham gia hiến máu thành công, giấy chứng nhận điện tử sẽ xuất hiện tại đây.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-column gap-3">
+                                    @foreach (var d in donations)
+                                    {
+                                        var certCode = $"VBD-{d.DonationDate:yyyy}-{d.DonationId:D5}";
+
+                                        <div class="p-3 bg-white border rounded-3 shadow-xs d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                                                    <i class="bi bi-award-fill"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="fw-bold text-dark mb-1">Giấy Chứng Nhận Hiến Máu: @certCode</h6>
+                                                    <div class="small text-muted">
+                                                        <span><i class="bi bi-calendar-event me-1"></i>Ngày hiến: <strong>@d.DonationDate.ToString("dd/MM/yyyy")</strong></span>
+                                                        <span class="ms-2"><i class="bi bi-droplet-fill text-danger me-1"></i>Lượng máu: <strong>@d.VolumeMl ml</strong></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex gap-2">
+                                                <a href="/Donor/Certificate/@d.DonationId" target="_blank" class="btn btn-outline-danger btn-sm">
+                                                    <i class="bi bi-eye-fill me-1"></i> Xem & In chứng nhận
+                                                </a>
+                                                <a href="/Certificate/Verify?code=@certCode" target="_blank" class="btn btn-light btn-sm text-secondary" title="Tra cứu xác thực">
+                                                    <i class="bi bi-patch-check-fill text-success"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+

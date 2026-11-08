@@ -1,0 +1,307 @@
+@model VinhBlood.Models.TbRegister
+@{
+    ViewData["Title"] = "Phiếu Khai Báo Sức Khỏe Điện Tử";
+    var donor = Model.Donor;
+    var campaign = Model.Campaign;
+    bool isDeclared = Model.Status == "Declared" || Model.Status == "CheckedIn" || Model.Status == "Eligible" || Model.Status == "Completed";
+    bool successNow = TempData["DeclarationSuccess"] != null;
+    string qrData = $"VB-CHECKIN:{Model.Code}:{donor.Phone}";
+}
+
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-danger"><i class="bi bi-house-door"></i> Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/Campaign" class="text-decoration-none text-danger">Chiến dịch</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Khai báo sức khỏe</li>
+        </ol>
+    </nav>
+
+    <!-- Header Box -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: linear-gradient(135deg, #b71c1c 0%, #e53935 100%); color: white;">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-white text-danger px-3 py-2 rounded-pill fw-bold mb-3">
+                        <i class="bi bi-shield-check me-1"></i> BỘ Y TẾ - QUY TRÌNH SÀNG LỌC ĐIỆN TỬ
+                    </span>
+                    <h2 class="fw-bold mb-2">Phiếu Khai Báo Sức Khỏe Trước Hiến Máu</h2>
+                    <p class="mb-0 text-white-50 fs-6">
+                        Chiến dịch: <strong class="text-white">@campaign.Name</strong> (@campaign.Code)
+                    </p>
+                    <p class="mb-0 text-white-50 fs-6">
+                        Địa điểm: <strong class="text-white">@campaign.Location</strong> | Thời gian: <strong class="text-white">@campaign.StartDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <div class="bg-white bg-opacity-10 p-3 rounded-4 backdrop-blur border border-white border-opacity-25 text-center">
+                        <small class="text-white-50 d-block">Mã hồ sơ đăng ký</small>
+                        <span class="fs-4 fw-bold font-monospace text-warning">@Model.Code</span>
+                        <div class="mt-2">
+                            @if (Model.Status == "Completed")
+                            {
+                                <span class="badge bg-success text-white px-3 py-1 rounded-pill">Đã hoàn thành hiến máu</span>
+                            }
+                            else if (Model.Status == "Eligible")
+                            {
+                                <span class="badge bg-info text-white px-3 py-1 rounded-pill">Đủ điều kiện hiến máu</span>
+                            }
+                            else if (Model.Status == "CheckedIn")
+                            {
+                                <span class="badge bg-primary text-white px-3 py-1 rounded-pill">Đã điểm danh check-in</span>
+                            }
+                            else if (isDeclared)
+                            {
+                                <span class="badge bg-success text-white px-3 py-1 rounded-pill">Đã hoàn thành khai báo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">Chờ khai báo sức khỏe</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (successNow || isDeclared)
+    {
+        <!-- CHECK-IN PASS / THẺ ĐIỂM DANH -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-4 border-start border-4 border-success">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 24px;">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-0 text-success">Khai Báo Sức Khỏe Thành Công!</h4>
+                            <small class="text-muted">Hồ sơ y tế sơ bộ của bạn đã sẵn sàng tiếp nhận tại hội trường.</small>
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-4">
+                        <h6 class="fw-bold mb-2 text-dark"><i class="bi bi-person-vcard text-danger me-2"></i>Thông tin người hiến máu:</h6>
+                        <ul class="list-unstyled mb-0 row g-2">
+                            <li class="col-sm-6"><strong>Họ và tên:</strong> @donor.FullName</li>
+                            <li class="col-sm-6"><strong>Mã SV:</strong> @(donor.StudentCode ?? "Khách vãng lai")</li>
+                            <li class="col-sm-6"><strong>Số điện thoại:</strong> @donor.Phone</li>
+                            <li class="col-sm-6"><strong>CCCD/CMND:</strong> @(donor.CitizenId ?? "Chưa cập nhật")</li>
+                        </ul>
+                    </div>
+
+                    <div class="border rounded-3 p-3 bg-white mb-3">
+                        <h6 class="fw-bold text-danger mb-2"><i class="bi bi-clipboard2-pulse me-2"></i>Ghi chú hồ sơ:</h6>
+                        <p class="mb-0 text-secondary fs-6">@Model.Note</p>
+                    </div>
+
+                    <div class="alert alert-warning border-0 rounded-3 mb-0">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
+                            <div>
+                                <strong>Lưu ý quan trọng:</strong>
+                                <ul class="mb-0 ps-3 small mt-1">
+                                    <li>Đem theo CCCD hoặc Thẻ sinh viên khi đến hiến máu.</li>
+                                    <li>Ăn nhẹ trước khi hiến máu, không uống sữa, không dùng rượu bia.</li>
+                                    <li>Xuất trình mã QR bên cạnh tại <strong>Bàn đón tiếp</strong> để quét check-in.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Check-in Card -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 text-center p-4 bg-white h-100">
+                    <h5 class="fw-bold text-dark mb-1">MÃ QR ĐIỂM DANH CHECK-IN</h5>
+                    <p class="text-muted small mb-3">Xuất trình mã này cho Ban tổ chức tại Hội trường A</p>
+
+                    <div class="p-3 bg-light rounded-4 d-inline-block mx-auto mb-3 shadow-sm border">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=@Uri.EscapeDataString(qrData)"
+                             alt="QR Check-in"
+                             class="img-fluid rounded-3"
+                             style="width: 220px; height: 220px;" />
+                    </div>
+
+                    <div class="font-monospace fw-bold text-danger fs-5 mb-2">@Model.Code</div>
+                    <small class="text-muted d-block mb-3">Họ tên: <strong>@donor.FullName</strong></small>
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <button onclick="window.print()" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                            <i class="bi bi-printer me-1"></i> In thẻ tiếp nhận
+                        </button>
+                        <a href="/Donor/Profile" class="btn btn-danger btn-sm rounded-pill px-3">
+                            <i class="bi bi-person-circle me-1"></i> Xem thẻ hiến máu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- FORM KHAI BÁO Y TẾ -->
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+                    <div class="card-header bg-white py-3 px-4 border-bottom">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h5 class="fw-bold mb-0 text-danger">
+                                <i class="bi bi-clipboard2-check me-2"></i>Bảng Khảo Sát Sức Khỏe Trước Hiến Máu
+                            </h5>
+                            <span class="text-muted small">Mẫu chuẩn Viện Huyết học - Truyền máu TW</span>
+                        </div>
+                    </div>
+
+                    <form asp-controller="Campaign" asp-action="SubmitHealthDeclaration" method="post" class="card-body p-4 p-md-5">
+                        <input type="hidden" name="registerId" value="@Model.RegisterId" />
+
+                        <!-- Thông tin cá nhân tóm tắt -->
+                        <div class="bg-light p-3 rounded-4 mb-4">
+                            <div class="row g-2 text-secondary small">
+                                <div class="col-md-4"><strong>Họ và tên:</strong> @donor.FullName</div>
+                                <div class="col-md-4"><strong>Mã SV:</strong> @(donor.StudentCode ?? "N/A")</div>
+                                <div class="col-md-4"><strong>Điện thoại:</strong> @donor.Phone</div>
+                            </div>
+                        </div>
+
+                        <!-- Phần 1: Chỉ số thể lực -->
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">1. CHỈ SỐ THỂ LỰC BAN ĐẦU</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Cân nặng hiện tại (kg) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" step="0.5" min="30" max="150" class="form-control" name="weight" placeholder="VD: 55" required />
+                                    <span class="input-group-text">kg</span>
+                                </div>
+                                <small class="text-muted">Tiêu chuẩn: Nữ &ge; 45kg, Nam &ge; 45kg</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Chiều cao hiện tại (cm) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" step="1" min="100" max="220" class="form-control" name="height" placeholder="VD: 165" required />
+                                    <span class="input-group-text">cm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Phần 2: Tiền sử y tế và hành vi nguy cơ -->
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">2. CÂU HỎI SÀNG LỌC AN TOÀN TRUYỀN MÁU</h6>
+                        <p class="text-muted small mb-3">Vui lòng chọn <strong>Có</strong> hoặc <strong>Không</strong> một cách trung thực vì an toàn của người bệnh:</p>
+
+                        <div class="list-group list-group-flush mb-4">
+                            <!-- Q1 -->
+                            <div class="list-group-item px-0 py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                                <div>
+                                    <strong class="d-block text-dark">Hôm nay bạn có cảm thấy hoàn toàn khỏe mạnh, không sốt, không mệt mỏi?</strong>
+                                    <small class="text-muted">Nếu đang ốm, sốt hoặc đau đầu xin vui lòng hoãn hiến máu.</small>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="feelsHealthy" id="healthyYes" value="true" checked>
+                                    <label class="btn btn-outline-success btn-sm px-3" for="healthyYes">Khỏe mạnh</label>
+                                    <input type="radio" class="btn-check" name="feelsHealthy" id="healthyNo" value="false">
+                                    <label class="btn btn-outline-danger btn-sm px-3" for="healthyNo">Đang mệt/ốm</label>
+                                </div>
+                            </div>
+
+                            <!-- Q2 -->
+                            <div class="list-group-item px-0 py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                                <div>
+                                    <strong class="d-block text-dark">Bạn có tiền sử bệnh tim mạch, viêm gan B/C, HIV, lao, ung thư hoặc động kinh?</strong>
+                                    <small class="text-muted">Các bệnh mãn tính hoặc truyền nhiễm lây qua đường máu.</small>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="chronicDisease" id="chronicNo" value="false" checked>
+                                    <label class="btn btn-outline-success btn-sm px-3" for="chronicNo">Không có</label>
+                                    <input type="radio" class="btn-check" name="chronicDisease" id="chronicYes" value="true">
+                                    <label class="btn btn-outline-danger btn-sm px-3" for="chronicYes">Có tiền sử</label>
+                                </div>
+                            </div>
+
+                            <!-- Q3 -->
+                            <div class="list-group-item px-0 py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                                <div>
+                                    <strong class="d-block text-dark">Trong 6 tháng gần đây, bạn có xăm mình, xỏ khuyên hoặc phẫu thuật không?</strong>
+                                    <small class="text-muted">Thời gian an toàn tối thiểu sau khi xăm mình là 6 tháng.</small>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="recentTattoo" id="tattooNo" value="false" checked>
+                                    <label class="btn btn-outline-success btn-sm px-3" for="tattooNo">Không</label>
+                                    <input type="radio" class="btn-check" name="recentTattoo" id="tattooYes" value="true">
+                                    <label class="btn btn-outline-danger btn-sm px-3" for="tattooYes">Có (dưới 6 tháng)</label>
+                                </div>
+                            </div>
+
+                            <!-- Q4 -->
+                            <div class="list-group-item px-0 py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                                <div>
+                                    <strong class="d-block text-dark">Trong 7 ngày gần đây, bạn có uống kháng sinh, aspirin, giảm đau hoặc thuốc cảm sốt?</strong>
+                                    <small class="text-muted">Cần tạm hoãn ít nhất 7 ngày sau liều kháng sinh cuối cùng.</small>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="recentAntibiotics" id="abNo" value="false" checked>
+                                    <label class="btn btn-outline-success btn-sm px-3" for="abNo">Không</label>
+                                    <input type="radio" class="btn-check" name="recentAntibiotics" id="abYes" value="true">
+                                    <label class="btn btn-outline-danger btn-sm px-3" for="abYes">Có dùng thuốc</label>
+                                </div>
+                            </div>
+
+                            <!-- Q5 -->
+                            <div class="list-group-item px-0 py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                                <div>
+                                    <strong class="d-block text-dark">Trong 24 giờ qua bạn có uống rượu, bia hoặc sử dụng chất kích thích không?</strong>
+                                    <small class="text-muted">Không được sử dụng rượu bia trong vòng 24 giờ trước khi hiến máu.</small>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="recentAlcohol" id="alcNo" value="false" checked>
+                                    <label class="btn btn-outline-success btn-sm px-3" for="alcNo">Không</label>
+                                    <input type="radio" class="btn-check" name="recentAlcohol" id="alcYes" value="true">
+                                    <label class="btn btn-outline-danger btn-sm px-3" for="alcYes">Có uống rượu/bia</label>
+                                </div>
+                            </div>
+
+                            <!-- Q6 (Dành cho nữ) -->
+                            <div class="list-group-item px-0 py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                                <div>
+                                    <strong class="d-block text-dark">(Dành cho nữ) Bạn có đang trong chu kỳ kinh nguyệt, có thai hoặc nuôi con dưới 12 tháng?</strong>
+                                    <small class="text-muted">Nếu là nam giới hoặc nữ không thuộc các trường hợp trên xin chọn "Không".</small>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="femaleIssues" id="femNo" value="false" checked>
+                                    <label class="btn btn-outline-success btn-sm px-3" for="femNo">Không</label>
+                                    <input type="radio" class="btn-check" name="femaleIssues" id="femYes" value="true">
+                                    <label class="btn btn-outline-danger btn-sm px-3" for="femYes">Có</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ghi chú thêm -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Ghi chú sức khỏe khác cho Bác sĩ sàng lọc (nếu có):</label>
+                            <textarea class="form-control" name="medicalNote" rows="2" placeholder="Ví dụ: Đã từng bị tụt huyết áp khi đói, tiền sử dị ứng thời tiết nhẹ..."></textarea>
+                        </div>
+
+                        <!-- Cam kết -->
+                        <div class="form-check p-3 rounded-3 bg-light border mb-4">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                            <label class="form-check-label small text-dark" for="agreeTerms">
+                                <strong>Tôi cam kết:</strong> Tất cả câu trả lời trên đây là hoàn toàn trung thực. Tôi hiểu rằng việc khai báo trung thực là để bảo vệ sức khỏe bản thân và bảo đảm máu an toàn tuyệt đối cho người bệnh được truyền máu.
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="/Campaign" class="btn btn-light rounded-pill px-4">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-danger rounded-pill px-5 fw-bold shadow">
+                                <i class="bi bi-send-check me-2"></i>Hoàn thành Khai báo Y tế
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+

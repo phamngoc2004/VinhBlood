@@ -1,0 +1,133 @@
+@model VinhBlood.Models.TbBlog
+@{
+    ViewData["Title"] = "Chi tiết Bài Viết";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var imgSrc = !string.IsNullOrEmpty(Model.ImageUrl) ? Model.ImageUrl : "/assets/img/blog/hien-mau-01.jpg";
+    var isPublished = string.Equals(Model.Status, "Published", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+        <h2 class="fw-bold mb-0">@Model.Title</h2>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.BlogId" class="btn btn-primary-custom">
+            <i class="bi bi-pencil-square me-1"></i> Chỉnh sửa
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.BlogId" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i> Xóa
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-3 text-muted small">
+                <span><i class="bi bi-folder-fill text-danger me-1"></i>@(Model.Category?.Name ?? "Chung")</span>
+                <span>•</span>
+                <span><i class="bi bi-calendar-event me-1"></i>@((Model.PublishedDate ?? Model.CreatedDate).ToString("dd/MM/yyyy HH:mm"))</span>
+                <span>•</span>
+                <span><i class="bi bi-eye me-1"></i>@Model.ViewCount lượt xem</span>
+                <span>•</span>
+                <span><i class="bi bi-chat-dots me-1"></i>@(Model.TbBlogComments?.Count ?? 0) bình luận</span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div class="mb-4 text-center">
+                    <img src="@imgSrc" alt="@Model.Title" class="img-fluid rounded-4 shadow-sm" style="max-height: 380px; width: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/blog/hien-mau-01.jpg';" />
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Summary))
+            {
+                <div class="lead fw-semibold text-secondary mb-4 p-3 bg-light rounded-3 border-start border-4 border-danger">
+                    @Model.Summary
+                </div>
+            }
+
+            <div class="blog-content">
+                @Html.Raw(Model.Content)
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-chat-square-text text-danger me-2"></i>Bình luận của độc giả (@(Model.TbBlogComments?.Count ?? 0))
+            </h5>
+
+            @if (Model.TbBlogComments != null && Model.TbBlogComments.Any())
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var c in Model.TbBlogComments.OrderByDescending(x => x.CreatedDate))
+                    {
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="text-dark">@c.Name</strong>
+                                <small class="text-muted">@c.CreatedDate.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                            <div class="small text-muted mb-2"><i class="bi bi-envelope me-1"></i>@c.Email</div>
+                            <p class="mb-0 text-dark">@c.Content</p>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-muted py-3 text-center">
+                    <i class="bi bi-chat-left-dots fs-3 d-block mb-2 text-secondary"></i>
+                    Chưa có bình luận nào cho bài viết này.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3">Thông tin chi tiết</h5>
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Mã ID:</dt>
+                <dd class="col-7 fw-bold">#@Model.BlogId</dd>
+
+                <dt class="col-5 text-muted">Trạng thái:</dt>
+                <dd class="col-7">
+                    @if (isPublished)
+                    {
+                        <span class="badge bg-success-subtle text-success">Đã xuất bản</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary">Bản nháp</span>
+                    }
+                </dd>
+
+                <dt class="col-5 text-muted">Chuyên mục:</dt>
+                <dd class="col-7">@(Model.Category?.Name ?? "N/A")</dd>
+
+                <dt class="col-5 text-muted">Đường dẫn SEO:</dt>
+                <dd class="col-7 text-break"><code>@Model.Slug</code></dd>
+
+                <dt class="col-5 text-muted">Từ khóa SEO:</dt>
+                <dd class="col-7">@(Model.SeoKeywords ?? "Chưa đặt")</dd>
+
+                <dt class="col-5 text-muted">Ngày tạo:</dt>
+                <dd class="col-7">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                <dt class="col-5 text-muted">Cập nhật lần cuối:</dt>
+                <dd class="col-7">@(Model.UpdatedDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật")</dd>
+            </dl>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+            <h6 class="fw-bold mb-2">Xem trên giao diện người dùng</h6>
+            <p class="small text-muted mb-3">Kiểm tra hiển thị công khai của bài viết trên trang tin tức cộng đồng</p>
+            <a href="/blog/@(Model.Slug)-@(Model.BlogId).html" target="_blank" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Xem bài viết công khai
+            </a>
+        </div>
+    </div>
+</div>

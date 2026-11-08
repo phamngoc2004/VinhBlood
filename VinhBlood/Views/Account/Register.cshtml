@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Đăng Ký Tài Khoản - VinhBlood";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="py-5" style="background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); min-height: 80vh;">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-9">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="text-center mb-4">
+                        <div class="rounded-circle bg-danger-subtle text-danger mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">Đăng Ký Tài Khoản</h3>
+                        <p class="text-muted small">Tham gia cộng đồng tình nguyện viên hiến máu VinhBlood</p>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                            <i class="bi bi-exclamation-triangle me-1"></i> @ViewBag.Error
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Register" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên đầy đủ <span class="text-danger">*</span></label>
+                            <input type="text" name="fullName" class="form-control" placeholder="Ví dụ: Nguyễn Văn A" required />
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Tên đăng nhập <span class="text-danger">*</span></label>
+                                <input type="text" name="username" class="form-control" placeholder="Ví dụ: nguyenvana" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Số điện thoại liên hệ</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="Ví dụ: 0912345678" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Địa chỉ Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="Ví dụ: email@gmail.com" />
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" name="password" class="form-control" placeholder="Nhập ít nhất 6 ký tự..." required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                <input type="password" name="confirmPassword" class="form-control" placeholder="Nhập lại mật khẩu..." required />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 fw-bold mb-3">
+                            <i class="bi bi-check-circle-fill me-1"></i> Đăng Ký Tài Khoản
+                        </button>
+
+                        <div class="text-center">
+                            <span class="small text-muted">Đã có tài khoản?</span>
+                            <a asp-action="Login" class="small fw-bold text-danger text-decoration-none ms-1">Đăng nhập tại đây</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

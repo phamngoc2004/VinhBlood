@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace VinhBlood.Models;
@@ -13,7 +13,7 @@ public partial class TbAboutFeature
 
     public string Description { get; set; } = null!;
 
-    public string? Icon { get; set; }
+    public string Icon { get; set; } = null!;
 
     public int SortOrder { get; set; }
 
@@ -23,4 +23,3 @@ public partial class TbAboutFeature
 
     public virtual TbAbout About { get; set; } = null!;
 }
-

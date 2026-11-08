@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VinhBlood.Models;
+using VinhBlood.Utilities;
 
 namespace VinhBlood.Controllers
 {
@@ -44,30 +45,67 @@ namespace VinhBlood.Controllers
             return View(blogs);
         }
 
-        public async Task<IActionResult> Detail(string id)
+        // BÀI THỰC HÀNH 8: Route chi tiết bài viết chuẩn /blog/{alias}-{id}.html
+        [Route("/blog/{alias}-{id}.html")]
+        public async Task<IActionResult> Detail(int? id)
         {
-            if (string.IsNullOrEmpty(id)) return NotFound();
+            if (id == null || _context.TbBlogs == null)
+            {
+                return NotFound();
+            }
 
             var blog = await _context.TbBlogs
                 .Include(b => b.Category)
                 .Include(b => b.Author)
-                .Include(b => b.TbBlogComments.Where(c => c.IsActive))
-                .FirstOrDefaultAsync(b => b.Slug == id || b.BlogId.ToString() == id);
+                .FirstOrDefaultAsync(m => m.BlogId == id);
 
-            if (blog == null) return NotFound();
+            if (blog == null)
+            {
+                return NotFound();
+            }
 
             // Tăng lượt xem
             blog.ViewCount += 1;
             await _context.SaveChangesAsync();
 
-            // Tin liên quan
-            ViewBag.RelatedBlogs = await _context.TbBlogs
-                .Where(b => b.Status == "Published" && b.BlogId != blog.BlogId && b.CategoryId == blog.CategoryId)
+            // Danh sách bình luận của bài viết (tb_BlogComment)
+            ViewBag.blogComment = await _context.TbBlogComments
+                .Where(i => i.BlogId == id && i.IsActive)
+                .OrderByDescending(i => i.CreatedDate)
+                .ToListAsync();
+
+            // Danh sách bài viết liên quan (cùng danh mục)
+            ViewBag.blogRelated = await _context.TbBlogs
+                .Where(b => b.Status == "Published" && b.BlogId != id && b.CategoryId == blog.CategoryId)
                 .Take(3)
+                .OrderByDescending(b => b.BlogId)
                 .ToListAsync();
 
             return View(blog);
         }
+
+        // Xử lý gửi bình luận cho bài viết
+        [HttpPost]
+        public async Task<IActionResult> AddComment(int blogId, string name, string email, string content)
+        {
+            if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(content))
+            {
+                var comment = new TbBlogComment
+                {
+                    BlogId = blogId,
+                    Name = name.Trim(),
+                    Email = string.IsNullOrWhiteSpace(email) ? "reader@vinhblood.vn" : email.Trim(),
+                    Content = content.Trim(),
+                    IsActive = true,
+                    CreatedDate = DateTime.Now
+                };
+                _context.TbBlogComments.Add(comment);
+                await _context.SaveChangesAsync();
+            }
+
+            var blog = await _context.TbBlogs.FindAsync(blogId);
+            var slug = blog != null ? Function.TitleSlugGenerationAlias(blog.Title) : "bai-viet";
+            return Redirect($"/blog/{slug}-{blogId}.html#comments");
+        }
     }
 }
-

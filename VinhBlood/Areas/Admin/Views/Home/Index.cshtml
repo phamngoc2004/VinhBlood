@@ -1,36 +1,38 @@
-﻿@{
+@{
     ViewData["Title"] = "Tổng quan";
+    var recentRegistrations = ViewBag.RecentRegistrations as List<VinhBlood.Models.TbRegister> ?? new List<VinhBlood.Models.TbRegister>();
+    var upcomingCampaigns = ViewBag.UpcomingCampaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
 }
 
 <div class="dashboard-page">
     <div class="dashboard-heading">
         <div>
-            <h2>Tổng quan hệ thống</h2>
-            <p>Theo dõi hoạt động hiến máu trong hệ thống VinhBlood.</p>
+            <h2>Tổng quan hệ thống VinhBlood</h2>
+            <p>Bảng điều phối và theo dõi các hoạt động hiến máu, bài viết và tin nhắn liên hệ.</p>
         </div>
 
         <a class="btn btn-primary-custom"
            asp-area="Admin"
            asp-controller="Campaigns"
-           asp-action="Index">
-            <i class="bi bi-plus-lg"></i>
-            Tạo chiến dịch
+           asp-action="Create">
+            <i class="bi bi-plus-lg me-1"></i>
+            Tạo chiến dịch mới
         </a>
     </div>
 
-    <div class="row g-4 mb-4">
+    <!-- 4 Stats Cards -->
+    <div class="row g-4 mb-3">
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-icon stat-icon-red">
-                    <i class="bi bi-people-fill"></i>
+                    <i class="bi bi-calendar2-heart-fill"></i>
                 </div>
                 <div>
-                    <span>Tổng người hiến máu</span>
-                    <strong>2,845</strong>
-                    <small class="text-success">
-                        <i class="bi bi-arrow-up"></i>
-                        12.5% so với tháng trước
-                    </small>
+                    <span>Chiến dịch hiến máu</span>
+                    <strong>@(ViewBag.TotalCampaigns ?? 0)</strong>
+                    <a asp-controller="Campaigns" asp-action="Index" class="small text-danger text-decoration-none fw-semibold">
+                        Quản lý chiến dịch <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -38,15 +40,14 @@
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-icon stat-icon-blue">
-                    <i class="bi bi-calendar2-check-fill"></i>
+                    <i class="bi bi-person-check-fill"></i>
                 </div>
                 <div>
-                    <span>Lịch đăng ký tháng này</span>
-                    <strong>486</strong>
-                    <small class="text-success">
-                        <i class="bi bi-arrow-up"></i>
-                        8.2% so với tháng trước
-                    </small>
+                    <span>Lịch đăng ký tiếp nhận</span>
+                    <strong>@(ViewBag.TotalRegistrations ?? 0)</strong>
+                    <a asp-controller="Registrations" asp-action="Index" class="small text-primary text-decoration-none fw-semibold">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -54,15 +55,14 @@
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-icon stat-icon-orange">
-                    <i class="bi bi-droplet-fill"></i>
+                    <i class="bi bi-newspaper"></i>
                 </div>
                 <div>
-                    <span>Đơn vị máu trong kho</span>
-                    <strong>1,268</strong>
-                    <small class="text-warning">
-                        <i class="bi bi-exclamation-circle"></i>
-                        Cần bổ sung nhóm O-
-                    </small>
+                    <span>Tin tức & Hoạt động</span>
+                    <strong>@(ViewBag.TotalBlogs ?? 0)</strong>
+                    <a asp-controller="Blogs" asp-action="Index" class="small text-warning text-decoration-none fw-semibold">
+                        Xem bài viết <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -70,168 +70,123 @@
         <div class="col-xl-3 col-md-6">
             <div class="stat-card">
                 <div class="stat-icon stat-icon-green">
-                    <i class="bi bi-heart-pulse-fill"></i>
+                    <i class="bi bi-envelope-paper-fill"></i>
                 </div>
                 <div>
-                    <span>Ca hiến máu thành công</span>
-                    <strong>1,936</strong>
-                    <small class="text-success">
-                        <i class="bi bi-arrow-up"></i>
-                        18.7% so với tháng trước
-                    </small>
+                    <span>Tin nhắn liên hệ</span>
+                    <strong>@(ViewBag.TotalContacts ?? 0)</strong>
+                    <a asp-controller="Contacts" asp-action="Index" class="small text-success text-decoration-none fw-semibold">
+                        Hộp thư góp ý <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4 mb-4">
-        <div class="col-xl-8">
-            <div class="dashboard-card chart-card">
-                <div class="card-heading">
+    <!-- 4 Operational Lifecycle Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <a asp-controller="CheckIn" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white border-start border-4 border-primary hover-card">
+                <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <h5>Lượt hiến máu</h5>
-                        <p>Thống kê số lượt hiến máu trong 7 tháng gần nhất</p>
+                        <div class="text-muted small fw-semibold">Bàn đón tiếp & QR</div>
+                        <div class="fs-4 fw-bold text-primary">Điểm danh</div>
                     </div>
-
-                    <select class="form-select dashboard-select">
-                        <option>7 tháng gần nhất</option>
-                        <option>30 ngày gần nhất</option>
-                        <option>Năm 2025</option>
-                    </select>
+                    <div class="rounded-circle bg-primary-subtle text-primary p-2 fs-5"><i class="bi bi-qr-code-scan"></i></div>
                 </div>
-
-                <div class="chart-area">
-                    <div class="chart-y-axis">
-                        <span>500</span>
-                        <span>400</span>
-                        <span>300</span>
-                        <span>200</span>
-                        <span>100</span>
-                        <span>0</span>
-                    </div>
-
-                    <div class="bar-chart">
-                        <div class="chart-grid-line line-1"></div>
-                        <div class="chart-grid-line line-2"></div>
-                        <div class="chart-grid-line line-3"></div>
-                        <div class="chart-grid-line line-4"></div>
-                        <div class="chart-grid-line line-5"></div>
-
-                        <div class="bar-column">
-                            <div class="bar" style="height: 48%;"></div>
-                            <span>Tháng 6</span>
-                        </div>
-                        <div class="bar-column">
-                            <div class="bar" style="height: 62%;"></div>
-                            <span>Tháng 7</span>
-                        </div>
-                        <div class="bar-column">
-                            <div class="bar" style="height: 55%;"></div>
-                            <span>Tháng 8</span>
-                        </div>
-                        <div class="bar-column">
-                            <div class="bar" style="height: 73%;"></div>
-                            <span>Tháng 9</span>
-                        </div>
-                        <div class="bar-column">
-                            <div class="bar" style="height: 67%;"></div>
-                            <span>Tháng 10</span>
-                        </div>
-                        <div class="bar-column">
-                            <div class="bar" style="height: 86%;"></div>
-                            <span>Tháng 11</span>
-                        </div>
-                        <div class="bar-column">
-                            <div class="bar bar-current" style="height: 78%;"></div>
-                            <span>Tháng 12</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </a>
         </div>
-
-        <div class="col-xl-4">
-            <div class="dashboard-card blood-summary-card">
-                <div class="card-heading">
+        <div class="col-md-3 col-6">
+            <a asp-controller="Screening" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white border-start border-4 border-warning hover-card">
+                <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <h5>Tình trạng kho máu</h5>
-                        <p>Cập nhật hôm nay, 08:30</p>
+                        <div class="text-muted small fw-semibold">Khám sàng lọc Y tế</div>
+                        <div class="fs-4 fw-bold text-warning">Bác sĩ khám</div>
                     </div>
-                    <i class="bi bi-three-dots"></i>
+                    <div class="rounded-circle bg-warning-subtle text-warning p-2 fs-5"><i class="bi bi-heart-pulse-fill"></i></div>
                 </div>
-
-                <div class="blood-summary-list">
-                    <div class="blood-summary-item">
-                        <div class="blood-type blood-type-o">O</div>
-                        <div class="blood-progress">
-                            <div class="d-flex justify-content-between">
-                                <strong>Nhóm O</strong>
-                                <span>526 đơn vị</span>
-                            </div>
-                            <div class="progress">
-                                <div class="progress-bar bg-success" style="width: 82%;"></div>
-                            </div>
-                        </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a asp-controller="Donations" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white border-start border-4 border-danger hover-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Đã thu nhận máu</div>
+                        <div class="fs-4 fw-bold text-danger">@(ViewBag.TotalDonations ?? 0) túi</div>
                     </div>
-
-                    <div class="blood-summary-item">
-                        <div class="blood-type blood-type-a">A</div>
-                        <div class="blood-progress">
-                            <div class="d-flex justify-content-between">
-                                <strong>Nhóm A</strong>
-                                <span>382 đơn vị</span>
-                            </div>
-                            <div class="progress">
-                                <div class="progress-bar bg-primary" style="width: 68%;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="blood-summary-item">
-                        <div class="blood-type blood-type-b">B</div>
-                        <div class="blood-progress">
-                            <div class="d-flex justify-content-between">
-                                <strong>Nhóm B</strong>
-                                <span>245 đơn vị</span>
-                            </div>
-                            <div class="progress">
-                                <div class="progress-bar bg-warning" style="width: 48%;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="blood-summary-item">
-                        <div class="blood-type blood-type-ab">AB</div>
-                        <div class="blood-progress">
-                            <div class="d-flex justify-content-between">
-                                <strong>Nhóm AB</strong>
-                                <span>115 đơn vị</span>
-                            </div>
-                            <div class="progress">
-                                <div class="progress-bar bg-danger" style="width: 28%;"></div>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="rounded-circle bg-danger-subtle text-danger p-2 fs-5"><i class="bi bi-droplet-half"></i></div>
                 </div>
-
-                <a class="view-all-link"
-                   asp-area="Admin"
-                   asp-controller="BloodUnits"
-                   asp-action="Index">
-                    Xem chi tiết kho máu
-                    <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a asp-controller="Stocks" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white border-start border-4 border-success hover-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Kho máu dự trữ</div>
+                        <div class="fs-4 fw-bold text-success">@(ViewBag.TotalStockBags ?? 0) túi</div>
+                    </div>
+                    <div class="rounded-circle bg-success-subtle text-success p-2 fs-5"><i class="bi bi-box-seam-fill"></i></div>
+                </div>
+            </a>
         </div>
     </div>
 
+    <!-- Secondary Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <a asp-controller="BlogComments" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white hover-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Bình luận bài viết</div>
+                        <div class="fs-4 fw-bold text-dark">@(ViewBag.TotalComments ?? 0)</div>
+                    </div>
+                    <div class="rounded-circle bg-info-subtle text-info p-2 fs-5"><i class="bi bi-chat-quote-fill"></i></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a asp-controller="Gifts" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white hover-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Mục quà tặng</div>
+                        <div class="fs-4 fw-bold text-dark">@(ViewBag.TotalGifts ?? 0)</div>
+                    </div>
+                    <div class="rounded-circle bg-danger-subtle text-danger p-2 fs-5"><i class="bi bi-gift-fill"></i></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a asp-controller="Notifies" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white hover-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Lịch sử thông báo</div>
+                        <div class="fs-4 fw-bold text-dark">@(ViewBag.TotalNotifies ?? 0)</div>
+                    </div>
+                    <div class="rounded-circle bg-warning-subtle text-warning p-2 fs-5"><i class="bi bi-bell-fill"></i></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a asp-controller="Accounts" asp-action="Index" class="card border-0 shadow-sm p-3 rounded-4 text-decoration-none text-dark bg-white hover-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Tài khoản quản trị</div>
+                        <div class="fs-4 fw-bold text-dark">@(ViewBag.TotalAccounts ?? 0)</div>
+                    </div>
+                    <div class="rounded-circle bg-primary-subtle text-primary p-2 fs-5"><i class="bi bi-people-fill"></i></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tables & Upcoming -->
     <div class="row g-4">
         <div class="col-xl-8">
             <div class="dashboard-card">
                 <div class="card-heading">
                     <div>
-                        <h5>Lịch đăng ký gần đây</h5>
-                        <p>Các lịch hiến máu mới nhất trong hệ thống</p>
+                        <h5>Lịch đăng ký hiến máu mới nhất</h5>
+                        <p>Danh sách người hiến máu đăng ký tham gia các đợt hiến gần đây</p>
                     </div>
 
                     <a class="view-all-link"
@@ -249,75 +204,60 @@
                             <tr>
                                 <th>Người hiến máu</th>
                                 <th>Nhóm máu</th>
-                                <th>Địa điểm</th>
+                                <th>Chiến dịch</th>
                                 <th>Ngày đăng ký</th>
                                 <th>Trạng thái</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>
-                                    <div class="donor-info">
-                                        <div class="donor-avatar donor-avatar-pink">NT</div>
-                                        <div>
-                                            <strong>Nguyễn Thị Trang</strong>
-                                            <small>trang.nguyen@email.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td><span class="blood-label">O+</span></td>
-                                <td>Bệnh viện Đa khoa tỉnh</td>
-                                <td>20/12/2025</td>
-                                <td><span class="status-badge status-pending">Chờ duyệt</span></td>
-                            </tr>
+                            @if (!recentRegistrations.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">Chưa có lượt đăng ký nào.</td>
+                                </tr>
+                            }
+                            @foreach (var reg in recentRegistrations)
+                            {
+                                var status = reg.Status ?? "Pending";
+                                string badgeClass = status switch
+                                {
+                                    "Confirmed" => "status-confirmed",
+                                    "Completed" => "status-completed",
+                                    "Cancelled" => "status-cancelled",
+                                    _ => "status-pending"
+                                };
+                                string statusText = status switch
+                                {
+                                    "Confirmed" => "Đã xác nhận",
+                                    "Completed" => "Hoàn tất",
+                                    "Cancelled" => "Đã hủy",
+                                    _ => "Chờ duyệt"
+                                };
 
-                            <tr>
-                                <td>
-                                    <div class="donor-info">
-                                        <div class="donor-avatar donor-avatar-blue">LM</div>
-                                        <div>
-                                            <strong>Lê Minh Hoàng</strong>
-                                            <small>hoang.le@email.com</small>
+                                <tr>
+                                    <td>
+                                        <div class="donor-info">
+                                            <div class="donor-avatar donor-avatar-red">
+                                                @(string.IsNullOrEmpty(reg.Donor?.FullName) ? "N" : reg.Donor.FullName.Substring(0, Math.Min(2, reg.Donor.FullName.Length)).ToUpper())
+                                            </div>
+                                            <div>
+                                                <strong>@(reg.Donor?.FullName ?? "N/A")</strong>
+                                                <small>@(reg.Donor?.Phone ?? "Chưa có SĐT")</small>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td><span class="blood-label">A+</span></td>
-                                <td>Trung tâm VinhBlood</td>
-                                <td>20/12/2025</td>
-                                <td><span class="status-badge status-confirmed">Đã xác nhận</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>
-                                    <div class="donor-info">
-                                        <div class="donor-avatar donor-avatar-green">PH</div>
-                                        <div>
-                                            <strong>Phạm Hoàng Nam</strong>
-                                            <small>nam.pham@email.com</small>
+                                    </td>
+                                    <td>
+                                        <span class="blood-label">@(reg.Donor?.BloodType?.Name ?? "Chưa rõ")</span>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-semibold text-truncate" style="max-width: 180px;">
+                                            @(reg.Campaign?.Name ?? "N/A")
                                         </div>
-                                    </div>
-                                </td>
-                                <td><span class="blood-label">B-</span></td>
-                                <td>Bệnh viện Thành phố</td>
-                                <td>19/12/2025</td>
-                                <td><span class="status-badge status-completed">Hoàn tất</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>
-                                    <div class="donor-info">
-                                        <div class="donor-avatar donor-avatar-orange">TH</div>
-                                        <div>
-                                            <strong>Trần Hoài Anh</strong>
-                                            <small>anh.tran@email.com</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td><span class="blood-label">AB+</span></td>
-                                <td>Trung tâm VinhBlood</td>
-                                <td>19/12/2025</td>
-                                <td><span class="status-badge status-cancelled">Đã hủy</span></td>
-                            </tr>
+                                    </td>
+                                    <td>@reg.RegisterDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="status-badge @badgeClass">@statusText</span></td>
+                                </tr>
+                            }
                         </tbody>
                     </table>
                 </div>
@@ -329,69 +269,40 @@
                 <div class="card-heading">
                     <div>
                         <h5>Chiến dịch sắp tới</h5>
-                        <p>Các chương trình đang được triển khai</p>
+                        <p>Các chương trình đang mở & sắp mở cổng</p>
                     </div>
                 </div>
 
-                <div class="campaign-item">
-                    <div class="campaign-date">
-                        <strong>24</strong>
-                        <span>THÁNG 12</span>
+                @if (!upcomingCampaigns.Any())
+                {
+                    <p class="text-muted p-3">Chưa có chiến dịch nào.</p>
+                }
+                @foreach (var camp in upcomingCampaigns)
+                {
+                    <div class="campaign-item">
+                        <div class="campaign-date">
+                            <strong>@camp.StartDate.ToString("dd")</strong>
+                            <span>THÁNG @camp.StartDate.ToString("MM")</span>
+                        </div>
+                        <div>
+                            <strong>@camp.Name</strong>
+                            <small>
+                                <i class="bi bi-geo-alt"></i>
+                                @camp.Location
+                            </small>
+                            <small>
+                                <i class="bi bi-bullseye"></i>
+                                Chỉ tiêu: @(camp.TargetNumber ?? 0) đơn vị (Đã nhận: @(camp.ReceivedNumber ?? 0))
+                            </small>
+                        </div>
                     </div>
-                    <div>
-                        <strong>Giọt hồng yêu thương</strong>
-                        <small>
-                            <i class="bi bi-geo-alt"></i>
-                            Trung tâm VinhBlood
-                        </small>
-                        <small>
-                            <i class="bi bi-people"></i>
-                            86 người đã đăng ký
-                        </small>
-                    </div>
-                </div>
-
-                <div class="campaign-item">
-                    <div class="campaign-date campaign-date-blue">
-                        <strong>28</strong>
-                        <span>THÁNG 12</span>
-                    </div>
-                    <div>
-                        <strong>Tết sẻ chia</strong>
-                        <small>
-                            <i class="bi bi-geo-alt"></i>
-                            Bệnh viện Đa khoa tỉnh
-                        </small>
-                        <small>
-                            <i class="bi bi-people"></i>
-                            54 người đã đăng ký
-                        </small>
-                    </div>
-                </div>
-
-                <div class="campaign-item">
-                    <div class="campaign-date campaign-date-green">
-                        <strong>05</strong>
-                        <span>THÁNG 01</span>
-                    </div>
-                    <div>
-                        <strong>Xuân tình nguyện</strong>
-                        <small>
-                            <i class="bi bi-geo-alt"></i>
-                            Bệnh viện Thành phố
-                        </small>
-                        <small>
-                            <i class="bi bi-people"></i>
-                            31 người đã đăng ký
-                        </small>
-                    </div>
-                </div>
+                }
 
                 <a class="view-all-link"
                    asp-area="Admin"
                    asp-controller="Campaigns"
                    asp-action="Index">
-                    Quản lý chiến dịch
+                    Quản lý tất cả chiến dịch
                     <i class="bi bi-arrow-right"></i>
                 </a>
             </div>

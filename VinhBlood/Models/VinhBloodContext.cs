@@ -64,6 +64,39 @@ public partial class VinhBloodContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<TbAbout>(entity =>
+        {
+            entity.HasKey(e => e.AboutId);
+
+            entity.ToTable("tb_About");
+
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(sysdatetime())");
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.PartnerDescription).HasMaxLength(1000);
+            entity.Property(e => e.PartnerTitle).HasMaxLength(300);
+            entity.Property(e => e.Subtitle).HasMaxLength(200);
+            entity.Property(e => e.Title).HasMaxLength(300);
+        });
+
+        modelBuilder.Entity<TbAboutFeature>(entity =>
+        {
+            entity.HasKey(e => e.FeatureId);
+
+            entity.ToTable("tb_AboutFeature");
+
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(sysdatetime())");
+            entity.Property(e => e.Description).HasMaxLength(1000);
+            entity.Property(e => e.Icon).HasMaxLength(100);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.Title).HasMaxLength(200);
+
+            entity.HasOne(d => d.About).WithMany(p => p.TbAboutFeatures)
+                .HasForeignKey(d => d.AboutId)
+                .HasConstraintName("FK_tb_AboutFeature_About");
+        });
+
         modelBuilder.Entity<TbAccount>(entity =>
         {
             entity.HasKey(e => e.AccountId);
@@ -210,6 +243,7 @@ public partial class VinhBloodContext : DbContext
                 .HasMaxLength(30)
                 .IsUnicode(false);
             entity.Property(e => e.CreatedDate).HasDefaultValueSql("(sysdatetime())");
+            entity.Property(e => e.ImageUrl).HasMaxLength(500);
             entity.Property(e => e.Location).HasMaxLength(300);
             entity.Property(e => e.Name).HasMaxLength(200);
             entity.Property(e => e.Status)

@@ -35,6 +35,14 @@ public partial class TbDonor
 
     public DateTime CreatedDate { get; set; }
 
+    public string? AvatarUrl { get; set; }
+
+    public string? Course { get; set; }
+
+    public int TotalDonationCount { get; set; }
+
+    public DateTime? LastDonationDate { get; set; }
+
     public virtual TbBloodType? BloodType { get; set; }
 
     public virtual TbClass? Class { get; set; }

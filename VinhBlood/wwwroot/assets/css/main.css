@@ -100,6 +100,8 @@ a:hover {
     font-size: 0.84rem;
     padding: 7px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    position: relative;
+    z-index: 1030; /* Cao hơn .vb-header (1020) để dropdown nổi lên trên header */
 }
 
 .vb-topbar a {
@@ -120,6 +122,38 @@ a:hover {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+}
+
+.vb-topbar .dropdown {
+    position: relative;
+}
+
+.vb-topbar .dropdown-menu {
+    z-index: 1060 !important;
+    margin-top: 8px !important;
+    border-radius: 12px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
+    border: 1.5px solid #fee2e2;
+    padding: 8px;
+    min-width: 220px;
+    background: #ffffff;
+}
+
+.vb-topbar .dropdown-item {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--vb-transition);
+}
+
+.vb-topbar .dropdown-item:hover {
+    background-color: var(--vb-primary-subtle);
+    color: var(--vb-primary);
 }
 
 /* ===================================================================

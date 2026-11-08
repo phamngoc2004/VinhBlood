@@ -1,0 +1,96 @@
+@model IEnumerable<VinhBlood.Models.TbGift>
+@{
+    ViewData["Title"] = "Quản lý Quà Tặng Hiến Máu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Quản lý Quà Tặng & Bồi Dưỡng</h2>
+        <p class="text-muted mb-0">Quản lý danh mục quà lưu niệm và suất bồi dưỡng trao cho người hiến máu</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary-custom">
+        <i class="bi bi-plus-lg me-1"></i> Thêm phần quà mới
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px;">STT</th>
+                    <th>Mã quà</th>
+                    <th>Tên quà tặng</th>
+                    <th>Mô tả</th>
+                    <th>Số lượng tồn</th>
+                    <th>Trạng thái</th>
+                    <th style="width: 140px;" class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="bi bi-gift fs-2 d-block mb-2 text-secondary"></i>
+                            Chưa có dữ liệu quà tặng nào.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted fw-bold">@(i++)</td>
+                        <td><span class="badge bg-danger-subtle text-danger">@item.Code</span></td>
+                        <td>
+                            <div class="fw-bold text-dark">
+                                <i class="bi bi-gift-fill text-danger me-1"></i>@item.Name
+                            </div>
+                        </td>
+                        <td>
+                            <small class="text-muted text-truncate d-block" style="max-width: 320px;">
+                                @(item.Description ?? "Chưa có mô tả")
+                            </small>
+                        </td>
+                        <td>
+                            <span class="fw-bold @(item.Quantity > 20 ? "text-success" : "text-danger")">
+                                @item.Quantity phần
+                            </span>
+                        </td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success">Đang áp dụng</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Ngừng tặng</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.GiftId" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.GiftId" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

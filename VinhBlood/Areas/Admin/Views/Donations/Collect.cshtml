@@ -1,0 +1,164 @@
+@model VinhBlood.Models.TbRegister
+@{
+    ViewData["Title"] = "Bàn Lấy Máu - " + Model.Donor.FullName;
+    var donor = Model.Donor;
+    var campaign = Model.Campaign;
+    var bloodTypes = ViewBag.BloodTypes as List<VinhBlood.Models.TbBloodType> ?? new List<VinhBlood.Models.TbBloodType>();
+    var gifts = ViewBag.Gifts as List<VinhBlood.Models.TbGift> ?? new List<VinhBlood.Models.TbGift>();
+}
+
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Donations" asp-action="Index" asp-route-campaignId="@campaign.CampaignId">Bàn lấy máu</a></li>
+            <li class="breadcrumb-item active">Thực hiện lấy máu</li>
+        </ol>
+    </nav>
+    <div class="d-flex align-items-center justify-content-between">
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-droplet-fill text-danger me-2"></i>Tiếp Nhận Túi Máu & Trao Quà Bồi Dưỡng
+        </h2>
+        <a asp-action="Index" asp-route-campaignId="@campaign.CampaignId" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <!-- Cột trái: Tóm tắt thông tin người hiến máu & Y lệnh sàng lọc -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden border-top border-4 border-danger">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 60px; height: 60px;">
+                        @(donor.FullName.Substring(0, 1).ToUpper())
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0">@donor.FullName</h5>
+                        <span class="text-muted small">MSSV: @(donor.StudentCode ?? "Khách ngoài")</span>
+                        <div class="small text-danger fw-semibold">Mã HS: @Model.Code</div>
+                    </div>
+                </div>
+
+                <div class="bg-light p-3 rounded-3 mb-3">
+                    <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-hospital me-1 text-danger"></i>Chiến dịch hiến máu:</h6>
+                    <div class="fw-semibold text-danger">@campaign.Name</div>
+                    <small class="text-muted">@campaign.Location | @campaign.StartDate.ToString("dd/MM/yyyy")</small>
+                </div>
+
+                <div class="alert alert-success border-0 rounded-3 mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                        <strong class="text-success">BÁC SĨ ĐÃ DUYỆT ĐỦ ĐIỀU KIỆN</strong>
+                    </div>
+                    <small class="text-secondary d-block">@Model.Note</small>
+                </div>
+
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Khoa / Viện:</span>
+                        <span>@(donor.Class?.Department?.Name ?? "Trường ĐH Vinh")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Lớp sinh viên:</span>
+                        <span>@(donor.Class?.Name ?? "N/A")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Số điện thoại:</span>
+                        <strong class="text-dark">@donor.Phone</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Số CCCD:</span>
+                        <span>@(donor.CitizenId ?? "Chưa lưu")</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Form thực hiện lấy máu -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-danger text-white py-3 px-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-bandaid me-2"></i>Biên Bản Thu Nhận Máu & Quà Tặng</h5>
+            </div>
+
+            <form asp-action="Collect" method="post" class="card-body p-4 p-md-5">
+                <input type="hidden" name="registerId" value="@Model.RegisterId" />
+
+                <!-- Nhóm máu -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark">1. Xác nhận Nhóm máu chính thức <span class="text-danger">*</span></label>
+                    <select name="bloodTypeId" class="form-select form-select-lg fw-bold" required>
+                        @foreach (var bt in bloodTypes)
+                        {
+                            <option value="@bt.BloodTypeId" selected="@(donor.BloodTypeId == bt.BloodTypeId)">
+                                Nhóm máu: @bt.Name (@bt.Code)
+                            </option>
+                        }
+                    </select>
+                    <small class="text-muted">Theo kết quả định nhóm máu tại chỗ của kỹ thuật viên.</small>
+                </div>
+
+                <!-- Thể tích máu lấy -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark">2. Thể tích máu thực tế thu nhận <span class="text-danger">*</span></label>
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <input type="radio" class="btn-check" name="volumeMl" id="vol250" value="250">
+                            <label class="btn btn-outline-danger w-100 py-3 text-center rounded-3" for="vol250">
+                                <h4 class="fw-bold mb-0">250 ml</h4>
+                                <small>Tiêu chuẩn</small>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <input type="radio" class="btn-check" name="volumeMl" id="vol350" value="350" checked>
+                            <label class="btn btn-outline-danger w-100 py-3 text-center rounded-3" for="vol350">
+                                <h4 class="fw-bold mb-0">350 ml</h4>
+                                <small>Khuyến nghị ĐHV</small>
+                            </label>
+                        </div>
+                        <div class="col-4">
+                            <input type="radio" class="btn-check" name="volumeMl" id="vol450" value="450">
+                            <label class="btn btn-outline-danger w-100 py-3 text-center rounded-3" for="vol450">
+                                <h4 class="fw-bold mb-0">450 ml</h4>
+                                <small>Thể lực tốt</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quà tặng trao tặng -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark">3. Quà tặng lưu niệm trao cho tình nguyện viên <span class="text-danger">*</span></label>
+                    <select name="giftId" class="form-select form-select-lg" required>
+                        @foreach (var g in gifts)
+                        {
+                            <option value="@g.GiftId">@g.Name - @g.Description</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Ghi chú sức khỏe sau hiến -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark">4. Theo dõi & Ghi chú y tế sau hiến máu:</label>
+                    <textarea name="healthNote" class="form-control" rows="2" placeholder="Ví dụ: Tình trạng sinh viên ổn định, nghỉ ngơi 15 phút, uống sữa bồi dưỡng..."></textarea>
+                </div>
+
+                <div class="alert alert-info border-0 rounded-3 small mb-4">
+                    <i class="bi bi-info-circle-fill me-1"></i>
+                    Sau khi bấm xác nhận: Túi máu sẽ tự động được cộng vào <strong>Kho máu dự trữ</strong>, hồ sơ chuyển sang trạng thái <strong>Completed</strong>, đồng thời hệ thống tự động phát hành <strong>Giấy chứng nhận điện tử</strong>.
+                </div>
+
+                <div class="d-flex justify-content-end gap-3">
+                    <a asp-action="Index" asp-route-campaignId="@campaign.CampaignId" class="btn btn-light rounded-pill px-4">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow">
+                        <i class="bi bi-check-all me-1"></i> Hoàn Tất Lấy Máu & Cấp Chứng Nhận
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

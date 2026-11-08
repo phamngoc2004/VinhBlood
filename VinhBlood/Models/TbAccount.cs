@@ -27,6 +27,8 @@ public partial class TbAccount
 
     public DateTime? LastLogin { get; set; }
 
+    public string? AvatarUrl { get; set; }
+
     public virtual TbDonor? Donor { get; set; }
 
     public virtual TbRole Role { get; set; } = null!;

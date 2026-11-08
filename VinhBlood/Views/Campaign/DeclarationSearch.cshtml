@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Tra cứu Hồ sơ Khai báo Sức khỏe";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center">
+                <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px; font-size: 32px;">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-2">Tra Cứu Phiếu Khai Báo Sức Khỏe</h3>
+                <p class="text-muted small mb-4">Nhập mã hồ sơ đăng ký (REG-...), Mã sinh viên hoặc Số điện thoại để tra cứu và hoàn tất khai báo y tế điện tử.</p>
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger rounded-3 py-2 small mb-4">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <form asp-controller="Campaign" asp-action="HealthDeclaration" method="get" class="text-start">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mã hồ sơ, Mã sinh viên hoặc SĐT <span class="text-danger">*</span></label>
+                        <input type="text" name="code" class="form-control form-control-lg text-uppercase" placeholder="VD: REG-..., Mã SV hoặc SĐT" required autofocus />
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-danger btn-lg rounded-pill fw-bold">
+                            <i class="bi bi-search me-1"></i> Tra cứu & Khai báo
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <a href="/Campaign" class="text-decoration-none text-muted small">
+                            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách chiến dịch
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

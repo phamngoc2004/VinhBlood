@@ -1,0 +1,137 @@
+@model VinhBlood.Models.TbRegister
+@{
+    ViewData["Title"] = "Chi tiết Phiếu Đăng Ký Hiến Máu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var donor = Model.Donor;
+    var campaign = Model.Campaign;
+    var status = Model.Status ?? "Pending";
+}
+
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+        </a>
+        <h2 class="fw-bold mb-0">Hồ Sơ Đăng Ký: #@Model.Code</h2>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-person-badge me-2"></i>Thông tin người đăng ký hiến máu</h5>
+
+            <table class="table table-borderless">
+                <tbody>
+                    <tr>
+                        <th class="text-muted" style="width: 160px;">Họ và tên:</th>
+                        <td class="fw-bold text-dark fs-5">@(donor?.FullName ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Số điện thoại:</th>
+                        <td><a href="tel:@(donor?.Phone)" class="fw-bold text-danger text-decoration-none">@(donor?.Phone ?? "N/A")</a></td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Email:</th>
+                        <td>@(donor?.Email ?? "Chưa cung cấp")</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Nhóm máu:</th>
+                        <td>
+                            <span class="badge bg-danger text-white fs-6">
+                                @(donor?.BloodType?.Name ?? "Chưa rõ")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Ngày sinh:</th>
+                        <td>@(donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa rõ")</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Giới tính:</th>
+                        <td>@(donor?.Gender ?? "Chưa rõ")</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Địa chỉ:</th>
+                        <td>@(donor?.Address ?? "Chưa cung cấp")</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Loại đối tượng:</th>
+                        <td>@(donor?.DonorType ?? "Sinh viên")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-info-circle me-2"></i>Ghi chú đăng ký</h5>
+            <p class="text-muted mb-0">
+                @(string.IsNullOrWhiteSpace(Model.Note) ? "Không có ghi chú thêm từ người đăng ký." : Model.Note)
+            </p>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-megaphone me-2"></i>Chiến dịch tham gia</h5>
+
+            <div class="fw-bold fs-6 mb-1 text-dark">@(campaign?.Name ?? "N/A")</div>
+            <div class="badge bg-danger-subtle text-danger mb-3">@(campaign?.Code ?? "N/A")</div>
+
+            <p class="small text-muted mb-2">
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i>@(campaign?.Location ?? "N/A")
+            </p>
+            <p class="small text-muted mb-3">
+                <i class="bi bi-clock-fill text-danger me-1"></i>@(campaign?.StartDate.ToString("dd/MM/yyyy HH:mm") ?? "N/A") - @(campaign?.EndDate.ToString("HH:mm") ?? "N/A")
+            </p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-check2-circle me-2"></i>Trạng thái & Thao tác</h5>
+
+            <div class="mb-3">
+                <span class="text-muted small">Trạng thái hiện tại:</span>
+                <div class="mt-1">
+                    @if (status == "Confirmed")
+                    {
+                        <span class="badge bg-primary fs-6">Đã xác nhận (Confirmed)</span>
+                    }
+                    else if (status == "Completed")
+                    {
+                        <span class="badge bg-success fs-6">Đã hoàn thành hiến máu</span>
+                    }
+                    else if (status == "Cancelled")
+                    {
+                        <span class="badge bg-danger fs-6">Đã hủy đơn (Cancelled)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark fs-6">Chờ xác nhận (Pending)</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-3 small text-muted">
+                <div>Thời gian nộp đơn: <strong>@Model.RegisterDate.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                @if (Model.AppointmentDate.HasValue)
+                {
+                    <div class="mt-1">Khung giờ hẹn: <strong>@Model.AppointmentDate.Value.ToString("dd/MM/yyyy HH:mm")</strong></div>
+                }
+            </div>
+
+            <form asp-action="UpdateStatus" method="post" class="d-flex flex-column gap-2 mt-3">
+                <input type="hidden" name="id" value="@Model.RegisterId" />
+                <button type="submit" name="status" value="Confirmed" class="btn btn-outline-primary btn-sm text-start">
+                    <i class="bi bi-check-circle me-1"></i> Xác nhận lịch hẹn với người hiến
+                </button>
+                <button type="submit" name="status" value="Completed" class="btn btn-outline-success btn-sm text-start">
+                    <i class="bi bi-heart-pulse me-1"></i> Đánh dấu đã hiến máu thành công
+                </button>
+                <button type="submit" name="status" value="Cancelled" class="btn btn-outline-danger btn-sm text-start">
+                    <i class="bi bi-x-circle me-1"></i> Hủy phiếu đăng ký này
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+

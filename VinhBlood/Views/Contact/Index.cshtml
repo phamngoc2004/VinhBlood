@@ -1,0 +1,172 @@
+@{
+    ViewData["Title"] = "Liên Hệ - CLB Hiến Máu Trường Đại Học Vinh";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Breadcrumb Section -->
+<section class="py-4 bg-light border-bottom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/" class="text-danger text-decoration-none">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Liên hệ</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<!-- Contact Info & Form Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
+                    <div class="rounded-circle bg-danger-subtle text-danger mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Địa Chỉ Trụ Sở</h5>
+                    <p class="text-muted small mb-0">Văn phòng Đoàn TN - Hội Sinh viên, Tầng 1 Nhà A0, Trường Đại học Vinh, 182 Lê Duẩn, TP Vinh, Nghệ An</p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
+                    <div class="rounded-circle bg-danger-subtle text-danger mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="bi bi-telephone-inbound-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Hotline Hỗ Trợ</h5>
+                    <p class="text-muted small mb-1">Đường dây nóng hiến máu khẩn cấp:</p>
+                    <a href="tel:02383855452" class="fw-bold text-danger text-decoration-none fs-5">0238 3855 452</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
+                    <div class="rounded-circle bg-danger-subtle text-danger mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="bi bi-envelope-heart-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Hộp Thư Điện Tử</h5>
+                    <p class="text-muted small mb-1">Mọi thông tin hỗ trợ & đề nghị phối hợp:</p>
+                    <a href="mailto:vinhblood@vinhuni.edu.vn" class="fw-semibold text-danger text-decoration-none">vinhblood@vinhuni.edu.vn</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Map -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3780.1206126620956!2d105.69315437599424!3d18.669837964941913!2m3!1f0!2f0!3f0!32m3!1i1024!2i768!4f13.1!3m3!1m2!1s0x3139ce64a780da89%3A0x6b77202b37be8078!2zVHLGsOG7nW5nIMSQ4bqhaSBI4buNYyBWaW5o!5e0!3m2!1svi!2s!4v1711200000000!5m2!1svi!2s"
+                            width="100%" height="100%" style="border:0; min-height: 420px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+
+            <!-- Contact Form (Bài thực hành 12) -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                    <h3 class="fw-bold text-dark mb-2">Gửi Tin Nhắn Cho Chúng Tôi</h3>
+                    <p class="text-muted mb-4">Hãy để lại thông tin của bạn nếu bạn cần tư vấn sức khỏe, thắc mắc về lịch hiến máu hoặc đề xuất hợp tác.</p>
+
+                    <form id="contact-form">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên của bạn <span class="text-danger">*</span></label>
+                            <input type="text" id="c_name" name="name" class="form-control form-control-lg" placeholder="Ví dụ: Nguyễn Văn A" required />
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="tel" id="c_phone" name="phone" class="form-control" placeholder="Ví dụ: 0912345678" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Địa chỉ Email</label>
+                                <input type="email" id="c_email" name="email" class="form-control" placeholder="Ví dụ: email@gmail.com" />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Nội dung liên hệ <span class="text-danger">*</span></label>
+                            <textarea id="c_message" name="message" class="form-control" rows="4" placeholder="Nhập câu hỏi, ý kiến đóng góp hoặc thắc mắc của bạn..." required></textarea>
+                        </div>
+
+                        <button type="button" id="c_submit" class="btn btn-primary-custom w-100 py-3 fw-bold">
+                            <i class="bi bi-send-fill me-1"></i> Gửi Tin Nhắn Ngay
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Toastr CSS & JS CDN (Bài thực hành 12) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        toastr.options = {
+            "closeButton": true,
+            "progressBar": true,
+            "positionClass": "toast-top-right",
+            "timeOut": "4000"
+        };
+
+        $("#c_submit").click(function () {
+            var _name = $("#c_name").val().trim();
+            var _phone = $("#c_phone").val().trim();
+            var _email = $("#c_email").val().trim();
+            var _message = $("#c_message").val().trim();
+
+            if (!_name) {
+                toastr.warning("Vui lòng nhập họ và tên của bạn!");
+                $("#c_name").focus();
+                return;
+            }
+
+            if (!_phone) {
+                toastr.warning("Vui lòng nhập số điện thoại liên hệ!");
+                $("#c_phone").focus();
+                return;
+            }
+
+            if (!_message) {
+                toastr.warning("Vui lòng nhập nội dung liên hệ!");
+                $("#c_message").focus();
+                return;
+            }
+
+            var btn = $(this);
+            btn.prop("disabled", true).html('<span class="spinner-border spinner-border-sm me-1"></span> Đang gửi...');
+
+            $.ajax({
+                url: "/Contact/Create",
+                type: "POST",
+                data: {
+                    name: _name,
+                    phone: _phone,
+                    email: _email,
+                    message: _message
+                },
+                success: function (result) {
+                    btn.prop("disabled", false).html('<i class="bi bi-send-fill me-1"></i> Gửi Tin Nhắn Ngay');
+                    if (result && result.status === true) {
+                        $("#c_name").val("");
+                        $("#c_phone").val("");
+                        $("#c_email").val("");
+                        $("#c_message").val("");
+                        toastr.success("Gửi thông tin liên hệ thành công! Ban quản trị VinhBlood sẽ liên hệ lại bạn sớm nhất.");
+                    } else {
+                        toastr.error(result.message || "Gửi không thành công!");
+                    }
+                },
+                error: function () {
+                    btn.prop("disabled", false).html('<i class="bi bi-send-fill me-1"></i> Gửi Tin Nhắn Ngay');
+                    toastr.error("Có lỗi kết nối đến máy chủ. Vui lòng thử lại sau!");
+                }
+            });
+        });
+    });
+</script>
+

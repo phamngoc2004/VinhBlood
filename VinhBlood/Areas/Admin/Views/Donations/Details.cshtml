@@ -1,0 +1,97 @@
+@model VinhBlood.Models.TbDonation
+@{
+    ViewData["Title"] = "Chi tiết Lần Hiến Máu #" + Model.DonationId;
+    var donor = Model.Register.Donor;
+    var campaign = Model.Register.Campaign;
+    var gift = Model.TbDonationGifts.FirstOrDefault()?.Gift;
+    string certCode = $"VBD-{Model.DonationDate.Year}-{Model.DonationId:D5}";
+}
+
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Donations" asp-action="Index">Bàn lấy máu</a></li>
+            <li class="breadcrumb-item active">Túi máu #@Model.DonationId.ToString("D5")</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-patch-check-fill text-success me-2"></i>Hồ Sơ Túi Máu Đã Tiếp Nhận Thành Công
+        </h2>
+        <div class="d-flex gap-2">
+            <a href="/Donor/Certificate/@Model.DonationId" target="_blank" class="btn btn-outline-danger rounded-pill px-3 shadow-sm">
+                <i class="bi bi-award-fill me-1"></i> Mở Giấy Chứng Nhận Điện Tử
+            </a>
+            <a asp-action="Index" class="btn btn-light rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-check-circle-fill me-1"></i> TIẾP NHẬN THÀNH CÔNG VÀO KHO DỰ TRỮ</span>
+                <span class="badge bg-white text-success font-monospace fs-6">MÃ: @certCode</span>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Tình nguyện viên:</small>
+                        <h4 class="fw-bold text-dark mb-0">@donor.FullName</h4>
+                        <div class="text-muted small">MSSV: @(donor.StudentCode ?? "N/A") • ĐT: @donor.Phone</div>
+                        <div class="text-muted small">Khoa: @(donor.Class?.Department?.Name ?? "ĐH Vinh") - Lớp: @(donor.Class?.Name ?? "")</div>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <small class="text-muted d-block">Thời điểm lấy máu:</small>
+                        <strong class="text-dark fs-5">@Model.DonationDate.ToString("HH:mm - dd/MM/yyyy")</strong>
+                        <div class="small text-muted">Chiến dịch: @campaign.Name</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 p-4 bg-light rounded-4 mb-4 text-center">
+                    <div class="col-md-4">
+                        <small class="text-muted text-uppercase fw-bold">Nhóm Máu</small>
+                        <h2 class="fw-bold text-danger mb-0 mt-1">@Model.BloodType.Name</h2>
+                        <span class="badge bg-danger-subtle text-danger border">@Model.BloodType.Code</span>
+                    </div>
+                    <div class="col-md-4 border-start border-end">
+                        <small class="text-muted text-uppercase fw-bold">Thể Tích Máu</small>
+                        <h2 class="fw-bold text-primary mb-0 mt-1">@Model.VolumeMl ml</h2>
+                        <span class="badge bg-primary-subtle text-primary border">Đạt tiêu chuẩn BYT</span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted text-uppercase fw-bold">Quà Tặng Trao Tặng</small>
+                        <h5 class="fw-bold text-dark mb-0 mt-2">@(gift?.Name ?? "Gói quà CLB")</h5>
+                        <span class="badge bg-warning-subtle text-dark border">Đã trao</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-card-text me-1 text-danger"></i>Ghi chú y tế & theo dõi sau hiến:</h6>
+                    <div class="p-3 bg-white border rounded-3 text-secondary small">
+                        @(Model.HealthNote ?? "Tình trạng sức khỏe bình thường, sinh hiệu sau lấy máu ổn định.")
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+                    <div class="small text-muted">
+                        <i class="bi bi-shield-check text-success me-1"></i> Hồ sơ được bảo mật và số hóa trên cổng thông tin VinhBlood.
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/Donor/Certificate/@Model.DonationId" target="_blank" class="btn btn-danger rounded-pill px-4 fw-bold">
+                            <i class="bi bi-printer me-1"></i> In Giấy Chứng Nhận
+                        </a>
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                            Tiếp tục lấy máu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,220 @@
+@model VinhBlood.Models.TbDonor
+@{
+    ViewData["Title"] = "Hồ sơ Sinh viên - " + Model.FullName;
+    var donations = Model.TbRegisters.Where(r => r.TbDonation != null).Select(r => r.TbDonation!).OrderByDescending(d => d.DonationDate).ToList();
+    var registrations = Model.TbRegisters.OrderByDescending(r => r.RegisterDate).ToList();
+    var totalMl = donations.Sum(d => d.VolumeMl);
+    string cardQrData = $"VINHBLOOD-DONOR:{Model.Code}:{Model.StudentCode ?? Model.Phone}";
+}
+
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Donors" asp-action="Index">Người hiến máu</a></li>
+            <li class="breadcrumb-item active">@Model.FullName</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-person-badge-fill text-danger me-2"></i>Hồ Sơ Tình Nguyện Viên & Thẻ Hiến Máu
+        </h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.DonorId" class="btn btn-warning btn-sm rounded-pill px-3">
+                <i class="bi bi-pencil me-1"></i> Chỉnh sửa
+            </a>
+            <a asp-action="Index" class="btn btn-light btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Cột trái: Thẻ hiến máu điện tử & Thông tin cá nhân -->
+    <div class="col-lg-5">
+        <!-- Thẻ hiến máu điện tử phong cách thẻ căn cước -->
+        <div class="card border-0 shadow rounded-4 text-white p-4 mb-4 position-relative overflow-hidden" 
+             style="background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 50%, #c2185b 100%);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <strong class="d-block text-uppercase small text-white-50">TRƯỜNG ĐẠI HỌC VINH</strong>
+                    <span class="fw-bold fs-5">THẺ HIẾN MÁU ĐIỆN TỬ</span>
+                </div>
+                <div class="bg-white text-danger fw-bold rounded-pill px-3 py-1 font-monospace fs-6">
+                    @(Model.BloodType?.Name ?? "CHƯA XN")
+                </div>
+            </div>
+
+            <div class="row align-items-center my-3">
+                <div class="col-8">
+                    <h4 class="fw-bold text-white mb-1">@Model.FullName</h4>
+                    <p class="mb-1 text-white-50 small">MSSV: <strong class="text-white">@(Model.StudentCode ?? "Khách vãng lai")</strong></p>
+                    <p class="mb-1 text-white-50 small">Lớp: <strong class="text-white">@(Model.Class?.Name ?? "Tự do")</strong></p>
+                    <p class="mb-0 text-white-50 small">Khoa: <strong class="text-white">@(Model.Class?.Department?.Name ?? "Trường ĐH Vinh")</strong></p>
+                </div>
+                <div class="col-4 text-end">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=@Uri.EscapeDataString(cardQrData)" 
+                         alt="QR" class="img-fluid rounded-3 bg-white p-1 shadow-sm" style="width: 85px; height: 85px;" />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top border-white border-opacity-25 small">
+                <span class="font-monospace text-warning">MÃ: @Model.Code</span>
+                <span class="text-white-50">CLB VinhBlood</span>
+            </div>
+        </div>
+
+        <!-- Chi tiết lý lịch -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Thông Tin Chi Tiết</h6>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Số điện thoại:</span>
+                        <strong class="text-dark">@Model.Phone</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Email liên hệ:</span>
+                        <span>@(Model.Email ?? "Chưa lưu")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Số CCCD / CMND:</span>
+                        <span>@(Model.CitizenId ?? "Chưa lưu")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Ngày sinh:</span>
+                        <span>@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A") (@(Model.Gender == "Male" ? "Nam" : "Nữ"))</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Địa chỉ cư trú:</span>
+                        <span class="text-end">@(Model.Address ?? "Nghệ An")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Ngày tham gia hệ thống:</span>
+                        <span>@Model.CreatedDate.ToString("dd/MM/yyyy")</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Lịch sử hiến máu & Lịch đăng ký -->
+    <div class="col-lg-7">
+        <!-- Thống kê cá nhân -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+                    <small class="text-muted text-uppercase fw-bold">Tổng Số Lần Đã Hiến Máu</small>
+                    <h3 class="fw-bold text-success mb-0 mt-1">@donations.Count lần</h3>
+                    <span class="small text-muted">Được ghi nhận hệ thống</span>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
+                    <small class="text-muted text-uppercase fw-bold">Tổng Thể Tích Đã Hiến</small>
+                    <h3 class="fw-bold text-danger mb-0 mt-1">@totalMl ml</h3>
+                    <span class="small text-muted">Tương đương @Math.Round(totalMl / 250.0, 1) đơn vị chuẩn</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng lịch sử các lần hiến máu thực tế -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-award-fill me-2"></i>Lịch Sử Các Lần Hiến Máu & Giấy Chứng Nhận</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary small text-uppercase">
+                            <tr>
+                                <th>Mã chứng nhận</th>
+                                <th>Chiến dịch / Thời gian</th>
+                                <th>Thể tích</th>
+                                <th>Nhóm máu</th>
+                                <th class="text-end">Chứng nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (donations.Any())
+                            {
+                                foreach (var d in donations)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-light text-danger border font-monospace">VBD-@d.DonationDate.Year-@d.DonationId.ToString("D5")</span>
+                                        </td>
+                                        <td>
+                                            <strong class="text-dark d-block">@(d.Register?.Campaign?.Name ?? "Chiến dịch tình nguyện")</strong>
+                                            <small class="text-muted">@d.DonationDate.ToString("HH:mm dd/MM/yyyy")</small>
+                                        </td>
+                                        <td>
+                                            <strong class="text-primary">@d.VolumeMl ml</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger">@d.BloodType.Name</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="/Donor/Certificate/@d.DonationId" target="_blank" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                <i class="bi bi-printer me-1"></i> Xem/In
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        Chưa có lần hiến máu nào được ghi nhận.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lịch sử các lần đăng ký -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar2-check me-2"></i>Lịch Sử Đăng Ký Chiến Dịch (@registrations.Count lần)</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary small text-uppercase">
+                            <tr>
+                                <th>Mã HS</th>
+                                <th>Chiến dịch</th>
+                                <th>Ngày đăng ký</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (registrations.Any())
+                            {
+                                foreach (var r in registrations)
+                                {
+                                    <tr>
+                                        <td><span class="font-monospace small">@r.Code</span></td>
+                                        <td>@r.Campaign.Name</td>
+                                        <td><small class="text-muted">@r.RegisterDate.ToString("dd/MM/yyyy")</small></td>
+                                        <td>
+                                            <span class="badge @(r.Status == "Completed" ? "bg-success" : (r.Status == "CheckedIn" ? "bg-primary" : "bg-secondary")) rounded-pill px-2 py-1">
+                                                @r.Status
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,138 @@
+@model IEnumerable<VinhBlood.Models.TbBlogComment>
+@{
+    ViewData["Title"] = "Quản lý Bình luận";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Quản lý Bình Luận Bài Viết</h2>
+        <p class="text-muted mb-0">Kiểm duyệt và quản lý ý kiến đóng góp của độc giả trên các bài viết tin tức</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3 bg-light">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" class="form-control" placeholder="Tìm theo Người gửi, Email, Nội dung..." value="@ViewBag.Search" />
+        </div>
+        <div class="col-md-4">
+            <select name="blogId" class="form-select" asp-items="ViewBag.Blogs">
+                <option value="">-- Tất cả bài viết --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">-- Trạng thái duyệt --</option>
+                <option value="Approved" selected="@(ViewBag.SelectedStatus == "Approved")">Đã duyệt</option>
+                <option value="Pending" selected="@(ViewBag.SelectedStatus == "Pending")">Chờ duyệt</option>
+            </select>
+        </div>
+        <div class="col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-primary-custom w-100" title="Lọc"><i class="bi bi-filter"></i></button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Xóa lọc"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px;">STT</th>
+                    <th>Người bình luận</th>
+                    <th>Bài viết</th>
+                    <th>Nội dung</th>
+                    <th>Kiểm duyệt</th>
+                    <th>Hiển thị</th>
+                    <th>Thời gian</th>
+                    <th style="width: 140px;" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-chat-square-dots fs-2 d-block mb-2 text-secondary"></i>
+                            Không có bình luận nào.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-muted fw-bold">@(i++)</td>
+                        <td>
+                            <div class="fw-bold text-dark">@item.Name</div>
+                            <small class="text-muted"><i class="bi bi-envelope me-1"></i>@(item.Email ?? "Ẩn danh")</small>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold text-truncate" style="max-width: 220px;" title="@item.Blog?.Title">
+                                @(item.Blog?.Title ?? "N/A")
+                            </div>
+                        </td>
+                        <td>
+                            <p class="mb-0 text-truncate text-muted small" style="max-width: 260px;" title="@item.Content">
+                                @item.Content
+                            </p>
+                        </td>
+                        <td>
+                            @if (item.IsApproved)
+                            {
+                                <span class="badge bg-success-subtle text-success">Đã duyệt</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning-subtle text-warning">Chờ duyệt</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-primary-subtle text-primary">Kích hoạt</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Ẩn</span>
+                            }
+                        </td>
+                        <td class="small text-muted">
+                            @item.CreatedDate.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.CommentId" class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </a>
+
+                            <form asp-action="ToggleApproval" asp-route-id="@item.CommentId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(item.IsApproved ? "btn-outline-warning" : "btn-outline-success")" title="@(item.IsApproved ? "Hủy duyệt" : "Duyệt nhanh")">
+                                    <i class="bi @(item.IsApproved ? "bi-x-circle" : "bi-check-circle")"></i>
+                                </button>
+                            </form>
+
+                            <form asp-action="Delete" asp-route-id="@item.CommentId" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa bình luận này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

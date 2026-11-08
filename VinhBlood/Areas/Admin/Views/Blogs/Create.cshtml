@@ -1,0 +1,97 @@
+@model VinhBlood.Models.TbBlog
+@{
+    ViewData["Title"] = "Thêm Bài Viết Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h2 class="fw-bold">Thêm Bài Viết / Tin Tức Mới</h2>
+</div>
+
+<div class="row">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-semibold">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                    <input asp-for="Title" class="form-control form-control-lg" placeholder="Nhập tiêu đề bài viết..." required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-semibold">Chuyên mục <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId" required>
+                            <option value="">-- Chọn chuyên mục --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label fw-semibold">Trạng thái xuất bản</label>
+                        <select asp-for="Status" class="form-select">
+                            <option value="Published">Published (Công khai)</option>
+                            <option value="Draft">Draft (Bản nháp)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Summary" class="form-label fw-semibold">Tóm tắt ngắn</label>
+                    <textarea asp-for="Summary" class="form-control" rows="2" placeholder="Tóm tắt ngắn nội dung bài viết hiển thị ở trang chủ và danh sách..."></textarea>
+                    <span asp-validation-for="Summary" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ImageUrl" class="form-label fw-semibold">Đường dẫn hình ảnh minh họa</label>
+                    <div class="input-group">
+                        <input asp-for="ImageUrl" class="form-control" id="ImageUrl" placeholder="Ví dụ: /assets/img/blog/hien-mau-01.jpg" />
+                    </div>
+                    <small class="text-muted">Nhập đường dẫn ảnh từ thư mục hệ thống hoặc dán URL ảnh.</small>
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Content" class="form-label fw-semibold">Nội dung chi tiết bài viết (Soạn thảo chuẩn SummerNote)</label>
+                    <textarea asp-for="Content" class="form-control" id="Content"></textarea>
+                    <span asp-validation-for="Content" class="text-danger"></span>
+                </div>
+
+                <div class="card bg-light border-0 p-3 mb-4 rounded-3">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-search me-1"></i> Tối ưu SEO</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Slug" class="form-label small fw-semibold">Đường dẫn thân thiện (Alias/Slug)</label>
+                            <input asp-for="Slug" class="form-control form-control-sm" placeholder="Tự động tạo từ tiêu đề nếu để trống" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SeoKeywords" class="form-label small fw-semibold">Từ khóa SEO</label>
+                            <input asp-for="SeoKeywords" class="form-control form-control-sm" placeholder="hiến máu, VinhBlood, tình nguyện..." />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-custom px-4">
+                        <i class="bi bi-save me-1"></i> Lưu Bài Viết
+                    </button>
+                    <a asp-action="Index" class="btn btn-light px-4">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        var summerNote = new VinhBlood.Areas.Admin.Models.SummerNote("#Content", true);
+    }
+    <partial name="_SummerNote" model="summerNote" />
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

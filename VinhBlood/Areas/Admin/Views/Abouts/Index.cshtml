@@ -1,0 +1,83 @@
+@model VinhBlood.Models.TbAbout
+@{
+    ViewData["Title"] = "Quản lý Giới thiệu (Về Chúng Tôi)";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Quản lý Trang Giới thiệu (About Us)</h2>
+        <p class="text-muted mb-0">Quản lý nội dung giới thiệu CLB Hiến Máu ĐH Vinh, đơn vị phối hợp và các quyền lợi đặc trưng</p>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.AboutId" class="btn btn-primary-custom">
+        <i class="bi bi-pencil-square me-1"></i> Chỉnh sửa nội dung
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-info-circle me-2"></i>Thông tin bài giới thiệu chính</h5>
+
+            <div class="mb-3">
+                <span class="badge bg-danger-subtle text-danger px-3 py-1">@Model.Subtitle</span>
+                <h4 class="fw-bold mt-2 text-dark">@Model.Title</h4>
+                <p class="text-muted mt-2" style="text-align: justify; line-height: 1.7;">
+                    @Model.Description
+                </p>
+            </div>
+
+            <div class="mb-3">
+                <div class="small fw-semibold text-muted mb-1">Hình ảnh đại diện:</div>
+                <img src="@(Model.ImageUrl ?? "/assets/img/about-doctor.jpg")" alt="About Image" class="img-fluid rounded-4 shadow-sm" style="max-height: 220px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/about-doctor.jpg';" />
+            </div>
+
+            <div class="p-3 bg-light rounded-3 mt-auto">
+                <div class="fw-bold text-dark"><i class="bi bi-shield-check text-danger me-1"></i>@(Model.PartnerTitle ?? "Đơn vị phối hợp")</div>
+                <div class="small text-muted mt-1">@(Model.PartnerDescription ?? "Chưa thiết lập")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-stars me-2"></i>4 Quyền lợi / Đặc trưng nổi bật</h5>
+                <span class="badge bg-light text-dark border">@Model.TbAboutFeatures.Count mục</span>
+            </div>
+
+            <div class="d-flex flex-column gap-3">
+                @foreach (var feature in Model.TbAboutFeatures.OrderBy(f => f.SortOrder))
+                {
+                    <div class="p-3 bg-white border rounded-3 d-flex align-items-start gap-3 shadow-xs">
+                        <div class="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                            <i class="bi @feature.Icon"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="fw-bold text-dark mb-1">@feature.Title</h6>
+                                <span class="badge bg-secondary-subtle text-secondary small">Thứ tự: @feature.SortOrder</span>
+                            </div>
+                            <p class="small text-muted mb-0">@feature.Description</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-center">
+                <a href="/Home/About" target="_blank" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Xem trang Giới thiệu công khai
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

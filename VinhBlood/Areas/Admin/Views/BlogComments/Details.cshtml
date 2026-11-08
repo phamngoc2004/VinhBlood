@@ -1,0 +1,98 @@
+@model VinhBlood.Models.TbBlogComment
+@{
+    ViewData["Title"] = "Chi tiết Bình luận";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h2 class="fw-bold">Chi Tiết Bình Luận #@Model.CommentId</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-chat-quote me-2"></i>Nội dung bình luận</h5>
+
+            <div class="p-4 bg-light rounded-3 mb-4">
+                <p class="mb-0 text-dark fs-6" style="white-space: pre-wrap; line-height: 1.8;">@Model.Content</p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <form asp-action="ToggleApproval" asp-route-id="@Model.CommentId" method="post">
+                    <button type="submit" class="btn @(Model.IsApproved ? "btn-warning" : "btn-success")">
+                        <i class="bi @(Model.IsApproved ? "bi-x-circle" : "bi-check-circle") me-1"></i>
+                        @(Model.IsApproved ? "Hủy phê duyệt" : "Phê duyệt công khai")
+                    </button>
+                </form>
+
+                <form asp-action="ToggleActive" asp-route-id="@Model.CommentId" method="post">
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="bi @(Model.IsActive ? "bi-eye-slash" : "bi-eye") me-1"></i>
+                        @(Model.IsActive ? "Tạm ẩn" : "Hiển thị")
+                    </button>
+                </form>
+
+                <form asp-action="Delete" asp-route-id="@Model.CommentId" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa bình luận này?');">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i> Xóa bình luận
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-person me-2"></i>Người bình luận</h5>
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Họ tên:</dt>
+                <dd class="col-7 fw-bold text-dark">@Model.Name</dd>
+
+                <dt class="col-5 text-muted">Email:</dt>
+                <dd class="col-7">@(Model.Email ?? "Chưa cung cấp")</dd>
+
+                <dt class="col-5 text-muted">Thời gian gửi:</dt>
+                <dd class="col-7">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+
+                <dt class="col-5 text-muted">Kiểm duyệt:</dt>
+                <dd class="col-7">
+                    @if (Model.IsApproved)
+                    {
+                        <span class="badge bg-success">Đã duyệt</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                    }
+                </dd>
+
+                <dt class="col-5 text-muted">Trạng thái:</dt>
+                <dd class="col-7">
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-primary">Kích hoạt</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Đang ẩn</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-newspaper me-2"></i>Bài viết liên quan</h5>
+            <div class="fw-bold text-dark mb-2">@(Model.Blog?.Title ?? "Bài viết không xác định")</div>
+            @if (Model.Blog != null)
+            {
+                <a href="/blog/@(Model.Blog.Slug)-@(Model.Blog.BlogId).html" target="_blank" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Mở bài viết
+                </a>
+            }
+        </div>
+    </div>
+</div>
+

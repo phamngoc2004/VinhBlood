@@ -1,0 +1,201 @@
+@model List<VinhBlood.Models.TbDonor>
+@{
+    ViewData["Title"] = "Quản Lý Hồ Sơ Sinh Viên & Người Hiến Máu";
+    var departments = ViewBag.Departments as List<VinhBlood.Models.TbDepartment> ?? new List<VinhBlood.Models.TbDepartment>();
+    var bloodTypes = ViewBag.BloodTypes as List<VinhBlood.Models.TbBloodType> ?? new List<VinhBlood.Models.TbBloodType>();
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="breadcrumb-item active">Quản lý sinh viên & người hiến máu</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-people-fill text-danger me-2"></i>Hồ Sơ Sinh Viên & Người Hiến Máu
+        </h2>
+        <p class="text-muted small mb-0">Quản lý cơ sở dữ liệu tình nguyện viên, thông tin lớp, khoa/viện và lịch sử hiến máu.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-action="Create" class="btn btn-danger rounded-pill px-3 shadow-sm">
+            <i class="bi bi-person-plus-fill me-1"></i> Thêm Tình Nguyện Viên
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Thống kê sinh viên -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
+            <small class="text-muted text-uppercase fw-bold">Tổng Số Người Hiến Máu</small>
+            <h3 class="fw-bold text-danger mb-0 mt-1">@ViewBag.TotalDonors</h3>
+            <span class="small text-muted">Trong hệ thống VinhBlood</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-primary">
+            <small class="text-muted text-uppercase fw-bold">Sinh Viên Trường ĐH Vinh</small>
+            <h3 class="fw-bold text-primary mb-0 mt-1">@ViewBag.TotalStudents</h3>
+            <span class="small text-muted">Được cấp Điểm rèn luyện</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+            <small class="text-muted text-uppercase fw-bold">Tình Nguyện Viên Vãng Lai</small>
+            <h3 class="fw-bold text-success mb-0 mt-1">@ViewBag.TotalExternal</h3>
+            <span class="small text-muted">Cán bộ / Người dân</span>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-body p-4">
+        <!-- Bộ lọc -->
+        <form method="get" class="row g-3 align-items-end mb-4">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Khoa / Viện:</label>
+                <select name="departmentId" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Tất cả Khoa / Viện --</option>
+                    @foreach (var d in departments)
+                    {
+                        <option value="@d.DepartmentId" selected="@(ViewBag.SelectedDepartmentId == d.DepartmentId)">@d.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Nhóm máu:</label>
+                <select name="bloodTypeId" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Tất cả nhóm máu --</option>
+                    @foreach (var bt in bloodTypes)
+                    {
+                        <option value="@bt.BloodTypeId" selected="@(ViewBag.SelectedBloodTypeId == bt.BloodTypeId)">@bt.Name (@bt.Code)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Tìm kiếm tên / MSSV / CCCD / SĐT:</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nhập từ khóa tìm kiếm..." />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-danger w-100"><i class="bi bi-search"></i> Tìm</button>
+                <a asp-action="Index" class="btn btn-light"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th>Mã TNV</th>
+                        <th>Họ và tên / MSSV</th>
+                        <th>Khoa / Lớp</th>
+                        <th>Số điện thoại / CCCD</th>
+                        <th>Nhóm máu</th>
+                        <th>Số lần hiến</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="width: 140px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var donationCount = item.TbRegisters.Count(r => r.TbDonation != null);
+                            var totalMl = item.TbRegisters.Where(r => r.TbDonation != null).Sum(r => r.TbDonation!.VolumeMl);
+                            <tr>
+                                <td>
+                                    <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
+                                </td>
+                                <td>
+                                    <strong class="text-dark d-block">@item.FullName</strong>
+                                    <small class="text-muted"><i class="bi bi-mortarboard me-1"></i>MSSV: @(item.StudentCode ?? "N/A")</small>
+                                </td>
+                                <td>
+                                    <span class="d-block small">@(item.Class?.Name ?? "Tự do")</span>
+                                    <small class="text-muted">@(item.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">@item.Phone</span>
+                                    @if (!string.IsNullOrEmpty(item.CitizenId))
+                                    {
+                                        <small class="d-block text-muted">CCCD: @item.CitizenId</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.BloodType != null)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                            @item.BloodType.Name
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Chưa rõ</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-success px-2 py-1">@donationCount lần</span>
+                                    @if (totalMl > 0)
+                                    {
+                                        <small class="d-block text-muted">@totalMl ml</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success px-2 py-1 rounded-pill">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-2 py-1 rounded-pill">Đã khóa</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm rounded-circle" type="button" data-bs-toggle="dropdown">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                            <li><a class="dropdown-item" asp-action="Details" asp-route-id="@item.DonorId"><i class="bi bi-eye text-primary me-2"></i>Xem hồ sơ & Thẻ</a></li>
+                                            <li><a class="dropdown-item" asp-action="Edit" asp-route-id="@item.DonorId"><i class="bi bi-pencil text-warning me-2"></i>Sửa thông tin</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <form asp-action="Delete" asp-route-id="@item.DonorId" method="post">
+                                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Bạn có chắc muốn đổi trạng thái tài khoản này?')">
+                                                        <i class="bi bi-power me-2"></i>@(item.IsActive ? "Khóa hồ sơ" : "Mở khóa")
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                Không tìm thấy sinh viên nào phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

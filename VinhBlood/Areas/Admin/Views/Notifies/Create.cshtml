@@ -1,0 +1,67 @@
+@model VinhBlood.Models.TbNotify
+@{
+    ViewData["Title"] = "Gửi Thông Báo Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h2 class="fw-bold">Gửi Thông Báo Mới Đến Người Hiến Máu</h2>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="DonorId" class="form-label fw-semibold">Người nhận (Tình nguyện viên) <span class="text-danger">*</span></label>
+                        <select asp-for="DonorId" class="form-select" asp-items="ViewBag.Donors" required>
+                            <option value="">-- Chọn người hiến máu --</option>
+                        </select>
+                        <span asp-validation-for="DonorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Channel" class="form-label fw-semibold">Kênh gửi tin <span class="text-danger">*</span></label>
+                        <select asp-for="Channel" class="form-select" required>
+                            <option value="Email">Email</option>
+                            <option value="SMS">Tin nhắn SMS</option>
+                            <option value="App">Hệ thống thông báo App</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Receiver" class="form-label fw-semibold">Địa chỉ nhận (Email hoặc SĐT)</label>
+                    <input asp-for="Receiver" class="form-control" placeholder="Để trống nếu muốn tự lấy Email/SĐT từ hồ sơ người hiến" />
+                    <span asp-validation-for="Receiver" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-semibold">Tiêu đề thông báo <span class="text-danger">*</span></label>
+                    <input asp-for="Title" class="form-control" placeholder="Ví dụ: Nhắc lịch hiến máu ngày mai / Lời cảm ơn từ VinhBlood..." required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Content" class="form-label fw-semibold">Nội dung chi tiết thông báo <span class="text-danger">*</span></label>
+                    <textarea asp-for="Content" class="form-control" rows="5" placeholder="Nhập lời nhắc, địa điểm tổ chức, khung giờ tiếp nhận hoặc thông điệp tri ân..." required></textarea>
+                    <span asp-validation-for="Content" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-custom px-4">
+                        <i class="bi bi-send-fill me-1"></i> Gửi Thông Báo Ngay
+                    </button>
+                    <a asp-action="Index" class="btn btn-light px-4">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

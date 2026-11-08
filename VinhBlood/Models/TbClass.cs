@@ -13,6 +13,10 @@ public partial class TbClass
 
     public int? CourseYear { get; set; }
 
+    public string? Course { get; set; }
+
+    public string? AcademicYear { get; set; }
+
     public int DepartmentId { get; set; }
 
     public bool IsActive { get; set; }

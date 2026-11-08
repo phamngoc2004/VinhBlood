@@ -1,0 +1,117 @@
+@model VinhBlood.Models.TbAbout
+@{
+    ViewData["Title"] = "Chỉnh sửa Giới thiệu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var features = Model.TbAboutFeatures.OrderBy(f => f.SortOrder).ToList();
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </a>
+    <h2 class="fw-bold">Chỉnh Sửa Trang Giới Thiệu (Về Chúng Tôi)</h2>
+</div>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="AboutId" />
+    <input type="hidden" asp-for="CreatedDate" />
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-card-text me-2"></i>Nội dung giới thiệu chính</h5>
+
+                <div class="mb-3">
+                    <label asp-for="Subtitle" class="form-label fw-semibold">Tiêu đề phụ (Badge)</label>
+                    <input asp-for="Subtitle" class="form-control" required />
+                    <span asp-validation-for="Subtitle" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-semibold">Tiêu đề chính</label>
+                    <input asp-for="Title" class="form-control" required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Đoạn văn mô tả chi tiết</label>
+                    <textarea asp-for="Description" class="form-control" rows="5" required></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ImageUrl" class="form-label fw-semibold">Đường dẫn hình ảnh đại diện</label>
+                    <input asp-for="ImageUrl" class="form-control" />
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="PartnerTitle" class="form-label fw-semibold">Tiêu đề đơn vị phối hợp</label>
+                        <input asp-for="PartnerTitle" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PartnerDescription" class="form-label fw-semibold">Tên đơn vị phối hợp</label>
+                        <input asp-for="PartnerDescription" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="form-check form-switch mt-3">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch" />
+                    <label class="form-check-label fw-semibold" for="isActiveSwitch">Kích hoạt hiển thị</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-stars me-2"></i>4 Quyền lợi / Đặc trưng</h5>
+
+                @for (int i = 0; i < features.Count; i++)
+                {
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <input type="hidden" name="features[@i].FeatureId" value="@features[i].FeatureId" />
+                        <input type="hidden" name="features[@i].AboutId" value="@features[i].AboutId" />
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-8">
+                                <label class="form-label small fw-bold">Tiêu đề mục @(i + 1)</label>
+                                <input type="text" name="features[@i].Title" class="form-control form-control-sm" value="@features[i].Title" required />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-bold">Icon Bootstrap</label>
+                                <input type="text" name="features[@i].Icon" class="form-control form-control-sm" value="@features[i].Icon" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Nội dung tóm tắt</label>
+                            <textarea name="features[@i].Description" class="form-control form-control-sm" rows="2" required>@features[i].Description</textarea>
+                        </div>
+
+                        <div class="row g-2 align-items-center">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Thứ tự</label>
+                                <input type="number" name="features[@i].SortOrder" class="form-control form-control-sm" value="@features[i].SortOrder" />
+                            </div>
+                            <div class="col-6 pt-3">
+                                <div class="form-check">
+                                    <input type="checkbox" name="features[@i].IsActive" value="true" class="form-check-input" id="feat_@i" @(features[i].IsActive ? "checked" : "") />
+                                    <label class="form-check-label small" for="feat_@i">Hiển thị</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-5">
+        <button type="submit" class="btn btn-primary-custom px-4">
+            <i class="bi bi-save me-1"></i> Lưu thay đổi
+        </button>
+        <a asp-action="Index" class="btn btn-light px-4">Hủy bỏ</a>
+    </div>
+</form>
+

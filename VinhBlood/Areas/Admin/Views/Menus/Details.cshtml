@@ -1,0 +1,69 @@
+@model VinhBlood.Models.TbMenu
+@{
+    ViewData["Title"] = "Chi tiết Menu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h2 class="fw-bold">Chi tiết Menu: @Model.Title</h2>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <dl class="row mb-4">
+                <dt class="col-sm-4 text-muted">ID Menu:</dt>
+                <dd class="col-sm-8 fw-bold">#@Model.MenuId</dd>
+
+                <dt class="col-sm-4 text-muted">Tiêu đề:</dt>
+                <dd class="col-sm-8 fw-bold">@Model.Title</dd>
+
+                <dt class="col-sm-4 text-muted">Đường dẫn URL:</dt>
+                <dd class="col-sm-8"><code>@Model.Url</code></dd>
+
+                <dt class="col-sm-4 text-muted">Biểu tượng:</dt>
+                <dd class="col-sm-8">
+                    @if (!string.IsNullOrEmpty(Model.Icon))
+                    {
+                        <i class="bi @Model.Icon me-1 text-danger"></i> @Model.Icon
+                    }
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Menu cấp cha:</dt>
+                <dd class="col-sm-8">@(Model.Parent?.Title ?? "Cấp gốc (Root)")</dd>
+
+                <dt class="col-sm-4 text-muted">Thứ tự sắp xếp:</dt>
+                <dd class="col-sm-8">@Model.SortOrder</dd>
+
+                <dt class="col-sm-4 text-muted">Mục tiêu (Target):</dt>
+                <dd class="col-sm-8">@Model.Target</dd>
+
+                <dt class="col-sm-4 text-muted">Trạng thái:</dt>
+                <dd class="col-sm-8">
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success-subtle text-success">Đang hiển thị</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary">Đã ẩn</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Ngày tạo:</dt>
+                <dd class="col-sm-8">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.MenuId" class="btn btn-primary-custom">
+                    <i class="bi bi-pencil-square me-1"></i> Chỉnh sửa
+                </a>
+                <a asp-action="Index" class="btn btn-light">Quay lại danh sách</a>
+            </div>
+        </div>
+    </div>
+</div>
+

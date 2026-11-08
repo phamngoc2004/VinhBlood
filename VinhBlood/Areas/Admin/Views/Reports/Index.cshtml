@@ -1,0 +1,230 @@
+@model List<VinhBlood.Models.TbDonation>
+@{
+    ViewData["Title"] = "Báo Cáo Thống Kê & Điểm Rèn Luyện";
+    var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
+    int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
+    var bloodStats = ViewBag.BloodGroupStats as dynamic;
+    var deptStats = ViewBag.DeptStats as dynamic;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="breadcrumb-item active">Báo cáo & Điểm rèn luyện</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-graph-up-arrow text-danger me-2"></i>Báo Cáo Thống Kê & Ghi Nhận Điểm Rèn Luyện
+        </h2>
+        <p class="text-muted small mb-0">Thống kê lượng máu tiếp nhận, phân bổ nhóm máu, xếp hạng Khoa/Viện và xuất danh sách cộng Điểm rèn luyện cho Phòng CTSV.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-action="ExportTrainingPoints" asp-route-campaignId="@selectedCampaignId" class="btn btn-success rounded-pill px-4 shadow-sm fw-bold">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i> Xuất File Điểm Rèn Luyện (Excel)
+        </a>
+    </div>
+</div>
+
+<!-- Bộ chỉ số -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-primary">
+            <small class="text-muted text-uppercase fw-bold">Tổng Số Sinh Viên & TNV Đã Hiến</small>
+            <h3 class="fw-bold text-primary mb-0 mt-1">@ViewBag.TotalDonations người</h3>
+            <span class="small text-muted">Đã hiến máu thành công</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
+            <small class="text-muted text-uppercase fw-bold">Tổng Thể Tích Máu Tiếp Nhận</small>
+            <h3 class="fw-bold text-danger mb-0 mt-1">@((ViewBag.TotalVolume ?? 0).ToString("N0")) ml</h3>
+            <span class="small text-muted">Đóng góp cho ngân hàng máu</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+            <small class="text-muted text-uppercase fw-bold">Sinh Viên Đủ ĐK Cộng Điểm Rèn Luyện</small>
+            <h3 class="fw-bold text-success mb-0 mt-1">@ViewBag.TotalStudents sinh viên</h3>
+            <span class="small text-muted">+10 Điểm ĐRL Tiêu chí 3</span>
+        </div>
+    </div>
+</div>
+
+<!-- Lưới phân tích: Phân bổ nhóm máu & Xếp hạng Khoa -->
+<div class="row g-4 mb-4">
+    <!-- Cột 1: Phân bổ theo Nhóm Máu -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart-fill text-danger me-2"></i>Cơ Cấu Tỷ Lệ Theo Nhóm Máu</h6>
+            </div>
+            <div class="card-body p-4">
+                @if (bloodStats != null)
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var bs in bloodStats)
+                        {
+                            int count = bs.Count;
+                            int total = ViewBag.TotalDonations > 0 ? ViewBag.TotalDonations : 1;
+                            int pct = (int)Math.Round((double)count / total * 100);
+                            <div>
+                                <div class="d-flex justify-content-between small fw-bold mb-1">
+                                    <span>Nhóm máu @bs.BloodType</span>
+                                    <span class="text-danger">@count lượt (@pct%) - @bs.TotalVolume ml</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-danger" style="width: @pct%;"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột 2: Xếp hạng Khoa / Viện -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Khoa / Viện Tham Gia Tích Cực</h6>
+            </div>
+            <div class="card-body p-4">
+                @if (deptStats != null)
+                {
+                    <div class="list-group list-group-flush">
+                        @{ int rank = 1; }
+                        @foreach (var ds in deptStats)
+                        {
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge @(rank == 1 ? "bg-warning text-dark" : (rank == 2 ? "bg-secondary text-white" : "bg-light text-dark border")) rounded-circle" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
+                                        @rank
+                                    </span>
+                                    <span class="fw-semibold text-dark">@ds.Department</span>
+                                </div>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill">
+                                    @ds.Count sinh viên (@ds.TotalVolume ml)
+                                </span>
+                            </div>
+                            rank++;
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng danh sách sinh viên được cộng điểm rèn luyện -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-award-fill text-success me-2"></i>Danh Sách Sinh Viên Đủ Điều Kiện Cộng Điểm Rèn Luyện</h5>
+        
+        <form method="get" class="d-flex align-items-center gap-2">
+            <select name="campaignId" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="0">-- Tất cả các chiến dịch --</option>
+                @foreach (var c in campaigns)
+                {
+                    <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampaignId)">
+                        @c.Name (@c.Code)
+                    </option>
+                }
+            </select>
+        </form>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th>Mã Sinh Viên</th>
+                        <th>Họ và Tên</th>
+                        <th>Lớp / Khoa Viện</th>
+                        <th>Chiến Dịch</th>
+                        <th>Ngày Hiến Máu</th>
+                        <th>Thể Tích</th>
+                        <th>Điểm Rèn Luyện</th>
+                        <th class="text-end">Chứng Nhận</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        int stt = 1;
+                        foreach (var item in Model)
+                        {
+                            var donor = item.Register.Donor;
+                            var camp = item.Register.Campaign;
+                            bool isStudent = !string.IsNullOrEmpty(donor.StudentCode);
+                            <tr>
+                                <td class="text-muted fw-bold">@stt</td>
+                                <td>
+                                    @if (isStudent)
+                                    {
+                                        <span class="badge bg-light text-dark border font-monospace fs-6">@donor.StudentCode</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Khách ngoài</span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong class="text-dark">@donor.FullName</strong>
+                                    <small class="d-block text-muted">@donor.Phone</small>
+                                </td>
+                                <td>
+                                    <span class="d-block small">@(donor.Class?.Name ?? "Tự do")</span>
+                                    <small class="text-muted">@(donor.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
+                                </td>
+                                <td>
+                                    <span class="small text-danger fw-semibold">@camp.Name</span>
+                                </td>
+                                <td>
+                                    <span class="small">@item.DonationDate.ToString("dd/MM/yyyy")</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger">@item.VolumeMl ml (@item.BloodType.Name)</span>
+                                </td>
+                                <td>
+                                    @if (isStudent)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold">
+                                            <i class="bi bi-plus-circle-fill me-1"></i>+10 Điểm (TC3)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary px-2 py-1 rounded-pill">
+                                            Ghi nhận tình nguyện
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a href="/Donor/Certificate/@item.DonationId" target="_blank" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                        <i class="bi bi-file-earmark-check me-1"></i> Xem
+                                    </a>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                Chưa có dữ liệu hiến máu nào cho chiến dịch được chọn.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

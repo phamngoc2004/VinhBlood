@@ -11,6 +11,12 @@ public partial class TbBloodType
 
     public string Name { get; set; } = null!;
 
+    public string? RhType { get; set; } = "+";
+
+    public string? CanDonateTo { get; set; }
+
+    public string? CanReceiveFrom { get; set; }
+
     public virtual ICollection<TbDonation> TbDonations { get; set; } = new List<TbDonation>();
 
     public virtual ICollection<TbDonor> TbDonors { get; set; } = new List<TbDonor>();

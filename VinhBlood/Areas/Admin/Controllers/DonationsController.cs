@@ -1,0 +1,220 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VinhBlood.Models;
+
+namespace VinhBlood.Areas.Admin.Controllers
+{
+    [Area("Admin")]
+    public class DonationsController : Controller
+    {
+        private readonly VinhBloodContext _context;
+
+        public DonationsController(VinhBloodContext context)
+        {
+            _context = context;
+        }
+
+        // GET: /Admin/Donations
+        public async Task<IActionResult> Index(int? campaignId, string? tab, string? search)
+        {
+            var campaigns = await _context.TbCampaigns
+                .OrderByDescending(c => c.StartDate)
+                .ToListAsync();
+
+            ViewBag.Campaigns = campaigns;
+
+            int activeCampaignId = campaignId ?? campaigns.FirstOrDefault(c => c.Status == "Open")?.CampaignId ?? campaigns.FirstOrDefault()?.CampaignId ?? 0;
+            ViewBag.SelectedCampaignId = activeCampaignId;
+            ViewBag.CurrentTab = tab ?? "waiting";
+
+            // Danh sách chờ lấy máu (Status == "Eligible")
+            var waitingQuery = _context.TbRegisters
+                .Include(r => r.Donor)
+                .ThenInclude(d => d.BloodType)
+                .Include(r => r.Donor)
+                .ThenInclude(d => d.Class)
+                .ThenInclude(c => c.Department)
+                .Include(r => r.Campaign)
+                .Where(r => r.CampaignId == activeCampaignId && r.Status == "Eligible")
+                .AsQueryable();
+
+            // Danh sách đã hoàn thành hiến máu
+            var completedQuery = _context.TbDonations
+                .Include(d => d.BloodType)
+                .Include(d => d.CreatedByNavigation)
+                .Include(d => d.TbDonationGifts)
+                .ThenInclude(g => g.Gift)
+                .Include(d => d.Register)
+                .ThenInclude(r => r.Donor)
+                .ThenInclude(dn => dn.Class)
+                .ThenInclude(c => c.Department)
+                .Include(d => d.Register)
+                .ThenInclude(r => r.Campaign)
+                .Where(d => d.Register.CampaignId == activeCampaignId)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                waitingQuery = waitingQuery.Where(r => r.Code.Contains(term) || r.Donor.FullName.Contains(term) || (r.Donor.StudentCode != null && r.Donor.StudentCode.Contains(term)) || r.Donor.Phone.Contains(term));
+                completedQuery = completedQuery.Where(d => d.Register.Code.Contains(term) || d.Register.Donor.FullName.Contains(term) || (d.Register.Donor.StudentCode != null && d.Register.Donor.StudentCode.Contains(term)) || d.Register.Donor.Phone.Contains(term));
+            }
+
+            ViewBag.WaitingDonors = await waitingQuery.OrderBy(r => r.AppointmentDate).ToListAsync();
+            var completedList = await completedQuery.OrderByDescending(d => d.DonationDate).ToListAsync();
+
+            ViewBag.CompletedDonations = completedList;
+            ViewBag.WaitingCount = await _context.TbRegisters.CountAsync(r => r.CampaignId == activeCampaignId && r.Status == "Eligible");
+            ViewBag.CompletedCount = completedList.Count;
+            ViewBag.TotalVolumeMl = completedList.Sum(d => d.VolumeMl);
+
+            ViewBag.Search = search;
+
+            return View();
+        }
+
+        // GET: /Admin/Donations/Collect/5
+        public async Task<IActionResult> Collect(int registerId)
+        {
+            var register = await _context.TbRegisters
+                .Include(r => r.Donor)
+                .ThenInclude(d => d.BloodType)
+                .Include(r => r.Donor)
+                .ThenInclude(d => d.Class)
+                .ThenInclude(c => c.Department)
+                .Include(r => r.Campaign)
+                .FirstOrDefaultAsync(r => r.RegisterId == registerId);
+
+            if (register == null)
+            {
+                return NotFound("Không tìm thấy hồ sơ đăng ký!");
+            }
+
+            ViewBag.BloodTypes = await _context.TbBloodTypes.ToListAsync();
+            ViewBag.Gifts = await _context.TbGifts.Where(g => g.IsActive).ToListAsync();
+
+            return View(register);
+        }
+
+        // POST: /Admin/Donations/Collect
+        [HttpPost]
+        public async Task<IActionResult> Collect(
+            int registerId,
+            int bloodTypeId,
+            int volumeMl,
+            int giftId,
+            string? healthNote)
+        {
+            var register = await _context.TbRegisters
+                .Include(r => r.Donor)
+                .Include(r => r.Campaign)
+                .FirstOrDefaultAsync(r => r.RegisterId == registerId);
+
+            if (register == null)
+            {
+                return NotFound();
+            }
+
+            int? currentAccountId = HttpContext.Session.GetInt32("AccountId");
+
+            // 1. Tạo bản ghi hiến máu chính thức (tb_Donation)
+            var donation = new TbDonation
+            {
+                RegisterId = registerId,
+                DonationDate = DateTime.Now,
+                BloodTypeId = bloodTypeId,
+                VolumeMl = volumeMl,
+                Result = "Accepted",
+                HealthNote = healthNote,
+                CreatedBy = currentAccountId
+            };
+
+            _context.TbDonations.Add(donation);
+            await _context.SaveChangesAsync();
+
+            // 2. Tạo bản ghi quà tặng bồi dưỡng (tb_DonationGift)
+            if (giftId > 0)
+            {
+                var donationGift = new TbDonationGift
+                {
+                    DonationId = donation.DonationId,
+                    GiftId = giftId,
+                    Quantity = 1,
+                    ReceivedDate = DateTime.Now
+                };
+                _context.TbDonationGifts.Add(donationGift);
+            }
+
+            // 3. Cập nhật nhóm máu cho người hiến (tb_Donor)
+            register.Donor.BloodTypeId = bloodTypeId;
+
+            // 4. Cập nhật trạng thái đăng ký thành Completed
+            register.Status = "Completed";
+            register.Note = (register.Note ?? "") + $" [Lấy máu: {volumeMl}ml | Nhóm: {bloodTypeId} | Lúc {DateTime.Now:HH:mm dd/MM}]";
+
+            // 5. Cập nhật kho máu dự trữ (tb_Stock)
+            var stock = await _context.TbStocks.FirstOrDefaultAsync(s => s.BloodTypeId == bloodTypeId);
+            if (stock != null)
+            {
+                stock.Quantity += 1;
+                stock.UpdatedDate = DateTime.Now;
+            }
+            else
+            {
+                _context.TbStocks.Add(new TbStock
+                {
+                    BloodTypeId = bloodTypeId,
+                    Quantity = 1,
+                    MinimumQuantity = 10,
+                    UpdatedDate = DateTime.Now
+                });
+            }
+
+            // 6. Gửi thông báo chúc mừng & phát hành chứng nhận (tb_Notify)
+            var notify = new TbNotify
+            {
+                DonorId = register.DonorId,
+                DonationId = donation.DonationId,
+                Channel = "Email",
+                Title = "Cảm ơn bạn đã hiến máu tình nguyện tại VinhBlood!",
+                Content = $"CLB Hiến máu ĐH Vinh trân trọng cảm ơn bạn {register.Donor.FullName} đã hiến {volumeMl}ml máu tại chiến dịch {register.Campaign.Name}. Giấy chứng nhận điện tử của bạn đã được khởi tạo thành công.",
+                Receiver = register.Donor.Email ?? register.Donor.Phone,
+                SendDate = DateTime.Now,
+                Status = "Sent",
+                CreatedDate = DateTime.Now
+            };
+            _context.TbNotifies.Add(notify);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Ghi nhận thành công lần hiến máu của {register.Donor.FullName}: {volumeMl}ml máu! Giấy chứng nhận điện tử và quà tặng đã được hoàn tất.";
+
+            return RedirectToAction(nameof(Details), new { id = donation.DonationId });
+        }
+
+        // GET: /Admin/Donations/Details/5
+        public async Task<IActionResult> Details(int id)
+        {
+            var donation = await _context.TbDonations
+                .Include(d => d.BloodType)
+                .Include(d => d.CreatedByNavigation)
+                .Include(d => d.TbDonationGifts)
+                .ThenInclude(dg => dg.Gift)
+                .Include(d => d.Register)
+                .ThenInclude(r => r.Donor)
+                .ThenInclude(dn => dn.Class)
+                .ThenInclude(c => c.Department)
+                .Include(d => d.Register)
+                .ThenInclude(r => r.Campaign)
+                .FirstOrDefaultAsync(d => d.DonationId == id);
+
+            if (donation == null)
+            {
+                return NotFound("Không tìm thấy thông tin lượt hiến máu!");
+            }
+
+            return View(donation);
+        }
+    }
+}
+

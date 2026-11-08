@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace VinhBlood.Models;
@@ -7,7 +7,7 @@ public partial class TbAbout
 {
     public int AboutId { get; set; }
 
-    public string? Subtitle { get; set; }
+    public string Subtitle { get; set; } = null!;
 
     public string Title { get; set; } = null!;
 
@@ -27,4 +27,3 @@ public partial class TbAbout
 
     public virtual ICollection<TbAboutFeature> TbAboutFeatures { get; set; } = new List<TbAboutFeature>();
 }
-

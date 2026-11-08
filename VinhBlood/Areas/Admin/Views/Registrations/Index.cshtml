@@ -1,0 +1,167 @@
+@model IEnumerable<VinhBlood.Models.TbRegister>
+@{
+    ViewData["Title"] = "Quản lý Lịch Đăng Ký Hiến Máu";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Quản lý Đăng Ký Hiến Máu</h2>
+        <p class="text-muted mb-0">Danh sách người tình nguyện đăng ký tham gia các chiến dịch hiến máu tại Trường ĐH Vinh</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3 bg-light">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <input type="text" name="search" class="form-control" placeholder="Tìm theo Họ tên, SĐT, Mã..." value="@ViewBag.Search" />
+        </div>
+        <div class="col-md-3">
+            <select name="campaignId" class="form-select" asp-items="ViewBag.Campaigns">
+                <option value="">-- Tất cả chiến dịch --</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="Pending" selected="@(ViewBag.SelectedStatus == "Pending")">Chờ xác nhận (Pending)</option>
+                <option value="Confirmed" selected="@(ViewBag.SelectedStatus == "Confirmed")">Đã xác nhận (Confirmed)</option>
+                <option value="Completed" selected="@(ViewBag.SelectedStatus == "Completed")">Đã hiến máu xong (Completed)</option>
+                <option value="Cancelled" selected="@(ViewBag.SelectedStatus == "Cancelled")">Đã hủy (Cancelled)</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-custom w-100">
+                <i class="bi bi-filter me-1"></i> Lọc
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa</a>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 50px;">STT</th>
+                    <th>Mã ĐK</th>
+                    <th>Người hiến máu</th>
+                    <th>Nhóm máu</th>
+                    <th>Chiến dịch</th>
+                    <th>Thời gian đăng ký</th>
+                    <th>Trạng thái</th>
+                    <th style="width: 160px;" class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                            Không tìm thấy hồ sơ đăng ký nào.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    var status = item.Status ?? "Pending";
+                    string badgeClass = status switch
+                    {
+                        "Confirmed" => "bg-primary-subtle text-primary",
+                        "Completed" => "bg-success-subtle text-success",
+                        "Cancelled" => "bg-danger-subtle text-danger",
+                        _ => "bg-warning-subtle text-warning"
+                    };
+                    string statusText = status switch
+                    {
+                        "Confirmed" => "Đã xác nhận",
+                        "Completed" => "Đã hoàn thành",
+                        "Cancelled" => "Đã hủy",
+                        _ => "Chờ duyệt"
+                    };
+
+                    <tr>
+                        <td class="text-muted fw-bold">@(i++)</td>
+                        <td><span class="badge bg-light text-dark border">@item.Code</span></td>
+                        <td>
+                            <div class="fw-bold text-dark">@(item.Donor?.FullName ?? "N/A")</div>
+                            <small class="text-muted"><i class="bi bi-telephone me-1"></i>@(item.Donor?.Phone ?? "N/A")</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-danger text-white rounded-pill px-2">
+                                @(item.Donor?.BloodType?.Name ?? "Chưa rõ")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold text-truncate" style="max-width: 220px;" title="@item.Campaign?.Name">
+                                @(item.Campaign?.Name ?? "N/A")
+                            </div>
+                            <span class="text-muted small">@item.Campaign?.Code</span>
+                        </td>
+                        <td class="small text-muted">
+                            @item.RegisterDate.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td>
+                            <span class="badge @badgeClass">@statusText</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.RegisterId" class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="bi bi-gear"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    <li><h6 class="dropdown-header">Cập nhật trạng thái</h6></li>
+                                    <li>
+                                        <form asp-action="UpdateStatus" method="post">
+                                            <input type="hidden" name="id" value="@item.RegisterId" />
+                                            <input type="hidden" name="status" value="Confirmed" />
+                                            <button type="submit" class="dropdown-item text-primary"><i class="bi bi-check-circle me-1"></i> Xác nhận lịch hẹn</button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <form asp-action="UpdateStatus" method="post">
+                                            <input type="hidden" name="id" value="@item.RegisterId" />
+                                            <input type="hidden" name="status" value="Completed" />
+                                            <button type="submit" class="dropdown-item text-success"><i class="bi bi-heart-pulse me-1"></i> Đã hiến máu xong</button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <form asp-action="UpdateStatus" method="post">
+                                            <input type="hidden" name="id" value="@item.RegisterId" />
+                                            <input type="hidden" name="status" value="Cancelled" />
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-x-circle me-1"></i> Hủy đơn</button>
+                                        </form>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-action="Delete" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa phiếu đăng ký này?');">
+                                            <input type="hidden" name="id" value="@item.RegisterId" />
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-1"></i> Xóa phiếu</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

@@ -16,8 +16,26 @@ namespace VinhBlood.Controllers
             _context = context;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            // BÀI THỰC HÀNH 6: Truyền danh mục và dữ liệu mới nhất sang View qua ViewBag
+            ViewBag.blogCategories = await _context.TbBlogCategories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.SortOrder)
+                .ToListAsync();
+
+            ViewBag.campaignNew = await _context.TbCampaigns
+                .OrderBy(c => c.StartDate)
+                .Take(3)
+                .ToListAsync();
+
+            ViewBag.blogNew = await _context.TbBlogs
+                .Include(b => b.Category)
+                .Where(b => b.Status == "Published")
+                .OrderByDescending(b => b.PublishedDate ?? b.CreatedDate)
+                .Take(3)
+                .ToListAsync();
+
             return View();
         }
 
@@ -28,6 +46,11 @@ namespace VinhBlood.Controllers
                 .FirstOrDefaultAsync(a => a.IsActive);
 
             return View(about);
+        }
+
+        public IActionResult Contact()
+        {
+            return RedirectToAction("Index", "Contact");
         }
 
         public IActionResult Privacy()

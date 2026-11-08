@@ -1,0 +1,67 @@
+@model VinhBlood.Models.TbNotify
+@{
+    ViewData["Title"] = "Chi tiết Thông báo";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </a>
+    <h2 class="fw-bold">Chi Tiết Thông Báo #@Model.NotifyId</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h4 class="fw-bold text-dark mb-3">@Model.Title</h4>
+
+            <div class="p-4 bg-light rounded-3 mb-4">
+                <div class="small fw-semibold text-muted mb-2">NỘI DUNG THÔNG BÁO:</div>
+                <p class="mb-0 text-dark fs-6" style="white-space: pre-wrap; line-height: 1.8;">@Model.Content</p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted small">Thời gian gửi: <strong>@(Model.SendDate?.ToString("dd/MM/yyyy HH:mm:ss") ?? Model.CreatedDate.ToString("dd/MM/yyyy HH:mm:ss"))</strong></span>
+
+                <form asp-action="Delete" asp-route-id="@Model.NotifyId" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa lịch sử thông báo này?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i> Xóa thông báo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-info-circle me-2"></i>Thông tin chuyển phát</h5>
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Kênh gửi:</dt>
+                <dd class="col-7"><span class="badge bg-primary-subtle text-primary">@Model.Channel</span></dd>
+
+                <dt class="col-5 text-muted">Người nhận:</dt>
+                <dd class="col-7 fw-bold text-dark">@(Model.Donor?.FullName ?? "N/A")</dd>
+
+                <dt class="col-5 text-muted">Địa chỉ nhận:</dt>
+                <dd class="col-7 text-break">@Model.Receiver</dd>
+
+                <dt class="col-5 text-muted">Trạng thái:</dt>
+                <dd class="col-7">
+                    @if (Model.Status == "Sent")
+                    {
+                        <span class="badge bg-success">Đã gửi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">@Model.Status</span>
+                    }
+                </dd>
+
+                <dt class="col-5 text-muted">Ngày tạo:</dt>
+                <dd class="col-7">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+        </div>
+    </div>
+</div>
+

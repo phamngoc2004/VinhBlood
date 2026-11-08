@@ -1,0 +1,301 @@
+@model List<VinhBlood.Models.TbRegister>
+@{
+    ViewData["Title"] = "Bàn Đón Tiếp & Điểm Danh (Check-in)";
+    var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
+    int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
+    var currentCampaign = campaigns.FirstOrDefault(c => c.CampaignId == selectedCampaignId);
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="breadcrumb-item active">Bàn đón tiếp & Điểm danh</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-qr-code-scan text-danger me-2"></i>Bàn Đón Tiếp & Điểm Danh (Check-in)
+        </h2>
+        <p class="text-muted small mb-0">Quét mã QR, tra cứu mã hồ sơ hoặc MSSV để xác nhận tình nguyện viên đã có mặt tại hội trường.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-area="Admin" asp-controller="Screening" asp-action="Index" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+            <i class="bi bi-heart-pulse me-1"></i> Sang Bàn Khám Sàng Lọc &rarr;
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Bộ chỉ số tiếp nhận trực tiếp -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-primary">
+            <small class="text-muted text-uppercase fw-bold">Tổng Đăng Ký</small>
+            <h3 class="fw-bold text-primary mb-0 mt-1">@ViewBag.TotalRegistered</h3>
+            <span class="small text-muted">Hồ sơ chiến dịch</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-info">
+            <small class="text-muted text-uppercase fw-bold">Đã Khai Báo Sức Khỏe</small>
+            <h3 class="fw-bold text-info mb-0 mt-1">@ViewBag.TotalDeclared</h3>
+            <span class="small text-muted">Sẵn sàng đón tiếp</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+            <small class="text-muted text-uppercase fw-bold">Đã Điểm Danh Có Mặt</small>
+            <h3 class="fw-bold text-success mb-0 mt-1">@ViewBag.TotalCheckedIn</h3>
+            <span class="small text-muted">Tại bàn đón tiếp</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
+            <small class="text-muted text-uppercase fw-bold">Đã Hoàn Thành Lấy Máu</small>
+            <h3 class="fw-bold text-danger mb-0 mt-1">@ViewBag.TotalCompleted</h3>
+            <span class="small text-muted">Đã cấp chứng nhận</span>
+        </div>
+    </div>
+</div>
+
+<!-- Khung Quét mã QR & Tra cứu nhanh -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+    <div class="card-header bg-danger text-white py-3 px-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <h5 class="fw-bold mb-0"><i class="bi bi-camera me-2"></i>Ô Quét Mã QR & Điểm Danh Nhanh</h5>
+            <small class="text-white-50">Hỗ trợ máy quét mã vạch USB hoặc nhập trực tiếp</small>
+        </div>
+    </div>
+    <div class="card-body p-4 bg-light">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-8">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-white border-end-0 text-danger"><i class="bi bi-qr-code"></i></span>
+                    <input type="text" id="quickQrInput" class="form-control border-start-0" placeholder="Quét mã QR từ điện thoại sinh viên hoặc nhập REG-... / MSSV / SĐT..." autofocus />
+                    <button class="btn btn-danger px-4 fw-bold" type="button" id="btnQuickScan">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Điểm danh ngay
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div id="scanResultBadge" class="alert alert-secondary mb-0 py-2 px-3 small d-flex align-items-center gap-2">
+                    <i class="bi bi-broadcast text-muted fs-5"></i>
+                    <span id="scanResultText">Đang chờ quét mã QR hoặc nhập mã...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bộ lọc và Bảng danh sách sinh viên -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-body p-4">
+        <form method="get" class="row g-3 align-items-end mb-4">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Chiến dịch hiến máu:</label>
+                <select name="campaignId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var c in campaigns)
+                    {
+                        <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampaignId)">
+                            @c.Name (@c.Code - @c.Status)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Trạng thái hồ sơ:</label>
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="Pending" selected="@(ViewBag.Status == "Pending")">Chờ khai báo y tế (Pending)</option>
+                    <option value="Declared" selected="@(ViewBag.Status == "Declared")">Đã khai báo y tế (Declared)</option>
+                    <option value="CheckedIn" selected="@(ViewBag.Status == "CheckedIn")">Đã điểm danh (CheckedIn)</option>
+                    <option value="Eligible" selected="@(ViewBag.Status == "Eligible")">Đủ điều kiện hiến (Eligible)</option>
+                    <option value="Completed" selected="@(ViewBag.Status == "Completed")">Đã hoàn thành (Completed)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Tìm kiếm tên / MSSV / SĐT:</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nhập tên, số điện thoại..." />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-danger w-100"><i class="bi bi-funnel"></i> Lọc</button>
+                <a asp-action="Index" asp-route-campaignId="@selectedCampaignId" class="btn btn-light"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+
+        <!-- Bảng danh sách sinh viên tiếp nhận -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small text-uppercase">
+                    <tr>
+                        <th style="width: 140px;">Mã hồ sơ</th>
+                        <th>Họ và tên / Mã SV</th>
+                        <th>Khoa / Lớp</th>
+                        <th>Số điện thoại</th>
+                        <th>Giờ hẹn / Khai báo y tế</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="width: 160px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var donor = item.Donor;
+                            <tr>
+                                <td>
+                                    <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
+                                    <small class="d-block text-muted">@item.RegisterDate.ToString("HH:mm dd/MM")</small>
+                                </td>
+                                <td>
+                                    <strong class="text-dark d-block">@donor.FullName</strong>
+                                    <small class="text-muted"><i class="bi bi-mortarboard me-1"></i>MSSV: @(donor.StudentCode ?? "N/A")</small>
+                                </td>
+                                <td>
+                                    <span class="d-block small">@(donor.Class?.Name ?? "Tự do")</span>
+                                    <small class="text-muted">@(donor.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">@donor.Phone</span>
+                                    @if (!string.IsNullOrEmpty(donor.CitizenId))
+                                    {
+                                        <small class="d-block text-muted">CCCD: @donor.CitizenId</small>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="small text-truncate" style="max-width: 240px;" title="@item.Note">
+                                        @item.Note
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.Status == "Completed")
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-check-all me-1"></i>Đã xong
+                                        </span>
+                                    }
+                                    else if (item.Status == "Eligible")
+                                    {
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-heart-pulse-fill me-1"></i>Đủ ĐK hiến
+                                        </span>
+                                    }
+                                    else if (item.Status == "CheckedIn")
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-person-check-fill me-1"></i>Đã Check-in
+                                        </span>
+                                    }
+                                    else if (item.Status == "Declared")
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-clipboard2-check me-1"></i>Đã khai y tế
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary px-2 py-1 rounded-pill">
+                                            <i class="bi bi-clock me-1"></i>Chờ khai báo
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (item.Status == "Pending" || item.Status == "Declared")
+                                    {
+                                        <form asp-action="Confirm" method="post" class="d-inline">
+                                            <input type="hidden" name="registerId" value="@item.RegisterId" />
+                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
+                                                <i class="bi bi-check2-circle me-1"></i> Điểm danh
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (item.Status == "CheckedIn")
+                                    {
+                                        <a asp-controller="Screening" asp-action="Examine" asp-route-registerId="@item.RegisterId" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                            <i class="bi bi-stethoscope me-1"></i> Khám ngay
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Đã tiếp nhận</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Không có hồ sơ nào phù hợp với điều kiện tìm kiếm.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const input = document.getElementById("quickQrInput");
+            const btn = document.getElementById("btnQuickScan");
+            const badge = document.getElementById("scanResultBadge");
+            const badgeText = document.getElementById("scanResultText");
+
+            function doScan() {
+                const code = input.value.trim();
+                if (!code) return;
+
+                badge.className = "alert alert-info mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                badgeText.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang kiểm tra...';
+
+                fetch('/Admin/CheckIn/QuickScan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        badge.className = "alert alert-success mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                        badgeText.innerHTML = `<i class="bi bi-check-circle-fill text-success fs-5"></i> <strong>${data.message}</strong>`;
+                        input.value = "";
+                        input.focus();
+                        setTimeout(() => window.location.reload(), 1200);
+                    } else {
+                        badge.className = "alert alert-danger mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                        badgeText.innerHTML = `<i class="bi bi-x-circle-fill text-danger fs-5"></i> ${data.message}`;
+                        input.select();
+                    }
+                })
+                .catch(err => {
+                    badge.className = "alert alert-danger mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                    badgeText.innerText = "Lỗi kết nối máy chủ!";
+                });
+            }
+
+            btn.addEventListener("click", doScan);
+            input.addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    doScan();
+                }
+            });
+        });
+    </script>
+}
+

@@ -1,0 +1,101 @@
+@model VinhBlood.Models.TbDonor
+@{
+    ViewData["Title"] = "Thêm Mới Tình Nguyện Viên";
+}
+
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Donors" asp-action="Index">Người hiến máu</a></li>
+            <li class="breadcrumb-item active">Thêm mới</li>
+        </ol>
+    </nav>
+    <h2 class="fw-bold mb-0 text-dark"><i class="bi bi-person-plus-fill text-danger me-2"></i>Thêm Mới Hồ Sơ Người Hiến Máu</h2>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <form asp-action="Create" method="post" class="card-body p-4 p-md-5">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Đối tượng người hiến máu <span class="text-danger">*</span></label>
+                        <select asp-for="DonorType" class="form-select" required>
+                            <option value="Student" selected>Sinh viên Trường Đại học Vinh</option>
+                            <option value="External">Cán bộ / Tình nguyện viên ngoài trường</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Mã sinh viên (MSSV):</label>
+                        <input asp-for="StudentCode" class="form-control" placeholder="VD: 2157480201..." />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Ngày sinh:</label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Giới tính:</label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="Male">Nam</option>
+                            <option value="Female">Nữ</option>
+                            <option value="Other">Khác</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                        <input asp-for="Phone" class="form-control" placeholder="0912 345 678" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Số CCCD / CMND:</label>
+                        <input asp-for="CitizenId" class="form-control" placeholder="12 chữ số" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Email:</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="sv@vinhuni.edu.vn" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Lớp sinh hoạt / Chi đoàn:</label>
+                        <select asp-for="ClassId" asp-items="ViewBag.ClassId" class="form-select">
+                            <option value="">-- Chọn lớp sinh hoạt --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Nhóm máu:</label>
+                        <select asp-for="BloodTypeId" asp-items="ViewBag.BloodTypeId" class="form-select">
+                            <option value="">-- Chưa xác định --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Địa chỉ liên hệ:</label>
+                    <input asp-for="Address" class="form-control" placeholder="Số nhà, đường, phường/xã, TP Vinh..." />
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-light rounded-pill px-4">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">
+                        <i class="bi bi-save me-1"></i> Lưu Hồ Sơ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

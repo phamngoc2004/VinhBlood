@@ -1,0 +1,151 @@
+@model List<VinhBlood.Models.TbStock>
+@{
+    ViewData["Title"] = "Kho Máu Dự Trữ & Cảnh Báo Thiếu Máu";
+    int totalBags = ViewBag.TotalBags ?? 0;
+    int shortageCount = ViewBag.ShortageCount ?? 0;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="breadcrumb-item active">Kho máu dự trữ</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-box-seam-fill text-danger me-2"></i>Kho Máu Dự Trữ & Điều Phối Bệnh Viện
+        </h2>
+        <p class="text-muted small mb-0">Theo dõi số lượng túi máu từng nhóm (A, B, AB, O), cảnh báo thiếu hụt và điều chuyển cấp cứu.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-area="Admin" asp-controller="Donations" asp-action="Index" class="btn btn-danger btn-sm rounded-pill px-3">
+            <i class="bi bi-droplet-half me-1"></i> Bàn Lấy Máu &rarr;
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (shortageCount > 0)
+{
+    <div class="alert alert-danger rounded-4 p-3 mb-4 shadow-sm d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-octagon-fill fs-2 flex-shrink-0 text-danger"></i>
+        <div>
+            <h5 class="fw-bold mb-1">CẢNH BÁO: CÓ @shortageCount NHÓM MÁU ĐANG DƯỚI NGƯỠNG AN TOÀN!</h5>
+            <p class="mb-0 small">Hệ thống khuyến nghị Ban tổ chức phát động chiến dịch hiến máu khẩn cấp hoặc gửi thông báo đến các tình nguyện viên mang nhóm máu tương ứng.</p>
+        </div>
+    </div>
+}
+
+<!-- Thống kê tổng số lượng trong kho -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
+            <small class="text-muted text-uppercase fw-bold">Tổng Túi Máu Đang Lưu Kho</small>
+            <h3 class="fw-bold text-danger mb-0 mt-1">@totalBags túi</h3>
+            <span class="small text-muted">Bảo quản lạnh tiêu chuẩn</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 @(shortageCount > 0 ? "border-danger" : "border-success")">
+            <small class="text-muted text-uppercase fw-bold">Nhóm Máu Thiếu Hụt An Toàn</small>
+            <h3 class="fw-bold @(shortageCount > 0 ? "text-danger" : "text-success") mb-0 mt-1">@shortageCount nhóm</h3>
+            <span class="small text-muted">Dưới mức dự trữ tối thiểu</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-info">
+            <small class="text-muted text-uppercase fw-bold">Đơn Vị Tiếp Nhận Liên Kết</small>
+            <h4 class="fw-bold text-info mb-0 mt-2">BV Hữu Nghị Đa Khoa Nghệ An</h4>
+            <span class="small text-muted">Trung tâm Huyết học - Truyền máu</span>
+        </div>
+    </div>
+</div>
+
+<!-- Lưới các nhóm máu -->
+<div class="row g-4 mb-4">
+    @foreach (var s in Model)
+    {
+        bool isLow = s.Quantity < s.MinimumQuantity;
+        double pct = s.MinimumQuantity > 0 ? Math.Min(100, Math.Round((double)s.Quantity / s.MinimumQuantity * 100)) : 100;
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 position-relative @(isLow ? "border-top border-4 border-danger bg-danger-subtle bg-opacity-25" : "")">
+                <span class="badge @(isLow ? "bg-danger" : "bg-success") position-absolute top-0 end-0 m-3 px-2 py-1 rounded-pill small">
+                    @(isLow ? "Cần bổ sung" : "An toàn")
+                </span>
+
+                <div class="rounded-circle @(isLow ? "bg-danger text-white" : "bg-danger-subtle text-danger") d-inline-flex align-items-center justify-content-center mx-auto mb-2 fw-bold fs-2" style="width: 70px; height: 70px;">
+                    @s.BloodType.Name
+                </div>
+
+                <h4 class="fw-bold text-dark mb-1">@s.BloodType.Name</h4>
+                <div class="display-6 fw-bold @(isLow ? "text-danger" : "text-dark") mb-2">@s.Quantity <span class="fs-6 text-muted fw-normal">túi</span></div>
+
+                <div class="small text-muted mb-2">Tối thiểu: <strong>@s.MinimumQuantity túi</strong></div>
+
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar @(isLow ? "bg-danger" : "bg-success")" style="width: @pct%;"></div>
+                </div>
+
+                <small class="text-muted d-block mb-3">Cập nhật: @s.UpdatedDate.ToString("HH:mm dd/MM")</small>
+
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" data-bs-toggle="modal" data-bs-target="#editStockModal-@s.StockId">
+                    <i class="bi bi-pencil me-1"></i> Điều chuyển / Cập nhật
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal cập nhật kho máu -->
+        <div class="modal fade" id="editStockModal-@s.StockId" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold text-dark">
+                            <i class="bi bi-box-seam text-danger me-2"></i>Điều Chỉnh Kho Nhóm Máu @s.BloodType.Name
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-action="Update" method="post">
+                        <div class="modal-body p-4">
+                            <input type="hidden" name="stockId" value="@s.StockId" />
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Số lượng túi máu hiện tại trong kho <span class="text-danger">*</span></label>
+                                <input type="number" name="quantity" class="form-control form-control-lg fw-bold" value="@s.Quantity" min="0" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Ngưỡng tồn kho tối thiểu (Cảnh báo) <span class="text-danger">*</span></label>
+                                <input type="number" name="minimumQuantity" class="form-control" value="@s.MinimumQuantity" min="1" required />
+                                <small class="text-muted">Khi số lượng dưới mức này, hệ thống sẽ bật cảnh báo đỏ.</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Lý do điều chỉnh:</label>
+                                <select name="reason" class="form-select">
+                                    <option value="Xuất máu cấp cứu sang BV Hữu nghị Đa khoa">Xuất máu cấp cứu sang BV Hữu nghị Đa khoa</option>
+                                    <option value="Điều chuyển về Trung tâm Huyết học TW">Điều chuyển về Trung tâm Huyết học TW</option>
+                                    <option value="Kiểm kê định kỳ kho máu">Kiểm kê định kỳ kho máu</option>
+                                    <option value="Hủy mẫu hết hạn sử dụng (quá 35 ngày)">Hủy mẫu hết hạn sử dụng (quá 35 ngày)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-top">
+                            <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                            <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Lưu Thay Đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+

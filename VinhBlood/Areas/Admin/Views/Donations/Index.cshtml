@@ -1,0 +1,232 @@
+@{
+    ViewData["Title"] = "Bàn Lấy Máu & Quản Lý Túi Máu";
+    var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
+    int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
+    string currentTab = ViewBag.CurrentTab as string ?? "waiting";
+    var waitingDonors = ViewBag.WaitingDonors as List<VinhBlood.Models.TbRegister> ?? new List<VinhBlood.Models.TbRegister>();
+    var completedDonations = ViewBag.CompletedDonations as List<VinhBlood.Models.TbDonation> ?? new List<VinhBlood.Models.TbDonation>();
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="breadcrumb-item active">Bàn lấy máu</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-droplet-half text-danger me-2"></i>Bàn Lấy Máu & Quản Lý Túi Máu
+        </h2>
+        <p class="text-muted small mb-0">Tiếp nhận sinh viên đã qua sàng lọc y tế, lấy máu, trao quà bồi dưỡng và tự động lưu kho túi máu.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <a asp-area="Admin" asp-controller="Screening" asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            &larr; Bàn Khám Sàng Lọc
+        </a>
+        <a asp-area="Admin" asp-controller="Stocks" asp-action="Index" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+            <i class="bi bi-box-seam me-1"></i> Kho Dự Trữ Máu &rarr;
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Thống kê nhanh tại bàn lấy máu -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-warning">
+            <small class="text-muted text-uppercase fw-bold">Chờ Lên Giường Lấy Máu</small>
+            <h3 class="fw-bold text-warning mb-0 mt-1">@ViewBag.WaitingCount người</h3>
+            <span class="small text-muted">Đã khám đủ điều kiện</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+            <small class="text-muted text-uppercase fw-bold">Đã Lấy Xong (Túi Máu)</small>
+            <h3 class="fw-bold text-success mb-0 mt-1">@ViewBag.CompletedCount túi</h3>
+            <span class="small text-muted">Đã lưu trữ và cấp chứng nhận</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
+            <small class="text-muted text-uppercase fw-bold">Tổng Thể Tích Thu Được</small>
+            <h3 class="fw-bold text-danger mb-0 mt-1">@((ViewBag.TotalVolumeMl ?? 0).ToString("N0")) ml</h3>
+            <span class="small text-muted">Đạt chuẩn y tế Viện Huyết học</span>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 px-4 border-bottom">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <!-- Tabs -->
+            <ul class="nav nav-pills card-header-pills">
+                <li class="nav-item">
+                    <a class="nav-link @(currentTab == "waiting" ? "active bg-danger" : "text-dark") fw-semibold" 
+                       asp-action="Index" asp-route-campaignId="@selectedCampaignId" asp-route-tab="waiting">
+                        <i class="bi bi-hourglass-split me-1"></i> Chờ lấy máu (@waitingDonors.Count)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentTab == "completed" ? "active bg-danger" : "text-dark") fw-semibold" 
+                       asp-action="Index" asp-route-campaignId="@selectedCampaignId" asp-route-tab="completed">
+                        <i class="bi bi-check2-all me-1"></i> Đã hoàn thành hiến (@completedDonations.Count)
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Chiến dịch select -->
+            <form method="get" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="tab" value="@currentTab" />
+                <select name="campaignId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    @foreach (var c in campaigns)
+                    {
+                        <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampaignId)">
+                            @c.Name (@c.Code)
+                        </option>
+                    }
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        @if (currentTab == "waiting")
+        {
+            <!-- Danh sách người chờ lấy máu -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-secondary small text-uppercase">
+                        <tr>
+                            <th>Mã HS</th>
+                            <th>Sinh viên / Tình nguyện viên</th>
+                            <th>Khoa / Lớp</th>
+                            <th>Chỉ định Bác sĩ & Ghi chú</th>
+                            <th class="text-end" style="width: 170px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (waitingDonors.Any())
+                        {
+                            foreach (var item in waitingDonors)
+                            {
+                                var donor = item.Donor;
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-dark d-block">@donor.FullName</strong>
+                                        <small class="text-muted">MSSV: @(donor.StudentCode ?? "N/A") • ĐT: @donor.Phone</small>
+                                    </td>
+                                    <td>
+                                        <span class="d-block small">@(donor.Class?.Name ?? "Tự do")</span>
+                                        <small class="text-muted">@(donor.Class?.Department?.Name ?? "ĐH Vinh")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 mb-1">
+                                            <i class="bi bi-check-circle me-1"></i>Đủ điều kiện hiến máu
+                                        </span>
+                                        <div class="small text-muted text-truncate" style="max-width: 320px;">@item.Note</div>
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Collect" asp-route-registerId="@item.RegisterId" class="btn btn-danger btn-sm rounded-pill px-3 shadow-sm">
+                                            <i class="bi bi-droplet-fill me-1"></i> Lấy máu ngay
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-emoji-smile fs-1 d-block mb-2 text-success"></i>
+                                    Hiện không có ai đang chờ trên giường lấy máu.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <!-- Danh sách túi máu đã thu nhận hoàn tất -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-secondary small text-uppercase">
+                        <tr>
+                            <th>Mã túi máu / Ngày hiến</th>
+                            <th>Người hiến máu</th>
+                            <th>Nhóm máu</th>
+                            <th>Thể tích</th>
+                            <th>Quà tặng trao tặng</th>
+                            <th>Chứng nhận</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (completedDonations.Any())
+                        {
+                            foreach (var item in completedDonations)
+                            {
+                                var donor = item.Register.Donor;
+                                var gift = item.TbDonationGifts.FirstOrDefault()?.Gift;
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold font-monospace text-danger">#DON-@item.DonationId.ToString("D5")</span>
+                                        <small class="d-block text-muted">@item.DonationDate.ToString("HH:mm dd/MM/yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <strong class="text-dark d-block">@donor.FullName</strong>
+                                        <small class="text-muted">MSSV: @(donor.StudentCode ?? "N/A") • @(donor.Class?.Name ?? "")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-danger fs-6 px-3 py-1">@item.BloodType.Name</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-dark fs-6">@item.VolumeMl ml</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi bi-gift-fill text-warning me-1"></i>@(gift?.Name ?? "Quà lưu niệm")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-patch-check-fill me-1"></i>Đã cấp số VBD-@item.DonationId
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Details" asp-route-id="@item.DonationId" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                            <i class="bi bi-file-earmark-check me-1"></i> Xem thẻ & In
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    Chưa có túi máu nào được ghi nhận cho chiến dịch này.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+

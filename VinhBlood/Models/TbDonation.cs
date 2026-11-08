@@ -21,6 +21,14 @@ public partial class TbDonation
 
     public int? CreatedBy { get; set; }
 
+    public string? CertificateCode { get; set; }
+
+    public string? DonationType { get; set; } = "Hiến máu toàn phần";
+
+    public DateTime? CertificateIssuedDate { get; set; }
+
+    public int? ConfirmedBy { get; set; }
+
     public virtual TbBloodType BloodType { get; set; } = null!;
 
     public virtual TbAccount? CreatedByNavigation { get; set; }

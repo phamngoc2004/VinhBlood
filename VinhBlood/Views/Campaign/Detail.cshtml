@@ -1,0 +1,453 @@
+@using VinhBlood.Models
+@using VinhBlood.Utilities
+@model VinhBlood.Models.TbCampaign
+@{
+    ViewData["Title"] = Model.Name + " - Chi tiết chiến dịch";
+    var campaignRegisters = ViewBag.campaignRegisters as List<TbRegister> ?? new List<TbRegister>();
+    var campaignRelated = ViewBag.campaignRelated as List<TbCampaign> ?? new List<TbCampaign>();
+    var bloodTypes = ViewBag.BloodTypes as List<TbBloodType> ?? new List<TbBloodType>();
+    var gifts = ViewBag.Gifts as List<TbGift> ?? new List<TbGift>();
+
+    var isOpen = string.Equals(Model.Status, "Open", StringComparison.OrdinalIgnoreCase);
+    var isDraft = string.Equals(Model.Status, "Draft", StringComparison.OrdinalIgnoreCase);
+
+    var target = Model.TargetNumber ?? 0;
+    var received = Model.ReceivedNumber ?? 0;
+    var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
+
+    var statusClass = isOpen ? "status-open" : (isDraft ? "status-draft" : "status-closed");
+    var statusText = isOpen ? "ĐANG MỞ ĐĂNG KÝ" : (isDraft ? "SẮP DIỄN RA" : "ĐÃ KẾT THÚC");
+
+    var imgSrc = !string.IsNullOrEmpty(Model.ImageUrl) 
+        ? Model.ImageUrl 
+        : "/assets/img/departments-1.jpg";
+}
+
+<!-- Breadcrumb -->
+<section class="vb-section-light py-4 border-bottom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-danger fw-semibold"><i class="bi bi-house-door-fill me-1"></i>Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/Campaign" class="text-decoration-none text-danger fw-semibold">Chiến dịch</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<!-- Campaign Detail Hero Header (Khớp 100% hình mẫu đính kèm) -->
+<section class="vb-section bg-white pb-4">
+    <div class="container">
+        <div class="row gy-4 align-items-start">
+            <!-- Cột trái: Hình ảnh chiến dịch & Quyền lợi -->
+            <div class="col-lg-6">
+                <div class="position-relative rounded-4 overflow-hidden shadow-sm border mb-4">
+                    <img src="@imgSrc" alt="@Model.Name" class="w-100 img-fluid" style="min-height: 340px; max-height: 420px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                    <span class="vb-campaign-status @statusClass position-absolute" style="top: 18px; left: 18px;">@statusText</span>
+                </div>
+
+                <div class="p-4 bg-light rounded-4 border">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-shield-check text-danger me-2"></i>Quyền lợi người hiến máu tại chiến dịch:</h6>
+                    <ul class="list-unstyled mb-0 small text-muted d-flex flex-column gap-2">
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Được khám sức khỏe, xét nghiệm máu và tư vấn miễn phí.</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Được cấp Giấy chứng nhận hiến máu tình nguyện.</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Nhận gói quà lưu niệm độc quyền của CLB VinhBlood.</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Được hỗ trợ chi phí đi lại và suất ăn bồi dưỡng theo quy định.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Cột phải: Thông tin chi tiết chiến dịch & Nút hành động -->
+            <div class="col-lg-6">
+                <span class="vb-campaign-code fs-6 text-danger fw-bold d-block mb-1">MÃ CHIẾN DỊCH: @Model.Code</span>
+                <h2 class="fw-bold text-dark mb-3">@Model.Name</h2>
+
+                <p class="text-muted mb-4 lead fs-6">
+                    @Model.Description
+                </p>
+
+                <!-- Khung tóm tắt thông số -->
+                <div class="p-4 bg-light rounded-4 border mb-4">
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px;">
+                                <i class="bi bi-calendar3 fs-5"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Thời gian diễn ra</small>
+                                <strong class="text-dark">@Model.StartDate.ToString("dd-MM-yyyy (HH:mm - ")@Model.EndDate.ToString("HH:mm)")</strong>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px;">
+                                <i class="bi bi-geo-alt fs-5"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Địa điểm tổ chức</small>
+                                <strong class="text-dark">@Model.Location</strong>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px;">
+                                <i class="bi bi-bullseye fs-5"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Chỉ tiêu tiếp nhận</small>
+                                <strong class="text-dark">@target đơn vị máu</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh tiến độ -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small text-muted mb-2">
+                        <span class="fw-semibold">Tiến độ tiếp nhận hồ sơ:</span>
+                        <strong class="text-danger fs-6">@received / @target đơn vị máu (@percent%)</strong>
+                    </div>
+                    <div class="vb-progress" style="height: 10px;">
+                        <div class="vb-progress-bar @(isOpen ? "" : "bg-warning")" style="width: @(isOpen ? percent : 15)%;"></div>
+                    </div>
+                </div>
+
+                <!-- Hai nút hành động chuẩn hình mẫu -->
+                <div class="d-flex flex-wrap gap-3 pt-2">
+                    @if (isOpen)
+                    {
+                        <a href="#campaignRegisterForm" class="btn btn-danger btn-lg rounded-pill px-4 fw-semibold shadow-sm">
+                            <i class="bi bi-pencil-square me-2"></i>Đăng Ký Tham Gia Chiến Dịch
+                        </a>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary btn-lg rounded-pill px-4 fw-semibold" disabled>
+                            <i class="bi bi-clock me-2"></i>Sắp Mở Cổng Đăng Ký
+                        </button>
+                    }
+                    <a href="/Campaign" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                        <i class="bi bi-arrow-left me-1"></i>Xem tất cả
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             KHU VỰC THÔNG BÁO KẾT QUẢ ĐĂNG KÝ
+             =================================================================== -->
+        <div id="registerResult">
+            @if (TempData["RegisterSuccess"] != null)
+            {
+                var regCode = TempData["RegisterCode"]?.ToString() ?? "";
+                var regName = TempData["RegisterName"]?.ToString() ?? "";
+                var regTime = TempData["RegisterTime"]?.ToString() ?? "";
+                var qrCheckinData = $"VB-CHECKIN:{regCode}";
+
+                <div class="alert alert-success mt-5 p-4 rounded-4 shadow-sm border border-success">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-8">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                                <h4 class="alert-heading fw-bold mb-0 text-success">🎉 Đăng Ký Tham Gia Chiến Dịch Thành Công!</h4>
+                            </div>
+                            <p class="mb-3 text-secondary">Hồ sơ của bạn đã được ghi nhận vào hệ thống tiếp nhận của <strong>@Model.Name (@Model.Code)</strong>.</p>
+                            
+                            <div class="p-3 bg-white rounded-3 border mb-3">
+                                <div class="row g-2 small">
+                                    <div class="col-sm-6"><strong>Mã hồ sơ:</strong> <span class="badge bg-danger text-white fs-6">@regCode</span></div>
+                                    <div class="col-sm-6"><strong>Họ và tên:</strong> <span class="fw-bold text-dark">@regName</span></div>
+                                    <div class="col-sm-6"><strong>Khung giờ hẹn:</strong> <span class="fw-bold text-danger">@regTime, ngày @Model.StartDate.ToString("dd/MM/yyyy")</span></div>
+                                    <div class="col-sm-6"><strong>Địa điểm:</strong> <span class="fw-bold">@Model.Location</span></div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="/Campaign/HealthDeclaration?code=@regCode" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+                                    <i class="bi bi-clipboard2-pulse me-1"></i> Khai báo Sức khỏe Trực tuyến ngay
+                                </a>
+                                <a href="/Donor/Profile" class="btn btn-outline-success rounded-pill px-3 fw-semibold">
+                                    <i class="bi bi-person-vcard me-1"></i> Thẻ Hiến Máu Của Tôi
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Mã QR hiển thị trực tiếp để người khác quét điểm danh -->
+                        <div class="col-lg-4 text-center border-start">
+                            <div class="p-3 bg-white rounded-4 shadow-sm border d-inline-block">
+                                <small class="text-uppercase fw-bold text-danger d-block mb-1">MÃ QR ĐIỂM DANH (CHECK-IN)</small>
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=@Uri.EscapeDataString(qrCheckinData)"
+                                     alt="Mã QR Điểm Danh"
+                                     class="img-fluid rounded-3 mb-2"
+                                     style="width: 160px; height: 160px;" />
+                                <div class="font-monospace fw-bold text-danger small">@regCode</div>
+                            </div>
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-camera me-1"></i>Chụp màn hình mã này để đưa BTC quét tại Hội trường ĐH Vinh.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (TempData["RegisterError"] != null)
+            {
+                <div class="alert alert-warning mt-4 p-3 rounded-4 border border-warning d-flex align-items-center gap-3">
+                    <i class="bi bi-exclamation-triangle-fill text-warning fs-3"></i>
+                    <div>@TempData["RegisterError"]</div>
+                </div>
+            }
+        </div>
+
+        <!-- ===================================================================
+             FORM ĐĂNG KÝ HIẾN MÁU RIÊNG BIỆT CHO TỪNG CHIẾN DỊCH
+             =================================================================== -->
+        <div id="campaignRegisterForm" class="mt-5 pt-3">
+            @if (isOpen)
+            {
+                <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm border">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-bold mb-2">ĐĂNG KÝ TRỰC TUYẾN</span>
+                        <h3 class="fw-bold text-dark">Phiếu Đăng Ký Hiến Máu Chiến Dịch</h3>
+                        <p class="text-muted mb-0">Hồ sơ sẽ được chuyển thẳng đến bàn lấy máu của chiến dịch: <strong class="text-danger">@Model.Name (@Model.Code)</strong></p>
+                    </div>
+
+                    <div class="alert alert-danger bg-danger-subtle border-danger-subtle text-danger d-flex align-items-center gap-2 mb-4 rounded-3 py-2">
+                        <i class="bi bi-geo-alt-fill fs-5"></i>
+                        <span>Địa điểm tổ chức: <strong>@Model.Location</strong> • Ngày: <strong>@Model.StartDate.ToString("dd/MM/yyyy")</strong></span>
+                    </div>
+
+                    <form asp-action="Register" method="post">
+                        <!-- Trường ẩn ID chiến dịch để tự động gán vào tb_Register -->
+                        <input type="hidden" name="campaignId" value="@Model.CampaignId" />
+
+                        <!-- Nhóm 1: Đối tượng người hiến máu -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Bạn là: <span class="text-danger">*</span></label>
+                                <select class="form-select" name="donorType" id="donorTypeSelect" required>
+                                    <option value="Student" selected>Sinh viên Trường Đại học Vinh</option>
+                                    <option value="External">Cán bộ / Tình nguyện viên ngoài trường</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Mã sinh viên (nếu là SV ĐH Vinh):</label>
+                                <input type="text" name="studentCode" class="form-control" placeholder="Ví dụ: 2157480201..." />
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 2: Khoa và Lớp -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Khoa / Viện đào tạo hoặc Đơn vị công tác:</label>
+                                <input type="text" name="department" class="form-control" placeholder="Ví dụ: Khoa Công nghệ thông tin..." />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Lớp sinh hoạt (nếu có):</label>
+                                <input type="text" name="className" class="form-control" placeholder="Ví dụ: 64A1, 64K1..." />
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 3: Thông tin cá nhân -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Họ và tên người hiến máu <span class="text-danger">*</span></label>
+                                <input type="text" name="fullName" class="form-control" placeholder="Nguyễn Văn A" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Ngày sinh <span class="text-danger">*</span></label>
+                                <input type="date" name="dateOfBirth" class="form-control" value="2004-01-01" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Giới tính <span class="text-danger">*</span></label>
+                                <select class="form-select" name="gender" required>
+                                    <option value="Male" selected>Nam</option>
+                                    <option value="Female">Nữ</option>
+                                    <option value="Other">Khác</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 4: Số điện thoại, CCCD & Email -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                <input type="tel" name="phone" class="form-control" placeholder="0912 345 678" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Số Căn cước công dân (CCCD) <span class="text-danger">*</span></label>
+                                <input type="text" name="citizenId" class="form-control" placeholder="12 chữ số trên CCCD" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Email nhận thông báo:</label>
+                                <input type="email" name="email" class="form-control" placeholder="name@vinhuni.edu.vn" />
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 5: Nhóm máu, Giờ hẹn & Quà tặng -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Nhóm máu của bạn:</label>
+                                <select class="form-select" name="bloodTypeId">
+                                    <option value="">Chưa biết (Bác sĩ sẽ kiểm tra miễn phí)</option>
+                                    @foreach (var bt in bloodTypes)
+                                    {
+                                        <option value="@bt.BloodTypeId">@bt.Name (@bt.Code)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Khung giờ hẹn có mặt: <span class="text-danger">*</span></label>
+                                <select class="form-select" name="appointmentTime" required>
+                                    <option value="07:30 - 08:30">07:30 - 08:30 (Sáng sớm)</option>
+                                    <option value="08:30 - 09:30" selected>08:30 - 09:30 (Sáng)</option>
+                                    <option value="09:30 - 10:30">09:30 - 10:30 (Sáng)</option>
+                                    <option value="13:30 - 14:30">13:30 - 14:30 (Đầu chiều)</option>
+                                    <option value="14:30 - 16:00">14:30 - 16:00 (Chiều)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Chọn quà tặng lưu niệm:</label>
+                                <select class="form-select" name="giftPreference">
+                                    @if (gifts.Any())
+                                    {
+                                        foreach (var g in gifts)
+                                        {
+                                            <option value="@g.Name">@g.Name (@g.Code)</option>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option value="Áo lưu niệm VinhBlood">Áo lưu niệm VinhBlood</option>
+                                        <option value="Bình nước giữ nhiệt">Bình nước giữ nhiệt</option>
+                                        <option value="Ô che mưa nắng">Ô che mưa nắng</option>
+                                        <option value="Gói bồi bổ sức khỏe">Gói bồi bổ sức khỏe</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 6: Ghi chú sức khỏe -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small">Ghi chú sức khỏe (nếu có tiền sử bệnh lý, lưu ý đặc biệt):</label>
+                            <textarea name="healthNote" class="form-control" rows="2" placeholder="Ví dụ: Đã từng hiến máu 2 lần, sức khỏe tốt..."></textarea>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                                <i class="bi bi-heart-fill me-2"></i> Xác Nhận Đăng Ký Hiến Máu
+                            </button>
+                            <p class="small text-muted mt-2 mb-0">Bằng việc nhấn Đăng ký, bạn cam kết khai báo thông tin trung thực và đủ điều kiện hiến máu theo hướng dẫn y tế.</p>
+                        </div>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="p-5 bg-light rounded-4 border text-center">
+                    <i class="bi bi-clock-history fs-1 text-warning d-block mb-3"></i>
+                    <h4 class="fw-bold">Chiến dịch đang chuẩn bị mở cổng đăng ký</h4>
+                    <p class="text-muted mb-4 max-w-600 mx-auto">
+                        Chiến dịch <strong>@Model.Name</strong> dự kiến tổ chức vào ngày <strong>@Model.StartDate.ToString("dd/MM/yyyy")</strong> tại <strong>@Model.Location</strong>. Hệ thống sẽ mở cổng đăng ký trực tuyến trước ngày diễn ra từ 7 đến 10 ngày.
+                    </p>
+                    <a href="/Campaign" class="btn btn-outline-danger rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Khám phá các chiến dịch đang mở khác
+                    </a>
+                </div>
+            }
+        </div>
+
+        <!-- Danh sách đăng ký gần đây -->
+        <div class="row mt-5 pt-4 border-top">
+            <div class="col-lg-8">
+                <h4 class="fw-bold mb-4"><i class="bi bi-people-fill text-danger me-2"></i>Tình nguyện viên đăng ký gần đây (@Model.Name)</h4>
+                @if (campaignRegisters.Any())
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var reg in campaignRegisters)
+                        {
+                            <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">
+                                        @(string.IsNullOrEmpty(reg.Donor?.FullName) ? "TN" : reg.Donor.FullName.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold">@(reg.Donor?.FullName ?? "Tình nguyện viên ẩn danh")</h6>
+                                        <small class="text-muted"><i class="bi bi-clock me-1"></i>Mã hồ sơ: @reg.Code • Ngày: @reg.RegisterDate.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-check2-circle me-1"></i>Đã tiếp nhận hồ sơ
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="p-4 bg-light rounded-3 border text-center text-muted">
+                        <p class="mb-0">Chưa có người đăng ký. Hãy là người đầu tiên đăng ký tham gia chiến dịch này!</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Cột hotline hỗ trợ -->
+            <div class="col-lg-4">
+                <div class="p-4 bg-light rounded-4 border">
+                    <h5 class="fw-bold mb-3">Tư vấn & Hỗ trợ</h5>
+                    <p class="small text-muted mb-3">Ban điều phối CLB Hiến Máu ĐH Vinh hỗ trợ giải đáp mọi thắc mắc trước và sau khi hiến máu.</p>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-telephone-fill text-danger"></i>
+                        <span class="fw-bold">Hotline: 0238 123 4567</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-envelope-fill text-danger"></i>
+                        <span>hienmau@vinhuni.edu.vn</span>
+                    </div>
+                    <a href="/#process" class="btn btn-outline-danger btn-sm w-100 rounded-pill">Xem quy trình hiến máu 4 bước</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Các chiến dịch khác liên quan -->
+        @if (campaignRelated.Any())
+        {
+            <div class="mt-5 pt-5 border-top">
+                <div class="vb-section-header text-center mb-4">
+                    <span class="vb-section-subtitle">Chung Tay Cứu Người</span>
+                    <h3 class="vb-section-title">Các Chiến Dịch Khác Sắp Diễn Ra</h3>
+                </div>
+                <div class="row g-4">
+                    @foreach (var rel in campaignRelated)
+                    {
+                        var rSlug = Function.TitleSlugGenerationAlias(rel.Name);
+                        var rURL = $"/campaign/{rSlug}-{rel.CampaignId}.html";
+                        var rImg = !string.IsNullOrEmpty(rel.ImageUrl) ? rel.ImageUrl : "/assets/img/departments-1.jpg";
+
+                        <div class="col-lg-4 col-md-6">
+                            <div class="vb-campaign-card h-100">
+                                <div class="vb-campaign-thumb position-relative">
+                                    <a href="@rURL">
+                                        <img src="@rImg" alt="@rel.Name" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                                    </a>
+                                </div>
+                                <div class="vb-campaign-body">
+                                    <span class="vb-campaign-code">MÃ: @rel.Code</span>
+                                    <h5 class="vb-campaign-title">
+                                        <a href="@rURL" class="text-dark text-decoration-none">@rel.Name</a>
+                                    </h5>
+                                    <p class="small text-muted mb-3">@rel.Description</p>
+                                    <div class="vb-campaign-footer pt-3 mt-auto">
+                                        <a href="@rURL" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
+                                            Xem chi tiết & Đăng ký
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

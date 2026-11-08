@@ -1,0 +1,135 @@
+@model VinhBlood.Models.TbContact
+@{
+    ViewData["Title"] = "Chi tiết Tin Nhắn Liên Hệ";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+    </a>
+    <h2 class="fw-bold">Chi Tiết Tin Nhắn Liên Hệ</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-danger-subtle text-danger px-3 py-1">Tin nhắn #@Model.ContactId</span>
+                <small class="text-muted"><i class="bi bi-clock me-1"></i>@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm:ss")</small>
+            </div>
+
+            <h4 class="fw-bold text-dark mb-3">@(string.IsNullOrEmpty(Model.Subject) ? "Không có tiêu đề" : Model.Subject)</h4>
+
+            <div class="p-3 bg-light rounded-3 mb-4">
+                <div class="fw-semibold text-muted small mb-2">NỘI DUNG TIN NHẮN:</div>
+                <p class="mb-0 text-dark fs-6" style="white-space: pre-wrap; line-height: 1.8;">@Model.Message</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ReplyContent))
+            {
+                <div class="p-3 bg-success-subtle rounded-3 border-start border-4 border-success">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-success"><i class="bi bi-reply-fill me-1"></i>Nội dung đã phản hồi:</strong>
+                        <small class="text-muted">@(Model.RepliedDate?.ToString("dd/MM/yyyy HH:mm") ?? "")</small>
+                    </div>
+                    <p class="mb-0 text-dark">@Model.ReplyContent</p>
+                </div>
+            }
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-send text-danger me-2"></i>Soạn nội dung phản hồi</h5>
+            <form asp-action="Reply" method="post">
+                <input type="hidden" name="id" value="@Model.ContactId" />
+                <div class="mb-3">
+                    <textarea name="replyContent" class="form-control" rows="4" placeholder="Nhập ghi chú hoặc nội dung phản hồi gửi cho người liên hệ..." required>@Model.ReplyContent</textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-custom px-4">
+                        <i class="bi bi-check-lg me-1"></i> Lưu Phản Hồi
+                    </button>
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <a href="mailto:@Model.Email?subject=Re: @(Model.Subject ?? "VinhBlood Liên hệ")" class="btn btn-outline-danger">
+                            <i class="bi bi-envelope me-1"></i> Gửi Email trực tiếp
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-person-lines-fill me-2"></i>Thông tin người gửi</h5>
+
+            <table class="table table-borderless small mb-0">
+                <tbody>
+                    <tr>
+                        <th class="text-muted" style="width: 120px;">Họ và tên:</th>
+                        <td class="fw-bold text-dark fs-6">@Model.FullName</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Số điện thoại:</th>
+                        <td>
+                            @if (!string.IsNullOrEmpty(Model.Phone))
+                            {
+                                <a href="tel:@Model.Phone" class="fw-semibold text-danger text-decoration-none">
+                                    <i class="bi bi-telephone-outbound me-1"></i>@Model.Phone
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa cung cấp</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Email:</th>
+                        <td>
+                            @if (!string.IsNullOrEmpty(Model.Email))
+                            {
+                                <a href="mailto:@Model.Email" class="text-decoration-none">
+                                    <i class="bi bi-envelope me-1"></i>@Model.Email
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa cung cấp</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Trạng thái:</th>
+                        <td>
+                            @if (Model.Status == "Replied")
+                            {
+                                <span class="badge bg-success-subtle text-success">Đã phản hồi</span>
+                            }
+                            else if (Model.IsRead)
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Đã đọc</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Mới / Chưa đọc</span>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h6 class="fw-bold mb-3 text-danger">Xóa tin nhắn liên hệ</h6>
+            <p class="small text-muted mb-3">Xóa vĩnh viễn tin nhắn này khỏi cơ sở dữ liệu nếu nội dung là spam hoặc không hợp lệ.</p>
+            <form asp-action="Delete" asp-route-id="@Model.ContactId" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa tin nhắn này vĩnh viễn?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                    <i class="bi bi-trash me-1"></i> Xóa tin nhắn này
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+

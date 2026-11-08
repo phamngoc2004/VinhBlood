@@ -1,5 +1,16 @@
-﻿@{
+@using Microsoft.AspNetCore.Http
+@{
     var pageTitle = ViewData["Title"] as string ?? "Tổng quan";
+    var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var sessionName = Context.Session.GetString("FullName") ?? "Quản trị viên";
+    var sessionRole = Context.Session.GetString("RoleName") ?? "Admin";
+    var avatarLetter = sessionName.Length >= 2 ? sessionName.Substring(0, 2).ToUpper() : "AD";
+    var roleId = Context.Session.GetInt32("RoleId") ?? 1;
+
+    var rLower = sessionRole.ToLower();
+    var isAdmin = roleId == 1 || rLower.Contains("admin");
+    var isOrganizer = isAdmin || rLower.Contains("organizer") || rLower.Contains("btc") || rLower.Contains("tổ chức");
+    var isMedical = isAdmin || rLower.Contains("medical") || rLower.Contains("y tế") || rLower.Contains("bác sĩ");
 }
 
 <!DOCTYPE html>
@@ -33,20 +44,19 @@
                     <small>Quản trị hệ thống</small>
                 </div>
             </a>
-
             <div class="sidebar-profile">
-                <div class="profile-avatar">AD</div>
+                <div class="profile-avatar">@avatarLetter</div>
 
                 <div>
-                    <strong>Quản trị viên</strong>
-                    <small>Administrator</small>
+                    <strong>@sessionName</strong>
+                    <small class="badge bg-danger-subtle text-danger px-2 py-0 border">@sessionRole</small>
                 </div>
             </div>
 
             <nav class="sidebar-menu">
                 <span class="menu-title">TỔNG QUAN</span>
 
-                <a class="menu-item active"
+                <a class="menu-item @(currentCtrl == "Home" ? "active" : "")"
                    asp-area="Admin"
                    asp-controller="Home"
                    asp-action="Index">
@@ -54,78 +64,187 @@
                     <span>Bảng điều khiển</span>
                 </a>
 
-                <span class="menu-title">QUẢN LÝ HIẾN MÁU</span>
+                @if (isOrganizer || isMedical)
+                {
+                    <span class="menu-title">QUY TRÌNH TIẾP NHẬN & Y TẾ</span>
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Donors"
-                   asp-action="Index">
-                    <i class="bi bi-people-fill"></i>
-                    <span>Người hiến máu</span>
-                </a>
+                    @if (isOrganizer)
+                    {
+                        <a class="menu-item @(currentCtrl == "CheckIn" ? "active" : "")"
+                           asp-area="Admin"
+                           asp-controller="CheckIn"
+                           asp-action="Index">
+                            <i class="bi bi-qr-code-scan"></i>
+                            <span>Bàn đón tiếp (Check-in)</span>
+                        </a>
+                    }
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Registrations"
-                   asp-action="Index">
-                    <i class="bi bi-calendar2-check-fill"></i>
-                    <span>Lịch đăng ký</span>
-                    <span class="menu-badge">12</span>
-                </a>
+                    @if (isMedical)
+                    {
+                        <a class="menu-item @(currentCtrl == "Screening" ? "active" : "")"
+                           asp-area="Admin"
+                           asp-controller="Screening"
+                           asp-action="Index">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                            <span>Khám sàng lọc y tế</span>
+                        </a>
+                    }
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="BloodUnits"
-                   asp-action="Index">
-                    <i class="bi bi-droplet-fill"></i>
-                    <span>Kho máu</span>
-                </a>
+                    <a class="menu-item @(currentCtrl == "Donations" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Donations"
+                       asp-action="Index">
+                        <i class="bi bi-droplet-half"></i>
+                        <span>Bàn lấy máu & Túi máu</span>
+                    </a>
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Campaigns"
-                   asp-action="Index">
-                    <i class="bi bi-megaphone-fill"></i>
-                    <span>Chiến dịch hiến máu</span>
-                </a>
+                    <a class="menu-item @(currentCtrl == "Stocks" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Stocks"
+                       asp-action="Index">
+                        <i class="bi bi-box-seam-fill"></i>
+                        <span>Kho máu dự trữ</span>
+                    </a>
+                }
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Hospitals"
-                   asp-action="Index">
-                    <i class="bi bi-hospital-fill"></i>
-                    <span>Cơ sở y tế</span>
-                </a>
+                @if (isOrganizer || isMedical)
+                {
+                    <span class="menu-title">QUẢN LÝ SINH VIÊN & BÁO CÁO</span>
 
-                <span class="menu-title">HỆ THỐNG</span>
+                    @if (isOrganizer)
+                    {
+                        <a class="menu-item @(currentCtrl == "Donors" ? "active" : "")"
+                           asp-area="Admin"
+                           asp-controller="Donors"
+                           asp-action="Index">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Hồ sơ Sinh viên & TNV</span>
+                        </a>
+                    }
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Reports"
-                   asp-action="Index">
-                    <i class="bi bi-bar-chart-fill"></i>
-                    <span>Báo cáo thống kê</span>
-                </a>
+                    <a class="menu-item @(currentCtrl == "Registrations" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Registrations"
+                       asp-action="Index">
+                        <i class="bi bi-person-check-fill"></i>
+                        <span>Lịch đăng ký hiến máu</span>
+                    </a>
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Users"
-                   asp-action="Index">
-                    <i class="bi bi-person-gear"></i>
-                    <span>Tài khoản quản trị</span>
-                </a>
+                    <a class="menu-item @(currentCtrl == "Reports" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Reports"
+                       asp-action="Index">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Báo cáo & Điểm rèn luyện</span>
+                    </a>
+                }
 
-                <a class="menu-item"
-                   asp-area="Admin"
-                   asp-controller="Settings"
-                   asp-action="Index">
-                    <i class="bi bi-gear-fill"></i>
-                    <span>Cài đặt</span>
+                @if (isAdmin || isOrganizer)
+                {
+                    <span class="menu-title">NỘI DUNG & TRUYỀN THÔNG</span>
+
+                    <a class="menu-item @(currentCtrl == "Campaigns" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Campaigns"
+                       asp-action="Index">
+                        <i class="bi bi-calendar2-heart-fill"></i>
+                        <span>Chiến dịch hiến máu</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Blogs" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Blogs"
+                       asp-action="Index">
+                        <i class="bi bi-newspaper"></i>
+                        <span>Tin tức & Hoạt động</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "BlogComments" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="BlogComments"
+                       asp-action="Index">
+                        <i class="bi bi-chat-square-text-fill"></i>
+                        <span>Bình luận bài viết</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Gifts" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Gifts"
+                       asp-action="Index">
+                        <i class="bi bi-gift-fill"></i>
+                        <span>Quà tặng & Bồi dưỡng</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Notifies" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Notifies"
+                       asp-action="Index">
+                        <i class="bi bi-bell-fill"></i>
+                        <span>Quản lý Thông báo</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Chats" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Chats"
+                       asp-action="Index">
+                        <i class="bi bi-chat-dots-fill"></i>
+                        <span>Tư vấn trực tuyến</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Contacts" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Contacts"
+                       asp-action="Index">
+                        <i class="bi bi-envelope-paper-fill"></i>
+                        <span>Tin nhắn liên hệ</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Menus" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Menus"
+                       asp-action="Index">
+                        <i class="bi bi-menu-button-wide-fill"></i>
+                        <span>Quản lý Menu</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Abouts" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Abouts"
+                       asp-action="Index">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>Giới thiệu (About Us)</span>
+                    </a>
+                }
+
+                @if (isAdmin)
+                {
+                    <span class="menu-title">HỆ THỐNG</span>
+
+                    <a class="menu-item @(currentCtrl == "Accounts" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Accounts"
+                       asp-action="Index">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Tài khoản & Phân quyền</span>
+                    </a>
+
+                    <a class="menu-item @(currentCtrl == "Settings" ? "active" : "")"
+                       asp-area="Admin"
+                       asp-controller="Settings"
+                       asp-action="Index">
+                        <i class="bi bi-gear-fill"></i>
+                        <span>Cấu hình hệ thống</span>
+                    </a>
+                }
+
+                <a class="menu-item" href="/" target="_blank">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                    <span>Xem website chính</span>
                 </a>
             </nav>
 
             <div class="sidebar-footer">
-                <a class="menu-item logout-item" href="#">
+                <a class="menu-item logout-item" href="/Account/Logout">
                     <i class="bi bi-box-arrow-right"></i>
                     <span>Đăng xuất</span>
                 </a>
@@ -159,14 +278,14 @@
                     <div class="header-divider"></div>
 
                     <div class="header-user">
-                        <div class="profile-avatar">AD</div>
+                        <div class="profile-avatar">@avatarLetter</div>
 
                         <div class="d-none d-md-block">
-                            <strong>Quản trị viên</strong>
-                            <small>Admin</small>
+                            <strong>@sessionName</strong>
+                            <small class="badge bg-light text-dark border">@sessionRole</small>
                         </div>
 
-                        <i class="bi bi-chevron-down ms-2"></i>
+                        <a href="/Account/Logout" class="text-danger ms-2" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></a>
                     </div>
                 </div>
             </header>

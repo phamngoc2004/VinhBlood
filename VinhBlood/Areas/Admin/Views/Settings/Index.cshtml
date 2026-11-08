@@ -1,0 +1,58 @@
+@model List<VinhBlood.Models.TbSetting>
+@{
+    ViewData["Title"] = "Cài Đặt Hệ Thống";
+}
+
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+            <li class="breadcrumb-item active">Cài đặt hệ thống</li>
+        </ol>
+    </nav>
+    <h2 class="fw-bold mb-0 text-dark"><i class="bi bi-gear-fill text-danger me-2"></i>Cấu Hình Hệ Thống VinhBlood</h2>
+    <p class="text-muted small mb-0">Quản lý các thông số vận hành, thông tin trường, đơn vị y tế đối tác và mức điểm rèn luyện.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-danger text-white py-3 px-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-sliders me-2"></i>Các Tham Số Cấu Hình Trực Tiếp</h5>
+            </div>
+            <form asp-action="Save" method="post" class="card-body p-4 p-md-5">
+                <div class="row g-4">
+                    @foreach (var s in Model)
+                    {
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark mb-1">
+                                @s.SettingKey
+                                @if (s.SettingGroup != null)
+                                {
+                                    <span class="badge bg-light text-muted border small ms-1">@s.SettingGroup</span>
+                                }
+                            </label>
+                            <input type="text" name="settings[@s.SettingKey]" value="@s.SettingValue" class="form-control" />
+                            <small class="text-muted d-block mt-1">@s.Description</small>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-5 pt-3 border-top">
+                    <button type="submit" class="btn btn-danger rounded-pill px-5 fw-bold shadow">
+                        <i class="bi bi-save me-1"></i> Lưu Cấu Hình
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
