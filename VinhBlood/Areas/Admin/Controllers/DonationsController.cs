@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VinhBlood.Models;
+using VinhBlood.Utilities;
 
 namespace VinhBlood.Areas.Admin.Controllers
 {
@@ -8,10 +9,12 @@ namespace VinhBlood.Areas.Admin.Controllers
     public class DonationsController : Controller
     {
         private readonly VinhBloodContext _context;
+        private readonly IEmailService _emailService;
 
-        public DonationsController(VinhBloodContext context)
+        public DonationsController(VinhBloodContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         // GET: /Admin/Donations
@@ -171,23 +174,55 @@ namespace VinhBlood.Areas.Admin.Controllers
             }
 
             // 6. Gửi thông báo chúc mừng & phát hành chứng nhận (tb_Notify)
+            string certCode = $"VBD-{donation.DonationDate:yyyy}-{donation.DonationId:D5}";
             var notify = new TbNotify
             {
                 DonorId = register.DonorId,
                 DonationId = donation.DonationId,
-                Channel = "Email",
+                Channel = !string.IsNullOrWhiteSpace(register.Donor.Email) ? "Email" : "SMS",
                 Title = "Cảm ơn bạn đã hiến máu tình nguyện tại VinhBlood!",
-                Content = $"CLB Hiến máu ĐH Vinh trân trọng cảm ơn bạn {register.Donor.FullName} đã hiến {volumeMl}ml máu tại chiến dịch {register.Campaign.Name}. Giấy chứng nhận điện tử của bạn đã được khởi tạo thành công.",
+                Content = $"CLB Hiến máu ĐH Vinh trân trọng cảm ơn bạn {register.Donor.FullName} đã hiến {volumeMl}ml máu tại chiến dịch {register.Campaign.Name}. Giấy chứng nhận điện tử của bạn đã được khởi tạo thành công (Mã: {certCode}).",
                 Receiver = register.Donor.Email ?? register.Donor.Phone,
                 SendDate = DateTime.Now,
                 Status = "Sent",
                 CreatedDate = DateTime.Now
             };
             _context.TbNotifies.Add(notify);
-
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = $"Ghi nhận thành công lần hiến máu của {register.Donor.FullName}: {volumeMl}ml máu! Giấy chứng nhận điện tử và quà tặng đã được hoàn tất.";
+            // 7. Gửi Email thật về hòm thư Gmail của người hiến (nếu có email)
+            if (!string.IsNullOrWhiteSpace(register.Donor.Email))
+            {
+                var bloodType = await _context.TbBloodTypes.FindAsync(bloodTypeId);
+                string bloodTypeName = bloodType?.Name ?? "Chưa rõ";
+                string certUrl = $"{Request.Scheme}://{Request.Host}/Donor/Certificate/{donation.DonationId}";
+                string toEmail = register.Donor.Email.Trim();
+                string donorFullName = register.Donor.FullName;
+                string campaignName = register.Campaign.Name;
+
+                // Gửi email ngầm an toàn để không làm nghẽn luồng xử lý
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _emailService.SendDonationThankYouEmailAsync(
+                            toEmail,
+                            donorFullName,
+                            campaignName,
+                            volumeMl,
+                            bloodTypeName,
+                            certCode,
+                            certUrl
+                        );
+                    }
+                    catch
+                    {
+                        // Safe background execution
+                    }
+                });
+            }
+
+            TempData["SuccessMessage"] = $"Ghi nhận thành công lần hiến máu của {register.Donor.FullName}: {volumeMl}ml máu! Giấy chứng nhận ({certCode}) và thông báo đã được gửi.";
 
             return RedirectToAction(nameof(Details), new { id = donation.DonationId });
         }

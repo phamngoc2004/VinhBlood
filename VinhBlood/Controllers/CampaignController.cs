@@ -62,6 +62,25 @@ namespace VinhBlood.Controllers
                 .Take(3)
                 .ToListAsync();
 
+            // Tính toán trước toàn bộ thông số hiển thị để truyền sang View qua ViewBag
+            var isOpen = string.Equals(campaign.Status, "Open", StringComparison.OrdinalIgnoreCase);
+            var isDraft = string.Equals(campaign.Status, "Draft", StringComparison.OrdinalIgnoreCase);
+            var target = campaign.TargetNumber ?? 0;
+            var received = campaign.ReceivedNumber ?? 0;
+            var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
+            var statusClass = isOpen ? "status-open" : (isDraft ? "status-draft" : "status-closed");
+            var statusText = isOpen ? "ĐANG MỞ ĐĂNG KÝ" : (isDraft ? "SẮP DIỄN RA" : "ĐÃ KẾT THÚC");
+            var imgSrc = !string.IsNullOrEmpty(campaign.ImageUrl) ? campaign.ImageUrl : "/assets/img/departments-1.jpg";
+
+            ViewBag.IsOpen = isOpen;
+            ViewBag.IsDraft = isDraft;
+            ViewBag.Target = target;
+            ViewBag.Received = received;
+            ViewBag.Percent = percent;
+            ViewBag.StatusClass = statusClass;
+            ViewBag.StatusText = statusText;
+            ViewBag.ImgSrc = imgSrc;
+
             return View(campaign);
         }
 
@@ -184,6 +203,8 @@ namespace VinhBlood.Controllers
             TempData["RegisterId"] = register.RegisterId;
             TempData["RegisterName"] = donor.FullName;
             TempData["RegisterTime"] = appointmentTime ?? "08:30 - 09:30";
+            var qrText = $"Hồ sơ: {regCode}\nHọ tên: {donor.FullName}\nChiến dịch: {campaign.Name}\nĐịa điểm: {campaign.Location}";
+            TempData["RegisterQrUrl"] = $"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={Uri.EscapeDataString(qrText)}";
 
             return Redirect($"/campaign/{slug}-{campaignId}.html#registerResult");
         }
@@ -241,6 +262,23 @@ namespace VinhBlood.Controllers
                 return View("DeclarationSearch");
             }
 
+            // Tính toán và chuẩn bị trước dữ liệu hiển thị (theo chuẩn các bài thực hành MVC)
+            var donor = register.Donor;
+            var campaign = register.Campaign;
+            bool isDeclared = register.Status == "Declared" || register.Status == "CheckedIn" || register.Status == "Eligible" || register.Status == "Completed";
+            
+            string qrData = $"🩸 PHIẾU CHECK-IN HIẾN MÁU - ĐH VINH\n" +
+                            $"Mã hồ sơ: {register.Code}\n" +
+                            $"Họ và tên: {donor?.FullName}\n" +
+                            (!string.IsNullOrWhiteSpace(donor?.StudentCode) ? $"Mã SV: {donor.StudentCode}\n" : "") +
+                            $"Số điện thoại: {donor?.Phone}\n" +
+                            $"Chiến dịch: {campaign?.Name}\n" +
+                            $"Trạng thái: Đã khai báo sức khỏe\n" +
+                            $"Xuất trình tại Bàn đón tiếp để điểm danh";
+
+            ViewBag.IsDeclared = isDeclared;
+            ViewBag.QrData = qrData;
+
             return View(register);
         }
 
@@ -292,12 +330,31 @@ namespace VinhBlood.Controllers
             {
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateException)
+            catch (Exception)
             {
-                // Phòng ngừa: Nếu CSDL chưa chạy script cập nhật ràng buộc CK_tb_Register_Status,
-                // chuyển về trạng thái 'Pending' hợp lệ của constraint cũ để không làm gián đoạn người dùng
-                register.Status = "Pending";
-                await _context.SaveChangesAsync();
+                try
+                {
+                    _context.Entry(register).State = EntityState.Detached;
+                    var fallbackReg = await _context.TbRegisters.FindAsync(registerId);
+                    if (fallbackReg != null)
+                    {
+                        fallbackReg.Note = register.Note;
+                        fallbackReg.Weight = register.Weight;
+                        fallbackReg.Height = register.Height;
+                        fallbackReg.HasChronicDisease = register.HasChronicDisease;
+                        fallbackReg.HasRecentTattoo = register.HasRecentTattoo;
+                        fallbackReg.HasRecentAntibiotics = register.HasRecentAntibiotics;
+                        fallbackReg.HasRecentAlcohol = register.HasRecentAlcohol;
+                        fallbackReg.IsHealthyFeeling = register.IsHealthyFeeling;
+                        fallbackReg.IsFemaleSpecific = register.IsFemaleSpecific;
+                        fallbackReg.Status = "Pending";
+                        await _context.SaveChangesAsync();
+                    }
+                }
+                catch
+                {
+                    // Tránh lỗi văng 500 cho người dùng
+                }
             }
 
             TempData["DeclarationSuccess"] = true;

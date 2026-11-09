@@ -1,11 +1,6 @@
 @model VinhBlood.Models.TbRegister
 @{
     ViewData["Title"] = "Phiếu Khai Báo Sức Khỏe Điện Tử";
-    var donor = Model.Donor;
-    var campaign = Model.Campaign;
-    bool isDeclared = Model.Status == "Declared" || Model.Status == "CheckedIn" || Model.Status == "Eligible" || Model.Status == "Completed";
-    bool successNow = TempData["DeclarationSuccess"] != null;
-    string qrData = $"VB-CHECKIN:{Model.Code}:{donor.Phone}";
 }
 
 <div class="container py-5">
@@ -19,7 +14,7 @@
     </nav>
 
     <!-- Header Box -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: linear-gradient(135deg, #b71c1c 0%, #e53935 100%); color: white;">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 vb-health-decl-header">
         <div class="card-body p-4 p-md-5">
             <div class="row align-items-center">
                 <div class="col-lg-8">
@@ -28,10 +23,10 @@
                     </span>
                     <h2 class="fw-bold mb-2">Phiếu Khai Báo Sức Khỏe Trước Hiến Máu</h2>
                     <p class="mb-0 text-white-50 fs-6">
-                        Chiến dịch: <strong class="text-white">@campaign.Name</strong> (@campaign.Code)
+                        Chiến dịch: <strong class="text-white">@(Model.Campaign?.Name)</strong> (@(Model.Campaign?.Code))
                     </p>
                     <p class="mb-0 text-white-50 fs-6">
-                        Địa điểm: <strong class="text-white">@campaign.Location</strong> | Thời gian: <strong class="text-white">@campaign.StartDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                        Địa điểm: <strong class="text-white">@(Model.Campaign?.Location)</strong> | Thời gian: <strong class="text-white">@(Model.Campaign?.StartDate.ToString("dd/MM/yyyy HH:mm"))</strong>
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
@@ -51,7 +46,7 @@
                             {
                                 <span class="badge bg-primary text-white px-3 py-1 rounded-pill">Đã điểm danh check-in</span>
                             }
-                            else if (isDeclared)
+                            else if (ViewBag.IsDeclared == true)
                             {
                                 <span class="badge bg-success text-white px-3 py-1 rounded-pill">Đã hoàn thành khai báo</span>
                             }
@@ -66,14 +61,14 @@
         </div>
     </div>
 
-    @if (successNow || isDeclared)
+    @if (TempData["DeclarationSuccess"] != null || ViewBag.IsDeclared == true)
     {
         <!-- CHECK-IN PASS / THẺ ĐIỂM DANH -->
         <div class="row g-4 mb-5">
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-4 h-100 p-4 border-start border-4 border-success">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 24px;">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center vb-health-decl-icon">
                             <i class="bi bi-check2-circle"></i>
                         </div>
                         <div>
@@ -85,10 +80,10 @@
                     <div class="bg-light p-3 rounded-3 mb-4">
                         <h6 class="fw-bold mb-2 text-dark"><i class="bi bi-person-vcard text-danger me-2"></i>Thông tin người hiến máu:</h6>
                         <ul class="list-unstyled mb-0 row g-2">
-                            <li class="col-sm-6"><strong>Họ và tên:</strong> @donor.FullName</li>
-                            <li class="col-sm-6"><strong>Mã SV:</strong> @(donor.StudentCode ?? "Khách vãng lai")</li>
-                            <li class="col-sm-6"><strong>Số điện thoại:</strong> @donor.Phone</li>
-                            <li class="col-sm-6"><strong>CCCD/CMND:</strong> @(donor.CitizenId ?? "Chưa cập nhật")</li>
+                            <li class="col-sm-6"><strong>Họ và tên:</strong> @(Model.Donor?.FullName)</li>
+                            <li class="col-sm-6"><strong>Mã SV:</strong> @(Model.Donor?.StudentCode ?? "Khách vãng lai")</li>
+                            <li class="col-sm-6"><strong>Số điện thoại:</strong> @(Model.Donor?.Phone)</li>
+                            <li class="col-sm-6"><strong>CCCD/CMND:</strong> @(Model.Donor?.CitizenId ?? "Chưa cập nhật")</li>
                         </ul>
                     </div>
 
@@ -103,9 +98,9 @@
                             <div>
                                 <strong>Lưu ý quan trọng:</strong>
                                 <ul class="mb-0 ps-3 small mt-1">
-                                    <li>Đem theo CCCD hoặc Thẻ sinh viên khi đến hiến máu.</li>
-                                    <li>Ăn nhẹ trước khi hiến máu, không uống sữa, không dùng rượu bia.</li>
-                                    <li>Xuất trình mã QR bên cạnh tại <strong>Bàn đón tiếp</strong> để quét check-in.</li>
+                                     <li>Đem theo CCCD hoặc Thẻ sinh viên khi đến hiến máu.</li>
+                                     <li>Ăn nhẹ trước khi hiến máu, không uống sữa, không dùng rượu bia.</li>
+                                     <li>Xuất trình mã QR bên cạnh tại <strong>Bàn đón tiếp</strong> để quét check-in.</li>
                                 </ul>
                             </div>
                         </div>
@@ -120,14 +115,13 @@
                     <p class="text-muted small mb-3">Xuất trình mã này cho Ban tổ chức tại Hội trường A</p>
 
                     <div class="p-3 bg-light rounded-4 d-inline-block mx-auto mb-3 shadow-sm border">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=@Uri.EscapeDataString(qrData)"
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=@Uri.EscapeDataString(ViewBag.QrData as string ?? "")"
                              alt="QR Check-in"
-                             class="img-fluid rounded-3"
-                             style="width: 220px; height: 220px;" />
+                             class="img-fluid rounded-3 vb-checkin-qr-img" />
                     </div>
 
                     <div class="font-monospace fw-bold text-danger fs-5 mb-2">@Model.Code</div>
-                    <small class="text-muted d-block mb-3">Họ tên: <strong>@donor.FullName</strong></small>
+                    <small class="text-muted d-block mb-3">Họ tên: <strong>@(Model.Donor?.FullName)</strong></small>
 
                     <div class="d-flex justify-content-center gap-2">
                         <button onclick="window.print()" class="btn btn-outline-danger btn-sm rounded-pill px-3">
@@ -162,9 +156,9 @@
                         <!-- Thông tin cá nhân tóm tắt -->
                         <div class="bg-light p-3 rounded-4 mb-4">
                             <div class="row g-2 text-secondary small">
-                                <div class="col-md-4"><strong>Họ và tên:</strong> @donor.FullName</div>
-                                <div class="col-md-4"><strong>Mã SV:</strong> @(donor.StudentCode ?? "N/A")</div>
-                                <div class="col-md-4"><strong>Điện thoại:</strong> @donor.Phone</div>
+                                <div class="col-md-4"><strong>Họ và tên:</strong> @(Model.Donor?.FullName)</div>
+                                <div class="col-md-4"><strong>Mã SV:</strong> @(Model.Donor?.StudentCode ?? "N/A")</div>
+                                <div class="col-md-4"><strong>Điện thoại:</strong> @(Model.Donor?.Phone)</div>
                             </div>
                         </div>
 

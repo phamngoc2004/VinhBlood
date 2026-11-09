@@ -30,17 +30,17 @@
         <div class="col-md-3">
             <select name="channel" class="form-select">
                 <option value="">-- Tất cả kênh gửi --</option>
-                <option value="Email" selected="@(ViewBag.SelectedChannel == "Email")">Email</option>
-                <option value="SMS" selected="@(ViewBag.SelectedChannel == "SMS")">SMS</option>
-                <option value="App" selected="@(ViewBag.SelectedChannel == "App")">Hệ thống App</option>
+                <option value="Email" selected='@(ViewBag.SelectedChannel == "Email")'>Email</option>
+                <option value="SMS" selected='@(ViewBag.SelectedChannel == "SMS")'>SMS</option>
+                <option value="App" selected='@(ViewBag.SelectedChannel == "App")'>Hệ thống App</option>
             </select>
         </div>
         <div class="col-md-3">
             <select name="status" class="form-select">
                 <option value="">-- Tất cả trạng thái --</option>
-                <option value="Sent" selected="@(ViewBag.SelectedStatus == "Sent")">Đã gửi (Sent)</option>
-                <option value="Pending" selected="@(ViewBag.SelectedStatus == "Pending")">Đang chờ (Pending)</option>
-                <option value="Failed" selected="@(ViewBag.SelectedStatus == "Failed")">Thất bại (Failed)</option>
+                <option value="Sent" selected='@(ViewBag.SelectedStatus == "Sent")'>Đã gửi (Sent)</option>
+                <option value="Pending" selected='@(ViewBag.SelectedStatus == "Pending")'>Đang chờ (Pending)</option>
+                <option value="Failed" selected='@(ViewBag.SelectedStatus == "Failed")'>Thất bại (Failed)</option>
             </select>
         </div>
         <div class="col-md-1 d-flex gap-1">

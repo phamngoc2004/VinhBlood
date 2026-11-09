@@ -121,7 +121,7 @@ namespace VinhBlood.Controllers
                 .ToListAsync();
 
             // Lấy danh sách các lượt hiến máu và giấy chứng nhận thực tế của chính người dùng này
-            ViewBag.Donations = await _context.TbDonations
+            var donations = await _context.TbDonations
                 .Include(d => d.BloodType)
                 .Include(d => d.Register)
                 .ThenInclude(r => r.Campaign)
@@ -130,6 +130,23 @@ namespace VinhBlood.Controllers
                 .Where(d => d.Register.DonorId == donor.DonorId)
                 .OrderByDescending(d => d.DonationDate)
                 .ToListAsync();
+
+            var bloodGroup = donor.BloodType?.Name ?? "Chưa xác định";
+            var totalVolume = donations.Sum(d => d.VolumeMl);
+            var qrData = $"🩸 THẺ HIẾN MÁU ĐIỆN TỬ - ĐH VINH\n" +
+                         $"Họ và tên: {donor.FullName}\n" +
+                         $"Mã định danh: {donor.Code}\n" +
+                         (!string.IsNullOrWhiteSpace(donor.StudentCode) ? $"Mã SV: {donor.StudentCode}\n" : "") +
+                         $"Số điện thoại: {donor.Phone}\n" +
+                         $"Nhóm máu: {bloodGroup}\n" +
+                         $"Đơn vị: {(donor.Class != null ? donor.Class.Name : (donor.DonorType == "External" ? "Tình nguyện viên tự do" : "Cá nhân hiến máu"))}\n" +
+                         $"Lịch sử: {donations.Count} lần hiến ({totalVolume} ml)\n" +
+                         $"Hệ thống: VinhBlood - ĐH Vinh";
+
+            ViewBag.Donations = donations;
+            ViewBag.BloodGroup = bloodGroup;
+            ViewBag.TotalVolume = totalVolume;
+            ViewBag.QrUrl = $"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data={Uri.EscapeDataString(qrData)}";
 
             return View(donor);
         }
@@ -151,6 +168,23 @@ namespace VinhBlood.Controllers
             {
                 return NotFound("Không tìm thấy thông tin giấy chứng nhận!");
             }
+
+            var donor = donation.Register.Donor;
+            var campaign = donation.Register.Campaign;
+            var certCode = $"VBD-{donation.DonationDate:yyyy}-{donation.DonationId:D5}";
+            var certQrData = $"📜 XÁC THỰC GIẤY CHỨNG NHẬN HIẾN MÁU\n" +
+                             $"Mã chứng nhận: {certCode}\n" +
+                             $"Họ và tên: {donor.FullName}\n" +
+                             (!string.IsNullOrWhiteSpace(donor.StudentCode) ? $"Mã SV: {donor.StudentCode}\n" : "") +
+                             $"Lượng máu hiến: {donation.VolumeMl} ml\n" +
+                             $"Nhóm máu: {(donation.BloodType?.Name ?? "Chưa rõ")}\n" +
+                             $"Chiến dịch: {campaign.Name}\n" +
+                             $"Ngày hiến: {donation.DonationDate:dd/MM/yyyy}\n" +
+                             $"Cơ quan cấp: Ban Chỉ đạo Vận động Hiến máu Trường ĐH Vinh\n" +
+                             $"Trạng thái: ĐÃ KÝ SỐ HỢP LỆ VĨNH VIỄN";
+
+            ViewBag.CertCode = certCode;
+            ViewBag.QrVerifyUrl = $"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={Uri.EscapeDataString(certQrData)}";
 
             return View(donation);
         }

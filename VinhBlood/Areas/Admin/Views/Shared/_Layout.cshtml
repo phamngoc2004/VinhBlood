@@ -8,9 +8,12 @@
     var roleId = Context.Session.GetInt32("RoleId") ?? 1;
 
     var rLower = sessionRole.ToLower();
-    var isAdmin = roleId == 1 || rLower.Contains("admin");
-    var isOrganizer = isAdmin || rLower.Contains("organizer") || rLower.Contains("btc") || rLower.Contains("tổ chức");
-    var isMedical = isAdmin || rLower.Contains("medical") || rLower.Contains("y tế") || rLower.Contains("bác sĩ");
+    var uLower = (Context.Session.GetString("Username") ?? "").ToLower();
+    var fLower = sessionName.ToLower();
+
+    var isAdmin = roleId == 1 || rLower.Contains("admin") || uLower == "admin";
+    var isMedical = isAdmin || roleId == 4 || rLower.Contains("medical") || rLower.Contains("doctor") || rLower.Contains("y tế") || rLower.Contains("bác sĩ") || rLower.Contains("bac") || uLower.StartsWith("bs") || fLower.Contains("bs.") || fLower.Contains("bác sĩ");
+    var isOrganizer = isAdmin || roleId == 2 || rLower.Contains("organizer") || rLower.Contains("btc") || rLower.Contains("tổ chức") || rLower.Contains("staff") || rLower.Contains("nhân viên");
 }
 
 <!DOCTYPE html>

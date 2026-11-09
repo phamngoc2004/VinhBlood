@@ -32,6 +32,8 @@ public partial class TbRegister
 
     public string? RejectReason { get; set; }
 
+    public string? Service { get; set; }
+
     // Module M05: Khai báo sức khỏe trực tuyến của sinh viên
     public decimal? Weight { get; set; }
 

@@ -39,13 +39,9 @@ namespace VinhBlood.Controllers
             return View();
         }
 
-        public async Task<IActionResult> About()
+        public IActionResult About()
         {
-            var about = await _context.TbAbouts
-                .Include(a => a.TbAboutFeatures)
-                .FirstOrDefaultAsync(a => a.IsActive);
-
-            return View(about);
+            return RedirectToAction("Index", "About");
         }
 
         public IActionResult Contact()

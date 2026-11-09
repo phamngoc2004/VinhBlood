@@ -4,7 +4,14 @@
     var donations = Model.TbRegisters.Where(r => r.TbDonation != null).Select(r => r.TbDonation!).OrderByDescending(d => d.DonationDate).ToList();
     var registrations = Model.TbRegisters.OrderByDescending(r => r.RegisterDate).ToList();
     var totalMl = donations.Sum(d => d.VolumeMl);
-    string cardQrData = $"VINHBLOOD-DONOR:{Model.Code}:{Model.StudentCode ?? Model.Phone}";
+    string cardQrData = $"🩸 THẺ HIẾN MÁU ĐIỆN TỬ - ĐH VINH\n" +
+                        $"Họ tên: {Model.FullName}\n" +
+                        $"Mã ID: {Model.Code}\n" +
+                        (!string.IsNullOrWhiteSpace(Model.StudentCode) ? $"MSSV: {Model.StudentCode}\n" : "") +
+                        $"SĐT: {Model.Phone}\n" +
+                        $"Nhóm máu: {(Model.BloodType?.Name ?? "Chưa rõ")}\n" +
+                        $"Đã hiến: {donations.Count} lần ({totalMl} ml)\n" +
+                        $"CLB VinhBlood";
 }
 
 <div class="mb-4">

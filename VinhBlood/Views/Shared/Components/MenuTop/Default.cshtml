@@ -1,52 +1,49 @@
-@using System.Linq
-@using VinhBlood.Models
 @model IEnumerable<VinhBlood.Models.TbMenu>
 
-@{
-    var rootMenus = (Model ?? Enumerable.Empty<TbMenu>()).Where(m => m.ParentId == null).OrderBy(m => m.SortOrder).ToList();
-}
-
-@foreach (var item in rootMenus)
+@if (Model != null)
 {
-    var subMenus = (Model ?? Enumerable.Empty<TbMenu>()).Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder).ToList();
-    var isHome = item.SortOrder == 1 || item.Url == "/";
+    @foreach (var item in Model.Where(m => m.ParentId == null).OrderBy(m => m.SortOrder))
+    {
+        var subMenus = Model.Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder).ToList();
+        var isHome = item.SortOrder == 1 || item.Url == "/";
 
-    if (subMenus.Any())
-    {
-        <li class="dropdown">
-            <a class="dropdown-toggle" href="javascript:void(0)" id="menuDropdown_@item.MenuId" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                @if (!string.IsNullOrEmpty(item.Icon))
-                {
-                    <i class="bi @item.Icon"></i>
-                }
-                <span>@item.Title</span>
-            </a>
-            <ul class="dropdown-menu shadow-lg border-0" aria-labelledby="menuDropdown_@item.MenuId">
-                @foreach (var sub in subMenus)
-                {
-                    <li>
-                        <a class="dropdown-item" href="@sub.Url" target="@sub.Target">
-                            @if (!string.IsNullOrEmpty(sub.Icon))
-                            {
-                                <i class="bi @sub.Icon text-danger"></i>
-                            }
-                            <span>@sub.Title</span>
-                        </a>
-                    </li>
-                }
-            </ul>
-        </li>
-    }
-    else
-    {
-        <li>
-            <a href="@item.Url" class="@(isHome ? "active" : "")" target="@item.Target">
-                @if (!string.IsNullOrEmpty(item.Icon))
-                {
-                    <i class="bi @item.Icon"></i>
-                }
-                <span>@item.Title</span>
-            </a>
-        </li>
+        if (subMenus.Any())
+        {
+            <li class="dropdown">
+                <a class="dropdown-toggle" href="javascript:void(0)" id="menuDropdown_@item.MenuId" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                    @if (!string.IsNullOrEmpty(item.Icon))
+                    {
+                        <i class="bi @item.Icon"></i>
+                    }
+                    <span>@item.Title</span>
+                </a>
+                <ul class="dropdown-menu shadow-lg border-0" aria-labelledby="menuDropdown_@item.MenuId">
+                    @foreach (var sub in subMenus)
+                    {
+                        <li>
+                            <a class="dropdown-item" href="@sub.Url" target="@sub.Target">
+                                @if (!string.IsNullOrEmpty(sub.Icon))
+                                {
+                                    <i class="bi @sub.Icon text-danger"></i>
+                                }
+                                <span>@sub.Title</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </li>
+        }
+        else
+        {
+            <li>
+                <a href="@item.Url" class="@(isHome ? "active" : "")" target="@item.Target">
+                    @if (!string.IsNullOrEmpty(item.Icon))
+                    {
+                        <i class="bi @item.Icon"></i>
+                    }
+                    <span>@item.Title</span>
+                </a>
+            </li>
+        }
     }
 }

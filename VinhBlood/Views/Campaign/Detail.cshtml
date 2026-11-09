@@ -1,26 +1,6 @@
-@using VinhBlood.Models
-@using VinhBlood.Utilities
 @model VinhBlood.Models.TbCampaign
 @{
     ViewData["Title"] = Model.Name + " - Chi tiết chiến dịch";
-    var campaignRegisters = ViewBag.campaignRegisters as List<TbRegister> ?? new List<TbRegister>();
-    var campaignRelated = ViewBag.campaignRelated as List<TbCampaign> ?? new List<TbCampaign>();
-    var bloodTypes = ViewBag.BloodTypes as List<TbBloodType> ?? new List<TbBloodType>();
-    var gifts = ViewBag.Gifts as List<TbGift> ?? new List<TbGift>();
-
-    var isOpen = string.Equals(Model.Status, "Open", StringComparison.OrdinalIgnoreCase);
-    var isDraft = string.Equals(Model.Status, "Draft", StringComparison.OrdinalIgnoreCase);
-
-    var target = Model.TargetNumber ?? 0;
-    var received = Model.ReceivedNumber ?? 0;
-    var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
-
-    var statusClass = isOpen ? "status-open" : (isDraft ? "status-draft" : "status-closed");
-    var statusText = isOpen ? "ĐANG MỞ ĐĂNG KÝ" : (isDraft ? "SẮP DIỄN RA" : "ĐÃ KẾT THÚC");
-
-    var imgSrc = !string.IsNullOrEmpty(Model.ImageUrl) 
-        ? Model.ImageUrl 
-        : "/assets/img/departments-1.jpg";
 }
 
 <!-- Breadcrumb -->
@@ -43,8 +23,8 @@
             <!-- Cột trái: Hình ảnh chiến dịch & Quyền lợi -->
             <div class="col-lg-6">
                 <div class="position-relative rounded-4 overflow-hidden shadow-sm border mb-4">
-                    <img src="@imgSrc" alt="@Model.Name" class="w-100 img-fluid" style="min-height: 340px; max-height: 420px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
-                    <span class="vb-campaign-status @statusClass position-absolute" style="top: 18px; left: 18px;">@statusText</span>
+                    <img src="@ViewBag.ImgSrc" alt="@Model.Name" class="w-100 img-fluid vb-campaign-hero-img" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                    <span class="vb-campaign-status @ViewBag.StatusClass position-absolute vb-campaign-status-badge">@ViewBag.StatusText</span>
                 </div>
 
                 <div class="p-4 bg-light rounded-4 border">
@@ -71,7 +51,7 @@
                 <div class="p-4 bg-light rounded-4 border mb-4">
                     <div class="d-flex flex-column gap-3">
                         <div class="d-flex align-items-center">
-                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px;">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0 vb-info-circle-icon">
                                 <i class="bi bi-calendar3 fs-5"></i>
                             </div>
                             <div>
@@ -81,7 +61,7 @@
                         </div>
 
                         <div class="d-flex align-items-center">
-                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px;">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0 vb-info-circle-icon">
                                 <i class="bi bi-geo-alt fs-5"></i>
                             </div>
                             <div>
@@ -91,12 +71,12 @@
                         </div>
 
                         <div class="d-flex align-items-center">
-                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 44px; height: 44px;">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0 vb-info-circle-icon">
                                 <i class="bi bi-bullseye fs-5"></i>
                             </div>
                             <div>
                                 <small class="text-muted d-block">Chỉ tiêu tiếp nhận</small>
-                                <strong class="text-dark">@target đơn vị máu</strong>
+                                <strong class="text-dark">@ViewBag.Target đơn vị máu</strong>
                             </div>
                         </div>
                     </div>
@@ -106,16 +86,16 @@
                 <div class="mb-4">
                     <div class="d-flex justify-content-between small text-muted mb-2">
                         <span class="fw-semibold">Tiến độ tiếp nhận hồ sơ:</span>
-                        <strong class="text-danger fs-6">@received / @target đơn vị máu (@percent%)</strong>
+                        <strong class="text-danger fs-6">@ViewBag.Received / @ViewBag.Target đơn vị máu (@ViewBag.Percent%)</strong>
                     </div>
-                    <div class="vb-progress" style="height: 10px;">
-                        <div class="vb-progress-bar @(isOpen ? "" : "bg-warning")" style="width: @(isOpen ? percent : 15)%;"></div>
+                    <div class="vb-progress vb-progress-10">
+                        <div class="vb-progress-bar @(ViewBag.IsOpen == true ? "" : "bg-warning")" style="width: @(ViewBag.IsOpen == true ? ViewBag.Percent : 15)%;"></div>
                     </div>
                 </div>
 
                 <!-- Hai nút hành động chuẩn hình mẫu -->
                 <div class="d-flex flex-wrap gap-3 pt-2">
-                    @if (isOpen)
+                    @if (ViewBag.IsOpen == true)
                     {
                         <a href="#campaignRegisterForm" class="btn btn-danger btn-lg rounded-pill px-4 fw-semibold shadow-sm">
                             <i class="bi bi-pencil-square me-2"></i>Đăng Ký Tham Gia Chiến Dịch
@@ -140,11 +120,6 @@
         <div id="registerResult">
             @if (TempData["RegisterSuccess"] != null)
             {
-                var regCode = TempData["RegisterCode"]?.ToString() ?? "";
-                var regName = TempData["RegisterName"]?.ToString() ?? "";
-                var regTime = TempData["RegisterTime"]?.ToString() ?? "";
-                var qrCheckinData = $"VB-CHECKIN:{regCode}";
-
                 <div class="alert alert-success mt-5 p-4 rounded-4 shadow-sm border border-success">
                     <div class="row align-items-center g-4">
                         <div class="col-lg-8">
@@ -156,15 +131,15 @@
                             
                             <div class="p-3 bg-white rounded-3 border mb-3">
                                 <div class="row g-2 small">
-                                    <div class="col-sm-6"><strong>Mã hồ sơ:</strong> <span class="badge bg-danger text-white fs-6">@regCode</span></div>
-                                    <div class="col-sm-6"><strong>Họ và tên:</strong> <span class="fw-bold text-dark">@regName</span></div>
-                                    <div class="col-sm-6"><strong>Khung giờ hẹn:</strong> <span class="fw-bold text-danger">@regTime, ngày @Model.StartDate.ToString("dd/MM/yyyy")</span></div>
+                                    <div class="col-sm-6"><strong>Mã hồ sơ:</strong> <span class="badge bg-danger text-white fs-6">@TempData["RegisterCode"]</span></div>
+                                    <div class="col-sm-6"><strong>Họ và tên:</strong> <span class="fw-bold text-dark">@TempData["RegisterName"]</span></div>
+                                    <div class="col-sm-6"><strong>Khung giờ hẹn:</strong> <span class="fw-bold text-danger">@TempData["RegisterTime"], ngày @Model.StartDate.ToString("dd/MM/yyyy")</span></div>
                                     <div class="col-sm-6"><strong>Địa điểm:</strong> <span class="fw-bold">@Model.Location</span></div>
                                 </div>
                             </div>
 
                             <div class="d-flex flex-wrap gap-2">
-                                <a href="/Campaign/HealthDeclaration?code=@regCode" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+                                <a href="/Campaign/HealthDeclaration?code=@TempData["RegisterCode"]" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
                                     <i class="bi bi-clipboard2-pulse me-1"></i> Khai báo Sức khỏe Trực tuyến ngay
                                 </a>
                                 <a href="/Donor/Profile" class="btn btn-outline-success rounded-pill px-3 fw-semibold">
@@ -177,11 +152,8 @@
                         <div class="col-lg-4 text-center border-start">
                             <div class="p-3 bg-white rounded-4 shadow-sm border d-inline-block">
                                 <small class="text-uppercase fw-bold text-danger d-block mb-1">MÃ QR ĐIỂM DANH (CHECK-IN)</small>
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=@Uri.EscapeDataString(qrCheckinData)"
-                                     alt="Mã QR Điểm Danh"
-                                     class="img-fluid rounded-3 mb-2"
-                                     style="width: 160px; height: 160px;" />
-                                <div class="font-monospace fw-bold text-danger small">@regCode</div>
+                                <img src="@TempData["RegisterQrUrl"]" alt="Mã QR Điểm Danh" class="img-fluid rounded-3 mb-2 vb-campaign-qr-box" />
+                                <div class="font-monospace fw-bold text-danger small">@TempData["RegisterCode"]</div>
                             </div>
                             <small class="text-muted d-block mt-2">
                                 <i class="bi bi-camera me-1"></i>Chụp màn hình mã này để đưa BTC quét tại Hội trường ĐH Vinh.
@@ -203,7 +175,7 @@
              FORM ĐĂNG KÝ HIẾN MÁU RIÊNG BIỆT CHO TỪNG CHIẾN DỊCH
              =================================================================== -->
         <div id="campaignRegisterForm" class="mt-5 pt-3">
-            @if (isOpen)
+            @if (ViewBag.IsOpen == true)
             {
                 <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm border">
                     <div class="text-center mb-4">
@@ -290,9 +262,12 @@
                                 <label class="form-label fw-semibold small">Nhóm máu của bạn:</label>
                                 <select class="form-select" name="bloodTypeId">
                                     <option value="">Chưa biết (Bác sĩ sẽ kiểm tra miễn phí)</option>
-                                    @foreach (var bt in bloodTypes)
+                                    @if (ViewBag.BloodTypes != null)
                                     {
-                                        <option value="@bt.BloodTypeId">@bt.Name (@bt.Code)</option>
+                                        foreach (var bt in (List<TbBloodType>)ViewBag.BloodTypes)
+                                        {
+                                            <option value="@bt.BloodTypeId">@bt.Name (@bt.Code)</option>
+                                        }
                                     }
                                 </select>
                             </div>
@@ -309,9 +284,9 @@
                             <div class="col-md-4">
                                 <label class="form-label fw-semibold small">Chọn quà tặng lưu niệm:</label>
                                 <select class="form-select" name="giftPreference">
-                                    @if (gifts.Any())
+                                    @if (ViewBag.Gifts != null && ((List<TbGift>)ViewBag.Gifts).Any())
                                     {
-                                        foreach (var g in gifts)
+                                        foreach (var g in (List<TbGift>)ViewBag.Gifts)
                                         {
                                             <option value="@g.Name">@g.Name (@g.Code)</option>
                                         }
@@ -361,14 +336,14 @@
         <div class="row mt-5 pt-4 border-top">
             <div class="col-lg-8">
                 <h4 class="fw-bold mb-4"><i class="bi bi-people-fill text-danger me-2"></i>Tình nguyện viên đăng ký gần đây (@Model.Name)</h4>
-                @if (campaignRegisters.Any())
+                @if (ViewBag.campaignRegisters != null && ((List<TbRegister>)ViewBag.campaignRegisters).Any())
                 {
                     <div class="d-flex flex-column gap-3">
-                        @foreach (var reg in campaignRegisters)
+                        @foreach (var reg in (List<TbRegister>)ViewBag.campaignRegisters)
                         {
                             <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">
+                                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center fw-bold vb-info-circle-icon">
                                         @(string.IsNullOrEmpty(reg.Donor?.FullName) ? "TN" : reg.Donor.FullName.Substring(0, 1).ToUpper())
                                     </div>
                                     <div>
@@ -410,7 +385,7 @@
         </div>
 
         <!-- Các chiến dịch khác liên quan -->
-        @if (campaignRelated.Any())
+        @if (ViewBag.campaignRelated != null && ((List<TbCampaign>)ViewBag.campaignRelated).Any())
         {
             <div class="mt-5 pt-5 border-top">
                 <div class="vb-section-header text-center mb-4">
@@ -418,27 +393,23 @@
                     <h3 class="vb-section-title">Các Chiến Dịch Khác Sắp Diễn Ra</h3>
                 </div>
                 <div class="row g-4">
-                    @foreach (var rel in campaignRelated)
+                    @foreach (var rel in (List<TbCampaign>)ViewBag.campaignRelated)
                     {
-                        var rSlug = Function.TitleSlugGenerationAlias(rel.Name);
-                        var rURL = $"/campaign/{rSlug}-{rel.CampaignId}.html";
-                        var rImg = !string.IsNullOrEmpty(rel.ImageUrl) ? rel.ImageUrl : "/assets/img/departments-1.jpg";
-
                         <div class="col-lg-4 col-md-6">
                             <div class="vb-campaign-card h-100">
                                 <div class="vb-campaign-thumb position-relative">
-                                    <a href="@rURL">
-                                        <img src="@rImg" alt="@rel.Name" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                                    <a href="/campaign/@(Function.TitleSlugGenerationAlias(rel.Name))-@(rel.CampaignId).html">
+                                        <img src="@(string.IsNullOrEmpty(rel.ImageUrl) ? "/assets/img/departments-1.jpg" : rel.ImageUrl)" alt="@rel.Name" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
                                     </a>
                                 </div>
                                 <div class="vb-campaign-body">
                                     <span class="vb-campaign-code">MÃ: @rel.Code</span>
                                     <h5 class="vb-campaign-title">
-                                        <a href="@rURL" class="text-dark text-decoration-none">@rel.Name</a>
+                                        <a href="/campaign/@(Function.TitleSlugGenerationAlias(rel.Name))-@(rel.CampaignId).html" class="text-dark text-decoration-none">@rel.Name</a>
                                     </h5>
                                     <p class="small text-muted mb-3">@rel.Description</p>
                                     <div class="vb-campaign-footer pt-3 mt-auto">
-                                        <a href="@rURL" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
+                                        <a href="/campaign/@(Function.TitleSlugGenerationAlias(rel.Name))-@(rel.CampaignId).html" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
                                             Xem chi tiết & Đăng ký
                                         </a>
                                     </div>

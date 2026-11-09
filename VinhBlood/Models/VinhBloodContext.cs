@@ -55,6 +55,8 @@ public partial class VinhBloodContext : DbContext
 
     public virtual DbSet<TbRole> TbRoles { get; set; }
 
+    public virtual DbSet<TbService> TbServices { get; set; }
+
     public virtual DbSet<TbSetting> TbSettings { get; set; }
 
     public virtual DbSet<TbStock> TbStocks { get; set; }
@@ -580,6 +582,21 @@ public partial class VinhBloodContext : DbContext
 
             entity.Property(e => e.Description).HasMaxLength(255);
             entity.Property(e => e.RoleName).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<TbService>(entity =>
+        {
+            entity.HasKey(e => e.ServiceId);
+
+            entity.ToTable("tb_Service");
+
+            entity.Property(e => e.CreatedDate).HasDefaultValueSql("(sysdatetime())");
+            entity.Property(e => e.Description).HasMaxLength(1000);
+            entity.Property(e => e.Icon).HasMaxLength(100);
+            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.Name).HasMaxLength(200);
+            entity.Property(e => e.Order).HasDefaultValue(0);
         });
 
         modelBuilder.Entity<TbSetting>(entity =>

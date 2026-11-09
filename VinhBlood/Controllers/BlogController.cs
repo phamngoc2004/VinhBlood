@@ -81,6 +81,9 @@ namespace VinhBlood.Controllers
                 .OrderByDescending(b => b.BlogId)
                 .ToListAsync();
 
+            ViewBag.ImgSrc = !string.IsNullOrEmpty(blog.ImageUrl) ? blog.ImageUrl : "/assets/img/departments-4.jpg";
+            ViewBag.PubDate = blog.PublishedDate?.ToString("dd/MM/yyyy") ?? blog.CreatedDate.ToString("dd/MM/yyyy");
+
             return View(blog);
         }
 

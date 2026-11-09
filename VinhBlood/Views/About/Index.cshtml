@@ -1,0 +1,116 @@
+@model VinhBlood.Models.TbAbout
+@{
+    ViewData["Title"] = "Giới thiệu phong trào hiến máu Trường Đại học Vinh";
+}
+
+<!-- Page Header / Breadcrumb -->
+<section class="vb-section-light py-4 border-bottom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-danger fw-semibold"><i class="bi bi-house-door-fill me-1"></i>Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Giới thiệu</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-dark mb-1">Về Chúng Tôi - VinhBlood</h1>
+        <p class="text-muted mb-0">Cổng thông tin và điều phối Hiến máu tình nguyện Trường Đại học Vinh.</p>
+    </div>
+</section>
+
+<!-- About Section (ViewComponent) -->
+<section id="about" class="vb-section vb-section-light">
+    <div class="container">
+        @await Component.InvokeAsync("About")
+    </div>
+</section>
+
+<!-- Thống kê thành tích nổi bật -->
+<section class="vb-section bg-white py-5 border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="vb-section-subtitle">Dấu Ấn Hành Trình</span>
+            <h3 class="vb-section-title">Những Con Số Biết Nói</h3>
+            <p class="text-muted">Thành quả từ sự chung tay của hàng ngàn cán bộ, giảng viên và sinh viên Trường Đại học Vinh.</p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
+                    <div class="display-5 fw-bold text-danger mb-2">@((ViewBag.TotalDonors != null && (int)ViewBag.TotalDonors > 0) ? ((int)ViewBag.TotalDonors).ToString("N0") : "1,500+")</div>
+                    <div class="fw-bold text-dark mb-1">Người Hiến Máu</div>
+                    <small class="text-muted">Đã đăng ký và đồng hành</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
+                    <div class="display-5 fw-bold text-primary mb-2">@((ViewBag.TotalDonations != null && (int)ViewBag.TotalDonations > 0) ? ((int)ViewBag.TotalDonations).ToString("N0") : "2,800+")</div>
+                    <div class="fw-bold text-dark mb-1">Lượt Hiến Thành Công</div>
+                    <small class="text-muted">Đóng góp cho ngân hàng máu</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
+                    <div class="display-5 fw-bold text-success mb-2">@((ViewBag.TotalVolumeMl != null && (int)ViewBag.TotalVolumeMl > 0) ? (((int)ViewBag.TotalVolumeMl) / 1000).ToString("N0") + "L" : "750,000ml")</div>
+                    <div class="fw-bold text-dark mb-1">Thể Tích Máu Tiếp Nhận</div>
+                    <small class="text-muted">Kịp thời cấp cứu người bệnh</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
+                    <div class="display-5 fw-bold text-warning mb-2">@((ViewBag.TotalCampaigns != null && (int)ViewBag.TotalCampaigns > 0) ? ((int)ViewBag.TotalCampaigns).ToString() : "24+")</div>
+                    <div class="fw-bold text-dark mb-1">Chiến Dịch Tổ Chức</div>
+                    <small class="text-muted">Trên toàn khuôn viên ĐH Vinh</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sứ mệnh, Tầm nhìn, Giá trị cốt lõi -->
+<section class="vb-section vb-section-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="vb-section-subtitle">Định Hướng Hoạt Động</span>
+            <h3 class="vb-section-title">Sứ Mệnh - Tầm Nhìn - Giá Trị</h3>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm border h-100">
+                    <div class="text-danger fs-1 mb-3"><i class="bi bi-bullseye"></i></div>
+                    <h5 class="fw-bold text-dark mb-2">Sứ Mệnh</h5>
+                    <p class="text-muted mb-0">Kết nối hàng ngàn tấm lòng nhân ái của cán bộ, sinh viên Đại học Vinh để mang lại nguồn máu an toàn, kịp thời cứu chữa bệnh nhân tại các bệnh viện.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm border h-100">
+                    <div class="text-danger fs-1 mb-3"><i class="bi bi-eye-fill"></i></div>
+                    <h5 class="fw-bold text-dark mb-2">Tầm Nhìn</h5>
+                    <p class="text-muted mb-0">Trở thành mô hình vận động hiến máu đại học tiêu biểu khu vực Bắc Miền Trung, ứng dụng chuyển đổi số toàn diện từ đăng ký đến cấp giấy chứng nhận.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 bg-white rounded-4 shadow-sm border h-100">
+                    <div class="text-danger fs-1 mb-3"><i class="bi bi-heart-pulse-fill"></i></div>
+                    <h5 class="fw-bold text-dark mb-2">Giá Trị Cốt Lõi</h5>
+                    <p class="text-muted mb-0">Nhân ái – Trách nhiệm – Minh bạch – Đoàn kết. Mỗi giọt máu cho đi là một hạt mầm hy vọng được gieo vào cuộc sống.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner Kêu gọi hành động -->
+        <div class="mt-5 text-center p-4 p-md-5 bg-white rounded-4 shadow-sm border">
+            <h4 class="fw-bold text-dark mb-2">Bạn đã sẵn sàng đồng hành cùng VinhBlood?</h4>
+            <p class="text-muted mb-4">Đăng ký tham gia hiến máu tình nguyện ngay tại chiến dịch tiếp theo của Trường Đại học Vinh.</p>
+            <div class="d-flex justify-content-center flex-wrap gap-3">
+                <a href="/Campaign" class="btn btn-danger rounded-pill px-4 py-2 fw-semibold shadow-sm">
+                    <i class="bi bi-heart-fill me-1"></i> Xem Các Chiến Dịch Mới
+                </a>
+                <a href="/Certificate/Verify" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+                    <i class="bi bi-award me-1"></i> Tra Cứu Chứng Nhận
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+

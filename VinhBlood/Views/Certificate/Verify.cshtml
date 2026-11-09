@@ -1,74 +1,65 @@
 @model VinhBlood.Models.TbDonation
 @{
     ViewData["Title"] = "Tra Cứu & Xác Thực Giấy Chứng Nhận Hiến Máu";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    var code = ViewBag.SearchCode as string ?? "";
-    var register = ViewBag.Register as VinhBlood.Models.TbRegister;
-    var hasDonation = Model != null;
-    var hasRegister = register != null;
 }
 
-<section class="py-5" style="background-color: #f8fafc; min-height: 80vh;">
+<section class="py-5 vb-verify-page">
     <div class="container py-4">
         <div class="row justify-content-center">
             <div class="col-lg-7 col-md-9">
 
                 <!-- Tiêu đề & Ô tra cứu -->
                 <div class="text-center mb-4">
-                    <div class="rounded-circle bg-danger-subtle text-danger mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
+                    <div class="rounded-circle bg-danger-subtle text-danger mx-auto d-flex align-items-center justify-content-center mb-3 vb-verify-icon-lg">
                         <i class="bi bi-shield-check"></i>
                     </div>
                     <h2 class="fw-bold text-dark">Tra Cứu Xác Thực Hiến Máu</h2>
                     <p class="text-muted small">Cổng thông tin tra cứu hồ sơ đăng ký & xác thực tính hợp lệ của Giấy chứng nhận Trường Đại học Vinh</p>
 
-                    <form asp-controller="Certificate" asp-action="Verify" method="get" class="d-flex gap-2 mt-4 mx-auto" style="max-width: 520px;">
-                        <input type="text" name="code" class="form-control form-control-lg font-monospace text-uppercase" placeholder="Mã chứng nhận (VBD-...), mã hồ sơ (REG-...), mã SV..." value="@code" required autofocus />
+                    <form asp-controller="Certificate" asp-action="Verify" method="get" class="d-flex gap-2 mt-4 mx-auto vb-verify-form">
+                        <input type="text" name="code" class="form-control form-control-lg font-monospace text-uppercase" placeholder="Mã chứng nhận (VBD-...), mã hồ sơ (REG-...), mã SV..." value="@ViewBag.SearchCode" required autofocus />
                         <button type="submit" class="btn btn-danger px-4 fw-bold shadow-sm">
                             <i class="bi bi-search me-1"></i> Tra cứu
                         </button>
                     </form>
-                    <div class="mt-2 text-muted" style="font-size: 12px;">
+                    <div class="mt-2 text-muted fs-11">
                         <i class="bi bi-info-circle me-1"></i> Có thể tìm theo: Mã chứng nhận VBD, Mã hồ sơ REG, Mã sinh viên, Số điện thoại hoặc Họ tên.
                     </div>
                 </div>
 
-                @if (!string.IsNullOrEmpty(code))
+                @if (!string.IsNullOrEmpty(ViewBag.SearchCode as string))
                 {
-                    if (hasDonation)
+                    if (Model != null)
                     {
-                        var donor = Model!.Register.Donor;
-                        var campaign = Model.Register.Campaign;
-                        var certCode = $"VBD-{Model.DonationDate.Year}-{Model.DonationId:D5}";
-
                         <!-- Kết quả: ĐÃ HIẾN MÁU & CÓ GIẤY CHỨNG NHẬN CHÍNH THỨC -->
                         <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white border-top border-5 border-success">
                             <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                                <div class="rounded-circle bg-success text-white p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px; font-size: 1.6rem;">
+                                <div class="rounded-circle bg-success text-white p-2 d-flex align-items-center justify-content-center flex-shrink-0 vb-verify-icon-md">
                                     <i class="bi bi-check-lg"></i>
                                 </div>
                                 <div>
                                     <span class="badge bg-success-subtle text-success mb-1">GIẤY CHỨNG NHẬN HỢP LỆ VÀ CÓ THẬT</span>
-                                    <h4 class="fw-bold text-dark mb-0">Mã số: @certCode</h4>
+                                    <h4 class="fw-bold text-dark mb-0">Mã số: @ViewBag.CertCode</h4>
                                 </div>
                             </div>
 
                             <table class="table table-borderless align-middle mb-4">
                                 <tbody>
                                     <tr>
-                                        <th class="text-muted" style="width: 170px;">Họ tên người hiến:</th>
-                                        <td class="fw-bold fs-5 text-dark">@donor.FullName</td>
+                                        <th class="text-muted w-170">Họ tên người hiến:</th>
+                                        <td class="fw-bold fs-5 text-dark">@(Model.Register?.Donor?.FullName)</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Mã sinh viên:</th>
-                                        <td class="fw-semibold">@(donor.StudentCode ?? "N/A")</td>
+                                        <td class="fw-semibold">@(Model.Register?.Donor?.StudentCode ?? "N/A")</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Lớp / Khoa:</th>
-                                        <td>@(donor.Class?.Name ?? "Chưa rõ") - @(donor.Class?.Department?.Name ?? "Trường ĐH Vinh")</td>
+                                        <td>@(Model.Register?.Donor?.Class?.Name ?? "Chưa rõ") - @(Model.Register?.Donor?.Class?.Department?.Name ?? "Trường ĐH Vinh")</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Chiến dịch tham gia:</th>
-                                        <td class="fw-semibold text-danger">@campaign.Name</td>
+                                        <td class="fw-semibold text-danger">@(Model.Register?.Campaign?.Name)</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Ngày thực hiện hiến:</th>
@@ -95,53 +86,50 @@
                             </div>
                         </div>
                     }
-                    else if (hasRegister)
+                    else if (ViewBag.Register is VinhBlood.Models.TbRegister reg)
                     {
-                        var donor = register!.Donor;
-                        var campaign = register.Campaign;
-
                         <!-- Kết quả: HỒ SƠ ĐĂNG KÝ HỢP LỆ (ĐANG TRONG QUY TRÌNH TIẾP NHẬN) -->
                         <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white border-top border-5 border-info">
                             <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                                <div class="rounded-circle bg-info text-white p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px; font-size: 1.6rem;">
+                                <div class="rounded-circle bg-info text-white p-2 d-flex align-items-center justify-content-center flex-shrink-0 vb-verify-icon-md">
                                     <i class="bi bi-file-earmark-check"></i>
                                 </div>
                                 <div>
                                     <span class="badge bg-info-subtle text-info mb-1">HỒ SƠ ĐĂNG KÝ HIẾN MÁU HỢP LỆ</span>
-                                    <h4 class="fw-bold text-dark mb-0">Mã hồ sơ: @register.Code</h4>
+                                    <h4 class="fw-bold text-dark mb-0">Mã hồ sơ: @reg.Code</h4>
                                 </div>
                             </div>
 
                             <table class="table table-borderless align-middle mb-4">
                                 <tbody>
                                     <tr>
-                                        <th class="text-muted" style="width: 170px;">Họ tên người đăng ký:</th>
-                                        <td class="fw-bold fs-5 text-dark">@donor.FullName</td>
+                                        <th class="text-muted w-170">Họ tên người đăng ký:</th>
+                                        <td class="fw-bold fs-5 text-dark">@(reg.Donor?.FullName)</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Mã sinh viên:</th>
-                                        <td class="fw-semibold">@(donor.StudentCode ?? "N/A")</td>
+                                        <td class="fw-semibold">@(reg.Donor?.StudentCode ?? "N/A")</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Chiến dịch đăng ký:</th>
-                                        <td class="fw-semibold text-danger">@campaign.Name</td>
+                                        <td class="fw-semibold text-danger">@(reg.Campaign?.Name)</td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Ngày đăng ký:</th>
-                                        <td><strong>@register.RegisterDate.ToString("dd/MM/yyyy HH:mm")</strong></td>
+                                        <td><strong>@reg.RegisterDate.ToString("dd/MM/yyyy HH:mm")</strong></td>
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Trạng thái hồ sơ:</th>
                                         <td>
-                                            @if (register.Status == "Completed")
+                                            @if (reg.Status == "Completed")
                                             {
                                                 <span class="badge bg-success fs-6"><i class="bi bi-check-circle me-1"></i> Đã hoàn thành hiến máu</span>
                                             }
-                                            else if (register.Status == "Eligible")
+                                            else if (reg.Status == "Eligible")
                                             {
                                                 <span class="badge bg-primary fs-6"><i class="bi bi-heart-pulse me-1"></i> Đủ điều kiện - Đang chờ lấy máu</span>
                                             }
-                                            else if (register.Status == "Declared")
+                                            else if (reg.Status == "Declared")
                                             {
                                                 <span class="badge bg-warning text-dark fs-6"><i class="bi bi-clipboard2-check me-1"></i> Đã khai báo sức khỏe - Chờ khám</span>
                                             }
@@ -153,13 +141,13 @@
                                     </tr>
                                     <tr>
                                         <th class="text-muted">Ghi chú tiếp nhận:</th>
-                                        <td class="text-muted small">@(register.Note ?? "Hồ sơ đã được lưu trữ hợp lệ trên hệ thống VinhBlood.")</td>
+                                        <td class="text-muted small">@(reg.Note ?? "Hồ sơ đã được lưu trữ hợp lệ trên hệ thống VinhBlood.")</td>
                                     </tr>
                                 </tbody>
                             </table>
 
                             <div class="text-center pt-3 border-top d-flex justify-content-center gap-2">
-                                <a href="/Campaign/HealthDeclaration?code=@register.Code" class="btn btn-outline-danger px-4 rounded-pill">
+                                <a href="/Campaign/HealthDeclaration?code=@reg.Code" class="btn btn-outline-danger px-4 rounded-pill">
                                     <i class="bi bi-clipboard-pulse me-1"></i> Khai báo y tế điện tử
                                 </a>
                             </div>
@@ -171,7 +159,7 @@
                         <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white border-top border-5 border-danger">
                             <i class="bi bi-x-circle text-danger fs-1 d-block mb-3"></i>
                             <h5 class="fw-bold text-dark mb-2">Không Tìm Thấy Thông Tin Hồ Sơ Hoặc Chứng Nhận!</h5>
-                            <p class="text-muted mb-2">Không tìm thấy thông tin nào phù hợp với từ khóa <strong>"@code"</strong>.</p>
+                            <p class="text-muted mb-2">Không tìm thấy thông tin nào phù hợp với từ khóa <strong>"@ViewBag.SearchCode"</strong>.</p>
                             <p class="small text-muted mb-0">Bạn vui lòng kiểm tra lại tính chính xác của Mã chứng nhận (VBD-...), Mã hồ sơ (REG-...), Mã số sinh viên, hoặc Số điện thoại đã dùng để đăng ký.</p>
                         </div>
                     }
@@ -181,4 +169,3 @@
         </div>
     </div>
 </section>
-

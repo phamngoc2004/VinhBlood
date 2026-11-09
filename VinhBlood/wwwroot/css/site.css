@@ -20,3 +20,327 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* ========================================================
+   VINHBLOOD DEDICATED STYLES (ĐƯA STYLE TỪ TRANG RA FILE CSS)
+   ======================================================== */
+
+/* Trang Hồ sơ cá nhân & Thẻ hiến máu */
+.vb-profile-page {
+  background-color: #f8fafc;
+  min-height: 85vh;
+}
+
+.vb-donor-card {
+  background: linear-gradient(135deg, #c31432 0%, #240b36 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.vb-donor-card-watermark {
+  position: absolute;
+  right: -25px;
+  bottom: -25px;
+  opacity: 0.12;
+  font-size: 11rem;
+  pointer-events: none;
+}
+
+.vb-card-logo-box {
+  width: 44px;
+  height: 44px;
+}
+
+.vb-card-logo-img {
+  object-fit: cover;
+}
+
+.vb-donor-qr-img {
+  width: 170px;
+  height: 170px;
+}
+
+/* Trang Khai báo sức khỏe / Check-in */
+.vb-health-decl-header {
+  background: linear-gradient(135deg, #b71c1c 0%, #e53935 100%);
+  color: #ffffff;
+}
+
+.vb-checkin-code-box {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.vb-icon-circle-lg {
+  width: 50px;
+  height: 50px;
+  font-size: 24px;
+}
+
+.vb-icon-circle-md {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+
+.vb-checkin-qr-img {
+  width: 220px;
+  height: 220px;
+}
+
+.vb-search-form-width {
+  max-width: 520px;
+}
+
+/* Trang Giấy chứng nhận hiến máu (Certificate) */
+.certificate-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+
+.certificate-container {
+  max-width: 950px;
+  margin: 40px auto;
+  background: #ffffff;
+  padding: 50px 60px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  position: relative;
+  border: 12px double #b91c1c;
+}
+
+.cert-header-title {
+  font-family: 'Playfair Display', serif;
+  color: #991b1b;
+  letter-spacing: 1px;
+}
+
+.cert-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  color: #b91c1c;
+  font-weight: 700;
+  border-bottom: 2px solid #fecaca;
+  display: inline-block;
+  padding: 0 30px 5px 30px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.cert-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.04;
+  pointer-events: none;
+  width: 380px;
+}
+
+.cert-logo-img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+}
+
+.cert-qr-img {
+  width: 100px;
+  height: 100px;
+}
+
+.cert-subtext-xs {
+  font-size: 11px;
+}
+
+.cert-subtext-xxs {
+  font-size: 10px;
+}
+
+.cert-divider {
+  width: 120px;
+  height: 1px;
+  background: #94a3b8;
+  margin: 0 auto;
+}
+
+.cert-content-text {
+  line-height: 1.8;
+}
+
+@media print {
+  .certificate-body {
+    background: none;
+    margin: 0;
+    padding: 0;
+  }
+  .certificate-container {
+    box-shadow: none;
+    margin: 0;
+    border: 8px double #b91c1c;
+    page-break-after: avoid;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Khung Chat Admin */
+.vb-chat-container {
+  min-height: 550px;
+}
+
+.vb-chat-list {
+  max-height: 500px;
+}
+
+.vb-chat-history {
+  max-height: 420px;
+}
+
+.vb-chat-bubble {
+  max-width: 75%;
+}
+
+.vb-cert-item-icon {
+  width: 50px;
+  height: 50px;
+  font-size: 1.5rem;
+}
+
+.vb-campaign-hero-img {
+  min-height: 340px;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.vb-campaign-status-badge {
+  top: 18px;
+  left: 18px;
+}
+
+.vb-info-circle-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.vb-progress-10 {
+  height: 10px;
+}
+
+.vb-campaign-qr-box {
+  width: 160px;
+  height: 160px;
+}
+
+.fs-11 {
+  font-size: 11px;
+}
+
+.dot-8 {
+  font-size: 8px;
+}
+
+.vb-chat-modal-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.vb-chat-msg-body {
+  min-height: 340px;
+  max-height: 420px;
+  background-color: #f8fafc;
+}
+
+.vb-chat-ai-avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.vb-chat-ai-bubble {
+  max-width: 80%;
+}
+
+.vb-footer-logo-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  padding: 2px;
+  background: #ffffff;
+}
+
+.obj-contain {
+  object-fit: contain;
+}
+
+/* Các lớp tiện ích CSS dùng chung cho các trang */
+.vb-search-icon-circle {
+  width: 70px;
+  height: 70px;
+  font-size: 32px;
+}
+
+.vb-verify-page {
+  background-color: #f8fafc;
+  min-height: 80vh;
+}
+
+.vb-verify-icon-lg {
+  width: 68px;
+  height: 68px;
+  font-size: 2rem;
+}
+
+.vb-verify-form {
+  max-width: 520px;
+}
+
+.vb-verify-icon-md {
+  width: 50px;
+  height: 50px;
+  font-size: 1.6rem;
+}
+
+.vb-contact-icon {
+  width: 60px;
+  height: 60px;
+  font-size: 1.5rem;
+}
+
+.vb-contact-map {
+  border: 0;
+  min-height: 420px;
+}
+
+.vb-auth-section {
+  background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+  min-height: 80vh;
+}
+
+.vb-auth-icon-lg {
+  width: 64px;
+  height: 64px;
+  font-size: 1.8rem;
+}
+
+.vb-blog-detail-img {
+  max-height: 460px;
+  object-fit: cover;
+}
+
+.vb-blog-author-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.vb-blog-rel-thumb {
+  width: 85px;
+  height: 65px;
+  object-fit: cover;
+}
+
+.vb-sidebar-sticky {
+  top: 100px;
+}

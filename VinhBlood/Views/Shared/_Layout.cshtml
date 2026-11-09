@@ -22,8 +22,9 @@
     <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
     <link href="~/assets/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" />
 
-    <!-- VinhBlood Main CSS -->
+    <!-- VinhBlood Main CSS & Custom Site CSS -->
     <link href="~/assets/css/main.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -56,9 +57,31 @@
                 {
                     var userRoleId = Context.Session.GetInt32("RoleId");
                     var userRoleName = Context.Session.GetString("RoleName")?.ToLower() ?? "";
-                    bool isUserAdmin = userRoleId == 1 || userRoleName.Contains("admin");
-                    bool isUserMedical = isUserAdmin || userRoleId == 4 || userRoleName.Contains("medical") || userRoleName.Contains("y tế") || userRoleName.Contains("bác sĩ");
-                    bool isUserOrganizer = isUserAdmin || userRoleId == 2 || userRoleName.Contains("organizer") || userRoleName.Contains("btc") || userRoleName.Contains("tổ chức");
+                    var userName = Context.Session.GetString("Username")?.ToLower() ?? "";
+                    var fullName = Context.Session.GetString("FullName")?.ToLower() ?? "";
+
+                    bool isUserAdmin = userRoleId == 1 || userRoleName.Contains("admin") || userName == "admin";
+                    bool isUserMedical = isUserAdmin || userRoleId == 4 || userRoleName.Contains("medical") || userRoleName.Contains("doctor") || userRoleName.Contains("y tế") || userRoleName.Contains("bác sĩ") || userRoleName.Contains("bac") || userName.StartsWith("bs") || fullName.Contains("bs.") || fullName.Contains("bác sĩ");
+                    bool isUserOrganizer = isUserAdmin || userRoleId == 2 || userRoleName.Contains("organizer") || userRoleName.Contains("btc") || userRoleName.Contains("tổ chức") || userRoleName.Contains("staff") || userRoleName.Contains("nhân viên");
+
+                    @if (isUserMedical)
+                    {
+                        <a asp-area="Admin" asp-controller="Screening" asp-action="Index" class="btn btn-sm btn-danger fw-bold rounded-pill text-white py-1 px-3 shadow-sm me-2">
+                            <i class="bi bi-heart-pulse-fill me-1"></i> Trang Bác Sĩ
+                        </a>
+                    }
+                    else if (isUserOrganizer)
+                    {
+                        <a asp-area="Admin" asp-controller="CheckIn" asp-action="Index" class="btn btn-sm btn-primary fw-bold rounded-pill text-white py-1 px-3 shadow-sm me-2">
+                            <i class="bi bi-qr-code-scan me-1"></i> Bàn Tiếp Đón QR
+                        </a>
+                    }
+                    else if (isUserAdmin)
+                    {
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-sm btn-dark fw-bold rounded-pill text-white py-1 px-3 shadow-sm me-2">
+                            <i class="bi bi-speedometer2 me-1"></i> Khu Vực Quản Trị
+                        </a>
+                    }
 
                     <div class="dropdown d-inline-block">
                         <a href="#" class="dropdown-toggle text-white text-decoration-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false">
@@ -68,7 +91,7 @@
                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 mt-2">
                             <li class="px-3 py-2 border-bottom bg-light rounded-top">
                                 <div class="fw-bold text-dark small">@Context.Session.GetString("FullName")</div>
-                                <div class="text-muted" style="font-size: 11px;">@Context.Session.GetString("Username") (@(Context.Session.GetString("RoleName") ?? "Thành viên"))</div>
+                                <div class="text-muted fs-11">@Context.Session.GetString("Username") (@(Context.Session.GetString("RoleName") ?? "Thành viên"))</div>
                             </li>
                             
                             @if (isUserAdmin)
@@ -190,20 +213,20 @@
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <div class="modal-header bg-danger text-white">
                     <div class="d-flex align-items-center gap-2">
-                        <div class="bg-white text-danger rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:38px; height:38px;">
+                        <div class="bg-white text-danger rounded-circle p-2 d-flex align-items-center justify-content-center vb-chat-modal-icon">
                             <i class="bi bi-robot fs-5"></i>
                         </div>
                         <div>
                             <h6 class="modal-title mb-0 fw-bold">VinhBlood AI Assistant</h6>
-                            <small class="text-white-50"><i class="bi bi-circle-fill text-success" style="font-size:8px;"></i> Sẵn sàng hỗ trợ sinh viên ĐH Vinh</small>
+                            <small class="text-white-50"><i class="bi bi-circle-fill text-success dot-8"></i> Sẵn sàng hỗ trợ sinh viên ĐH Vinh</small>
                         </div>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body p-3" id="chatMessages" style="min-height: 340px; max-height: 420px; background-color: #f8fafc;">
+                <div class="modal-body p-3 vb-chat-msg-body" id="chatMessages">
                     <div class="d-flex gap-2 mb-3">
-                        <div class="bg-danger text-white rounded-circle p-1 d-flex align-items-center justify-content-center flex-shrink-0" style="width:30px; height:30px; font-size:12px;">AI</div>
-                        <div class="bg-white p-3 rounded-3 shadow-sm border" style="max-width: 80%;">
+                        <div class="bg-danger text-white rounded-circle p-1 d-flex align-items-center justify-content-center flex-shrink-0 vb-chat-ai-avatar">AI</div>
+                        <div class="bg-white p-3 rounded-3 shadow-sm border vb-chat-ai-bubble">
                             <p class="mb-1 text-dark small">Xin chào! Em là <strong>VinhBlood AI</strong>. Bạn cần hỗ trợ thông tin gì về hoạt động hiến máu tại Trường Đại học Vinh hôm nay ạ?</p>
                             <div class="d-flex flex-wrap gap-1 mt-2">
                                 <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Điều kiện hiến máu là gì?'; document.getElementById('chatSendBtn').click();">Điều kiện hiến máu?</span>
@@ -241,7 +264,7 @@
                     <ul class="nav nav-pills nav-fill vb-auth-nav mb-4 gap-1 p-1 bg-light rounded-3" id="authTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active py-2" id="tab-login" data-bs-toggle="pill" data-bs-target="#pills-login" type="button" role="tab">
-                                <i class="bi bi-person-fill me-1"></i> Sinh Viên
+                                <i class="bi bi-person-fill me-1"></i> Cá Nhân / Sinh Viên
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -377,8 +400,8 @@
                 <!-- Cột 1: Thông tin VinhBlood & ĐH Vinh -->
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-3">
-                        <div class="vb-brand-icon-wrap" style="width: 48px; height: 48px; border-radius: 12px; padding: 2px; background: #ffffff;">
-                            <img src="~/assets/img/logo-clb.jpg" alt="VinhBlood Logo" class="w-100 h-100" style="object-fit: contain;" />
+                        <div class="vb-brand-icon-wrap vb-footer-logo-wrap">
+                            <img src="~/assets/img/logo-clb.jpg" alt="VinhBlood Logo" class="w-100 h-100 obj-contain" />
                         </div>
                         <h4 class="text-white fw-bold mb-0">VinhBlood</h4>
                     </div>

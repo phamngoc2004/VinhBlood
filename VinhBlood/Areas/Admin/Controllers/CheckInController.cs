@@ -104,20 +104,44 @@ namespace VinhBlood.Areas.Admin.Controllers
             }
 
             string cleanCode = request.Code.Trim();
-            // Nếu mã dạng "VB-CHECKIN:REG-xxx:Phone"
-            if (cleanCode.StartsWith("VB-CHECKIN:"))
+
+            // Nếu mã dạng văn bản nhiều dòng chứa "Mã hồ sơ:" hoặc "Mã định danh:"
+            if (cleanCode.Contains("Mã hồ sơ:") || cleanCode.Contains("Mã định danh:") || cleanCode.Contains("Mã SV:") || cleanCode.Contains("Số điện thoại:"))
+            {
+                var lines = cleanCode.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var line in lines)
+                {
+                    if (line.Contains("Mã hồ sơ:") || line.Contains("Mã định danh:") || line.Contains("Mã SV:") || line.Contains("Số điện thoại:"))
+                    {
+                        var parts = line.Split(':');
+                        if (parts.Length >= 2)
+                        {
+                            var extracted = parts[1].Trim();
+                            if (!string.IsNullOrEmpty(extracted))
+                            {
+                                cleanCode = extracted;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            else if (cleanCode.StartsWith("VB-CHECKIN:"))
             {
                 var parts = cleanCode.Split(':');
                 if (parts.Length >= 2)
                 {
-                    cleanCode = parts[1];
+                    cleanCode = parts[1].Trim();
                 }
             }
 
             var reg = await _context.TbRegisters
                 .Include(r => r.Donor)
                 .Include(r => r.Campaign)
-                .FirstOrDefaultAsync(r => r.Code == cleanCode || r.Donor.Phone == cleanCode || (r.Donor.StudentCode != null && r.Donor.StudentCode == cleanCode));
+                .FirstOrDefaultAsync(r => r.Code == cleanCode 
+                    || (r.Donor != null && r.Donor.Code == cleanCode)
+                    || (r.Donor != null && r.Donor.Phone == cleanCode) 
+                    || (r.Donor != null && r.Donor.StudentCode != null && r.Donor.StudentCode == cleanCode));
 
             if (reg == null)
             {

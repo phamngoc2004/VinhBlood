@@ -86,6 +86,7 @@ namespace VinhBlood.Controllers
 
             if (donation != null)
             {
+                ViewBag.CertCode = $"VBD-{donation.DonationDate.Year}-{donation.DonationId:D5}";
                 return View("Verify", donation);
             }
 

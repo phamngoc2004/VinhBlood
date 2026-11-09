@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VinhBlood.Models;
+using VinhBlood.Utilities;
 
 namespace VinhBlood.Areas.Admin.Controllers
 {
@@ -9,10 +10,12 @@ namespace VinhBlood.Areas.Admin.Controllers
     public class NotifiesController : Controller
     {
         private readonly VinhBloodContext _context;
+        private readonly IEmailService _emailService;
 
-        public NotifiesController(VinhBloodContext context)
+        public NotifiesController(VinhBloodContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         // GET: Admin/Notifies
@@ -92,6 +95,24 @@ namespace VinhBlood.Areas.Admin.Controllers
 
                 _context.TbNotifies.Add(notify);
                 await _context.SaveChangesAsync();
+
+                // Nếu gửi qua kênh Email và có địa chỉ người nhận hợp lệ, gửi email thật
+                if (notify.Channel == "Email" && !string.IsNullOrWhiteSpace(notify.Receiver) && notify.Receiver.Contains("@"))
+                {
+                    string toEmail = notify.Receiver.Trim();
+                    string title = notify.Title;
+                    string content = notify.Content;
+
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            await _emailService.SendEmailAsync(toEmail, title, content);
+                        }
+                        catch { /* background safe */ }
+                    });
+                }
+
                 TempData["SuccessMessage"] = "Đã gửi thông báo thành công đến người hiến máu!";
                 return RedirectToAction(nameof(Index));
             }

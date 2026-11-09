@@ -67,12 +67,36 @@ namespace VinhBlood.Controllers
                 return View();
             }
 
+            var rName = account.Role?.RoleName?.ToLower() ?? "";
+            var uName = account.Username.ToLower();
+            var fName = account.FullName.ToLower();
+
+            // Nhận diện phân quyền
+            bool isDoctor = account.RoleId == 4 || rName.Contains("medical") || rName.Contains("doctor") || rName.Contains("y tế") || rName.Contains("bác sĩ") || rName.Contains("bac") || uName.StartsWith("bs") || fName.Contains("bs.") || fName.Contains("bác sĩ");
+            bool isOrganizer = account.RoleId == 2 || rName.Contains("organizer") || rName.Contains("btc") || rName.Contains("tổ chức") || rName.Contains("staff") || rName.Contains("nhân viên");
+            bool isAdmin = account.RoleId == 1 || rName.Contains("admin") || uName == "admin";
+
+            // Chuẩn hóa tên quyền hiển thị
+            string displayRoleName = account.Role?.RoleName ?? "Thành viên";
+            if (isAdmin)
+            {
+                displayRoleName = "Quản trị viên";
+            }
+            else if (isDoctor)
+            {
+                displayRoleName = "Bác sĩ / Cán bộ y tế";
+            }
+            else if (isOrganizer)
+            {
+                displayRoleName = "Ban tổ chức / Tiếp đón";
+            }
+
             // Save session
             HttpContext.Session.SetInt32("AccountId", account.AccountId);
             HttpContext.Session.SetString("Username", account.Username);
             HttpContext.Session.SetString("FullName", account.FullName);
             HttpContext.Session.SetInt32("RoleId", account.RoleId);
-            HttpContext.Session.SetString("RoleName", account.Role?.RoleName ?? "User");
+            HttpContext.Session.SetString("RoleName", displayRoleName);
 
             account.LastLogin = DateTime.Now;
             await _context.SaveChangesAsync();
@@ -82,22 +106,20 @@ namespace VinhBlood.Controllers
                 return Redirect(returnUrl);
             }
 
-            var rName = account.Role?.RoleName?.ToLower() ?? "";
-
             // 1. Phân quyền Admin -> Vào Bảng điều khiển quản trị
-            if (account.RoleId == 1 || rName.Contains("admin"))
+            if (isAdmin)
             {
                 return RedirectToAction("Index", "Home", new { area = "Admin" });
             }
 
             // 2. Phân quyền Y tế / Bác sĩ (Medical) -> Vào thẳng Bàn khám sàng lọc
-            if (account.RoleId == 4 || rName.Contains("medical") || rName.Contains("y tế") || rName.Contains("bác sĩ"))
+            if (isDoctor)
             {
                 return RedirectToAction("Index", "Screening", new { area = "Admin" });
             }
 
             // 3. Phân quyền Ban tổ chức (Organizer) -> Vào thẳng Bàn đón tiếp điểm danh QR
-            if (account.RoleId == 2 || rName.Contains("organizer") || rName.Contains("btc") || rName.Contains("tổ chức"))
+            if (isOrganizer)
             {
                 return RedirectToAction("Index", "CheckIn", new { area = "Admin" });
             }
