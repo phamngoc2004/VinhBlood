@@ -1,7 +1,9 @@
 @model IEnumerable<VinhBlood.Models.TbRegister>
+@using VinhBlood.Utilities
 @{
     ViewData["Title"] = "Quản lý Lịch Đăng Ký Hiến Máu";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int i = 1;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -63,9 +65,6 @@
                 </tr>
             </thead>
             <tbody>
-                @{
-                    int i = 1;
-                }
                 @if (!Model.Any())
                 {
                     <tr>
@@ -77,22 +76,6 @@
                 }
                 @foreach (var item in Model)
                 {
-                    var status = item.Status ?? "Pending";
-                    string badgeClass = status switch
-                    {
-                        "Confirmed" => "bg-primary-subtle text-primary",
-                        "Completed" => "bg-success-subtle text-success",
-                        "Cancelled" => "bg-danger-subtle text-danger",
-                        _ => "bg-warning-subtle text-warning"
-                    };
-                    string statusText = status switch
-                    {
-                        "Confirmed" => "Đã xác nhận",
-                        "Completed" => "Đã hoàn thành",
-                        "Cancelled" => "Đã hủy",
-                        _ => "Chờ duyệt"
-                    };
-
                     <tr>
                         <td class="text-muted fw-bold">@(i++)</td>
                         <td><span class="badge bg-light text-dark border">@item.Code</span></td>
@@ -115,7 +98,7 @@
                             @item.RegisterDate.ToString("dd/MM/yyyy HH:mm")
                         </td>
                         <td>
-                            <span class="badge @badgeClass">@statusText</span>
+                            <span class="badge @Function.GetRegisterBadgeSubtleClass(item.Status)">@Function.GetRegisterStatusText(item.Status)</span>
                         </td>
                         <td class="text-end">
                             <a asp-action="Details" asp-route-id="@item.RegisterId" class="btn btn-sm btn-outline-info" title="Xem chi tiết">
@@ -164,4 +147,3 @@
         </table>
     </div>
 </div>
-

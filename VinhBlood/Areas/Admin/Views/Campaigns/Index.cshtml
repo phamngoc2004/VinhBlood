@@ -1,7 +1,9 @@
 @model IEnumerable<VinhBlood.Models.TbCampaign>
+@using VinhBlood.Utilities
 @{
     ViewData["Title"] = "Quản lý Chiến dịch";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int i = 1;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -39,22 +41,12 @@
                 </tr>
             </thead>
             <tbody>
-                @{
-                    int i = 1;
-                }
                 @foreach (var item in Model)
                 {
-                    var isOpen = string.Equals(item.Status, "Open", StringComparison.OrdinalIgnoreCase);
-                    var isDraft = string.Equals(item.Status, "Draft", StringComparison.OrdinalIgnoreCase);
-                    var target = item.TargetNumber ?? 0;
-                    var received = item.ReceivedNumber ?? 0;
-                    var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
-                    var imgSrc = !string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/assets/img/departments-1.jpg";
-
                     <tr>
                         <td class="text-muted fw-bold">@(i++)</td>
                         <td>
-                            <img src="@imgSrc" alt="@item.Name" class="rounded-3 shadow-sm" style="width: 60px; height: 42px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                            <img src="@(item.ImageUrl ?? "/assets/img/departments-1.jpg")" alt="@item.Name" class="rounded-3 shadow-sm" style="width: 60px; height: 42px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
                         </td>
                         <td>
                             <span class="badge bg-danger-subtle text-danger small">@item.Code</span>
@@ -65,19 +57,19 @@
                             <span class="text-muted">(@item.StartDate.ToString("HH:mm") - @item.EndDate.ToString("HH:mm"))</span>
                         </td>
                         <td class="small text-muted" style="max-width: 180px;">@item.Location</td>
-                        <td><span class="fw-bold">@target</span></td>
+                        <td><span class="fw-bold">@(item.TargetNumber ?? 0)</span></td>
                         <td>
-                            <span class="fw-bold text-danger">@received</span>
+                            <span class="fw-bold text-danger">@(item.ReceivedNumber ?? 0)</span>
                             <div class="progress mt-1" style="height: 5px; width: 60px;">
-                                <div class="progress-bar bg-danger" style="width: @percent%;"></div>
+                                <div class="progress-bar bg-danger" style="width: @Function.GetProgressPercent(item.TargetNumber, item.ReceivedNumber)%;"></div>
                             </div>
                         </td>
                         <td>
-                            @if (isOpen)
+                            @if (string.Equals(item.Status, "Open", StringComparison.OrdinalIgnoreCase))
                             {
                                 <span class="badge bg-success-subtle text-success">Đang mở</span>
                             }
-                            else if (isDraft)
+                            else if (string.Equals(item.Status, "Draft", StringComparison.OrdinalIgnoreCase))
                             {
                                 <span class="badge bg-warning-subtle text-warning">Sắp diễn ra</span>
                             }
@@ -103,4 +95,3 @@
         </table>
     </div>
 </div>
-

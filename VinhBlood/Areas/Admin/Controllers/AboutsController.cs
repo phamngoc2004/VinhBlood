@@ -68,6 +68,7 @@ namespace VinhBlood.Areas.Admin.Controllers
 
             if (about == null) return NotFound();
 
+            ViewBag.Features = about.TbAboutFeatures.OrderBy(f => f.SortOrder).ToList();
             return View(about);
         }
 

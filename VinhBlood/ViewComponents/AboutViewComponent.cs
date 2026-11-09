@@ -16,11 +16,10 @@ namespace VinhBlood.ViewComponents
         public async Task<IViewComponentResult> InvokeAsync()
         {
             var item = await _context.TbAbouts
-                .Include(a => a.TbAboutFeatures)
+                .Include(a => a.TbAboutFeatures.Where(f => f.IsActive).OrderBy(f => f.SortOrder))
                 .FirstOrDefaultAsync(a => a.IsActive);
 
             return View(item);
         }
     }
 }
-

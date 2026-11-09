@@ -1,4 +1,5 @@
 @using Microsoft.AspNetCore.Http
+@using VinhBlood.Utilities
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -55,28 +56,19 @@
                 
                 @if (Context.Session.GetString("Username") != null)
                 {
-                    var userRoleId = Context.Session.GetInt32("RoleId");
-                    var userRoleName = Context.Session.GetString("RoleName")?.ToLower() ?? "";
-                    var userName = Context.Session.GetString("Username")?.ToLower() ?? "";
-                    var fullName = Context.Session.GetString("FullName")?.ToLower() ?? "";
-
-                    bool isUserAdmin = userRoleId == 1 || userRoleName.Contains("admin") || userName == "admin";
-                    bool isUserMedical = isUserAdmin || userRoleId == 4 || userRoleName.Contains("medical") || userRoleName.Contains("doctor") || userRoleName.Contains("y tế") || userRoleName.Contains("bác sĩ") || userRoleName.Contains("bac") || userName.StartsWith("bs") || fullName.Contains("bs.") || fullName.Contains("bác sĩ");
-                    bool isUserOrganizer = isUserAdmin || userRoleId == 2 || userRoleName.Contains("organizer") || userRoleName.Contains("btc") || userRoleName.Contains("tổ chức") || userRoleName.Contains("staff") || userRoleName.Contains("nhân viên");
-
-                    @if (isUserMedical)
+                    @if (Function.IsMedical(Context.Session))
                     {
                         <a asp-area="Admin" asp-controller="Screening" asp-action="Index" class="btn btn-sm btn-danger fw-bold rounded-pill text-white py-1 px-3 shadow-sm me-2">
                             <i class="bi bi-heart-pulse-fill me-1"></i> Trang Bác Sĩ
                         </a>
                     }
-                    else if (isUserOrganizer)
+                    else if (Function.IsOrganizer(Context.Session))
                     {
                         <a asp-area="Admin" asp-controller="CheckIn" asp-action="Index" class="btn btn-sm btn-primary fw-bold rounded-pill text-white py-1 px-3 shadow-sm me-2">
                             <i class="bi bi-qr-code-scan me-1"></i> Bàn Tiếp Đón QR
                         </a>
                     }
-                    else if (isUserAdmin)
+                    else if (Function.IsAdmin(Context.Session))
                     {
                         <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-sm btn-dark fw-bold rounded-pill text-white py-1 px-3 shadow-sm me-2">
                             <i class="bi bi-speedometer2 me-1"></i> Khu Vực Quản Trị
@@ -86,27 +78,27 @@
                     <div class="dropdown d-inline-block">
                         <a href="#" class="dropdown-toggle text-white text-decoration-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-check-fill text-warning fs-6"></i>
-                            <span>@Context.Session.GetString("FullName")</span>
+                            <span>@Function.GetFullName(Context.Session)</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 mt-2">
                             <li class="px-3 py-2 border-bottom bg-light rounded-top">
-                                <div class="fw-bold text-dark small">@Context.Session.GetString("FullName")</div>
-                                <div class="text-muted fs-11">@Context.Session.GetString("Username") (@(Context.Session.GetString("RoleName") ?? "Thành viên"))</div>
+                                <div class="fw-bold text-dark small">@Function.GetFullName(Context.Session)</div>
+                                <div class="text-muted fs-11">@Context.Session.GetString("Username") (@Function.GetRoleName(Context.Session))</div>
                             </li>
                             
-                            @if (isUserAdmin)
+                            @if (Function.IsAdmin(Context.Session))
                             {
                                 <li><a class="dropdown-item py-2 fw-semibold text-danger" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Trang Quản Trị Hệ Thống</a></li>
                                 <li><hr class="dropdown-divider my-1"></li>
                             }
-                            else if (isUserMedical)
+                            else if (Function.IsMedical(Context.Session))
                             {
                                 <li><a class="dropdown-item py-2 fw-semibold text-danger" asp-area="Admin" asp-controller="Screening" asp-action="Index"><i class="bi bi-heart-pulse-fill me-2"></i>Bàn Khám Sàng Lọc (Bác sĩ)</a></li>
                                 <li><a class="dropdown-item py-2 text-dark" asp-area="Admin" asp-controller="Donations" asp-action="Index"><i class="bi bi-droplet-half text-danger me-2"></i>Bàn Lấy Máu & Túi Máu</a></li>
                                 <li><a class="dropdown-item py-2 text-dark" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2 me-2"></i>Bảng điều khiển Y tế</a></li>
                                 <li><hr class="dropdown-divider my-1"></li>
                             }
-                            else if (isUserOrganizer)
+                            else if (Function.IsOrganizer(Context.Session))
                             {
                                 <li><a class="dropdown-item py-2 fw-semibold text-primary" asp-area="Admin" asp-controller="CheckIn" asp-action="Index"><i class="bi bi-qr-code-scan me-2"></i>Bàn Đón Tiếp (Check-in QR)</a></li>
                                 <li><a class="dropdown-item py-2 text-dark" asp-area="Admin" asp-controller="Campaigns" asp-action="Index"><i class="bi bi-calendar2-heart text-danger me-2"></i>Quản Lý Chiến Dịch</a></li>

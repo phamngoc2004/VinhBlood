@@ -1,7 +1,7 @@
+@using VinhBlood.Utilities
 @{
     ViewData["Title"] = "Tổng quan";
-    var recentRegistrations = ViewBag.RecentRegistrations as List<VinhBlood.Models.TbRegister> ?? new List<VinhBlood.Models.TbRegister>();
-    var upcomingCampaigns = ViewBag.UpcomingCampaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="dashboard-page">
@@ -210,52 +210,39 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (!recentRegistrations.Any())
+                            @if (ViewBag.RecentRegistrations is List<VinhBlood.Models.TbRegister> recentRegistrations && recentRegistrations.Any())
+                            {
+                                foreach (var reg in recentRegistrations)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="donor-info">
+                                                <div class="donor-avatar donor-avatar-red">
+                                                    @(string.IsNullOrEmpty(reg.Donor?.FullName) ? "N" : reg.Donor.FullName.Substring(0, Math.Min(2, reg.Donor.FullName.Length)).ToUpper())
+                                                </div>
+                                                <div>
+                                                    <strong>@(reg.Donor?.FullName ?? "N/A")</strong>
+                                                    <small>@(reg.Donor?.Phone ?? "Chưa có SĐT")</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="blood-label">@(reg.Donor?.BloodType?.Name ?? "Chưa rõ")</span>
+                                        </td>
+                                        <td>
+                                            <div class="small fw-semibold text-truncate" style="max-width: 180px;">
+                                                @(reg.Campaign?.Name ?? "N/A")
+                                            </div>
+                                        </td>
+                                        <td>@reg.RegisterDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td><span class="status-badge @Function.GetRegisterBadgeClass(reg.Status)">@Function.GetRegisterStatusText(reg.Status)</span></td>
+                                    </tr>
+                                }
+                            }
+                            else
                             {
                                 <tr>
                                     <td colspan="5" class="text-center py-4 text-muted">Chưa có lượt đăng ký nào.</td>
-                                </tr>
-                            }
-                            @foreach (var reg in recentRegistrations)
-                            {
-                                var status = reg.Status ?? "Pending";
-                                string badgeClass = status switch
-                                {
-                                    "Confirmed" => "status-confirmed",
-                                    "Completed" => "status-completed",
-                                    "Cancelled" => "status-cancelled",
-                                    _ => "status-pending"
-                                };
-                                string statusText = status switch
-                                {
-                                    "Confirmed" => "Đã xác nhận",
-                                    "Completed" => "Hoàn tất",
-                                    "Cancelled" => "Đã hủy",
-                                    _ => "Chờ duyệt"
-                                };
-
-                                <tr>
-                                    <td>
-                                        <div class="donor-info">
-                                            <div class="donor-avatar donor-avatar-red">
-                                                @(string.IsNullOrEmpty(reg.Donor?.FullName) ? "N" : reg.Donor.FullName.Substring(0, Math.Min(2, reg.Donor.FullName.Length)).ToUpper())
-                                            </div>
-                                            <div>
-                                                <strong>@(reg.Donor?.FullName ?? "N/A")</strong>
-                                                <small>@(reg.Donor?.Phone ?? "Chưa có SĐT")</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="blood-label">@(reg.Donor?.BloodType?.Name ?? "Chưa rõ")</span>
-                                    </td>
-                                    <td>
-                                        <div class="small fw-semibold text-truncate" style="max-width: 180px;">
-                                            @(reg.Campaign?.Name ?? "N/A")
-                                        </div>
-                                    </td>
-                                    <td>@reg.RegisterDate.ToString("dd/MM/yyyy HH:mm")</td>
-                                    <td><span class="status-badge @badgeClass">@statusText</span></td>
                                 </tr>
                             }
                         </tbody>
@@ -273,29 +260,32 @@
                     </div>
                 </div>
 
-                @if (!upcomingCampaigns.Any())
+                @if (ViewBag.UpcomingCampaigns is List<VinhBlood.Models.TbCampaign> upcomingCampaigns && upcomingCampaigns.Any())
+                {
+                    foreach (var camp in upcomingCampaigns)
+                    {
+                        <div class="campaign-item">
+                            <div class="campaign-date">
+                                <strong>@camp.StartDate.ToString("dd")</strong>
+                                <span>THÁNG @camp.StartDate.ToString("MM")</span>
+                            </div>
+                            <div>
+                                <strong>@camp.Name</strong>
+                                <small>
+                                    <i class="bi bi-geo-alt"></i>
+                                    @camp.Location
+                                </small>
+                                <small>
+                                    <i class="bi bi-bullseye"></i>
+                                    Chỉ tiêu: @(camp.TargetNumber ?? 0) đơn vị (Đã nhận: @(camp.ReceivedNumber ?? 0))
+                                </small>
+                            </div>
+                        </div>
+                    }
+                }
+                else
                 {
                     <p class="text-muted p-3">Chưa có chiến dịch nào.</p>
-                }
-                @foreach (var camp in upcomingCampaigns)
-                {
-                    <div class="campaign-item">
-                        <div class="campaign-date">
-                            <strong>@camp.StartDate.ToString("dd")</strong>
-                            <span>THÁNG @camp.StartDate.ToString("MM")</span>
-                        </div>
-                        <div>
-                            <strong>@camp.Name</strong>
-                            <small>
-                                <i class="bi bi-geo-alt"></i>
-                                @camp.Location
-                            </small>
-                            <small>
-                                <i class="bi bi-bullseye"></i>
-                                Chỉ tiêu: @(camp.TargetNumber ?? 0) đơn vị (Đã nhận: @(camp.ReceivedNumber ?? 0))
-                            </small>
-                        </div>
-                    </div>
                 }
 
                 <a class="view-all-link"

@@ -3,20 +3,11 @@
 
 @if (Model != null)
 {
-    var features = Model.TbAboutFeatures?
-        .Where(f => f.IsActive)
-        .OrderBy(f => f.SortOrder)
-        .ToList();
-
-    var imgSrc = !string.IsNullOrEmpty(Model.ImageUrl) 
-        ? Model.ImageUrl 
-        : "/assets/img/about.jpg";
-
     <div class="row align-items-stretch gy-5">
         <!-- Cột hình ảnh: Tự động căng trọn vẹn chiều cao (h-100) khớp hoàn hảo với khung chữ bên cạnh -->
         <div class="col-lg-6 d-flex flex-column">
             <div class="vb-about-image-card">
-                <img src="@imgSrc" 
+                <img src="@(Model.ImageUrl ?? "/assets/img/about.jpg")" 
                      class="vb-about-img" 
                      alt="@Model.Title" 
                      onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
@@ -40,9 +31,9 @@
             </p>
 
             <div class="row g-3">
-                @if (features != null && features.Any())
+                @if (Model.TbAboutFeatures != null && Model.TbAboutFeatures.Any())
                 {
-                    @foreach (var f in features)
+                    @foreach (var f in Model.TbAboutFeatures)
                     {
                         <div class="col-sm-6">
                             <div class="vb-about-feature-box">
@@ -57,4 +48,3 @@
         </div>
     </div>
 }
-

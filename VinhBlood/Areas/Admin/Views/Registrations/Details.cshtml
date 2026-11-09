@@ -2,9 +2,6 @@
 @{
     ViewData["Title"] = "Chi tiết Phiếu Đăng Ký Hiến Máu";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
-    var donor = Model.Donor;
-    var campaign = Model.Campaign;
-    var status = Model.Status ?? "Pending";
 }
 
 <div class="mb-4 d-flex justify-content-between align-items-center">
@@ -25,39 +22,39 @@
                 <tbody>
                     <tr>
                         <th class="text-muted" style="width: 160px;">Họ và tên:</th>
-                        <td class="fw-bold text-dark fs-5">@(donor?.FullName ?? "N/A")</td>
+                        <td class="fw-bold text-dark fs-5">@(Model.Donor?.FullName ?? "N/A")</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Số điện thoại:</th>
-                        <td><a href="tel:@(donor?.Phone)" class="fw-bold text-danger text-decoration-none">@(donor?.Phone ?? "N/A")</a></td>
+                        <td><a href="tel:@(Model.Donor?.Phone)" class="fw-bold text-danger text-decoration-none">@(Model.Donor?.Phone ?? "N/A")</a></td>
                     </tr>
                     <tr>
                         <th class="text-muted">Email:</th>
-                        <td>@(donor?.Email ?? "Chưa cung cấp")</td>
+                        <td>@(Model.Donor?.Email ?? "Chưa cung cấp")</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Nhóm máu:</th>
                         <td>
                             <span class="badge bg-danger text-white fs-6">
-                                @(donor?.BloodType?.Name ?? "Chưa rõ")
+                                @(Model.Donor?.BloodType?.Name ?? "Chưa rõ")
                             </span>
                         </td>
                     </tr>
                     <tr>
                         <th class="text-muted">Ngày sinh:</th>
-                        <td>@(donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa rõ")</td>
+                        <td>@(Model.Donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa rõ")</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Giới tính:</th>
-                        <td>@(donor?.Gender ?? "Chưa rõ")</td>
+                        <td>@(Model.Donor?.Gender ?? "Chưa rõ")</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Địa chỉ:</th>
-                        <td>@(donor?.Address ?? "Chưa cung cấp")</td>
+                        <td>@(Model.Donor?.Address ?? "Chưa cung cấp")</td>
                     </tr>
                     <tr>
                         <th class="text-muted">Loại đối tượng:</th>
-                        <td>@(donor?.DonorType ?? "Sinh viên")</td>
+                        <td>@(Model.Donor?.DonorType ?? "Sinh viên")</td>
                     </tr>
                 </tbody>
             </table>
@@ -75,14 +72,14 @@
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
             <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-megaphone me-2"></i>Chiến dịch tham gia</h5>
 
-            <div class="fw-bold fs-6 mb-1 text-dark">@(campaign?.Name ?? "N/A")</div>
-            <div class="badge bg-danger-subtle text-danger mb-3">@(campaign?.Code ?? "N/A")</div>
+            <div class="fw-bold fs-6 mb-1 text-dark">@(Model.Campaign?.Name ?? "N/A")</div>
+            <div class="badge bg-danger-subtle text-danger mb-3">@(Model.Campaign?.Code ?? "N/A")</div>
 
             <p class="small text-muted mb-2">
-                <i class="bi bi-geo-alt-fill text-danger me-1"></i>@(campaign?.Location ?? "N/A")
+                <i class="bi bi-geo-alt-fill text-danger me-1"></i>@(Model.Campaign?.Location ?? "N/A")
             </p>
             <p class="small text-muted mb-3">
-                <i class="bi bi-clock-fill text-danger me-1"></i>@(campaign?.StartDate.ToString("dd/MM/yyyy HH:mm") ?? "N/A") - @(campaign?.EndDate.ToString("HH:mm") ?? "N/A")
+                <i class="bi bi-clock-fill text-danger me-1"></i>@(Model.Campaign?.StartDate.ToString("dd/MM/yyyy HH:mm") ?? "N/A") - @(Model.Campaign?.EndDate.ToString("HH:mm") ?? "N/A")
             </p>
         </div>
 
@@ -92,15 +89,15 @@
             <div class="mb-3">
                 <span class="text-muted small">Trạng thái hiện tại:</span>
                 <div class="mt-1">
-                    @if (status == "Confirmed")
+                    @if (Model.Status == "Confirmed")
                     {
                         <span class="badge bg-primary fs-6">Đã xác nhận (Confirmed)</span>
                     }
-                    else if (status == "Completed")
+                    else if (Model.Status == "Completed")
                     {
                         <span class="badge bg-success fs-6">Đã hoàn thành hiến máu</span>
                     }
-                    else if (status == "Cancelled")
+                    else if (Model.Status == "Cancelled")
                     {
                         <span class="badge bg-danger fs-6">Đã hủy đơn (Cancelled)</span>
                     }
@@ -134,4 +131,3 @@
         </div>
     </div>
 </div>
-

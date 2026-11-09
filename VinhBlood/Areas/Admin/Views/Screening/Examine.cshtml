@@ -1,16 +1,14 @@
 @model VinhBlood.Models.TbRegister
 @{
-    ViewData["Title"] = "Phiếu Khám Sàng Lọc - " + Model.Donor.FullName;
-    var donor = Model.Donor;
-    var campaign = Model.Campaign;
-    var pastDonations = ViewBag.PastDonations as List<VinhBlood.Models.TbDonation> ?? new List<VinhBlood.Models.TbDonation>();
+    ViewData["Title"] = "Phiếu Khám Sàng Lọc - " + (Model.Donor?.FullName ?? "Tình nguyện viên");
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="mb-4">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-1">
             <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
-            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Screening" asp-action="Index" asp-route-campaignId="@campaign.CampaignId">Khám sàng lọc</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Screening" asp-action="Index" asp-route-campaignId="@Model.Campaign?.CampaignId">Khám sàng lọc</a></li>
             <li class="breadcrumb-item active">Hồ sơ khám</li>
         </ol>
     </nav>
@@ -18,7 +16,7 @@
         <h2 class="fw-bold mb-0 text-dark">
             <i class="bi bi-stethoscope text-danger me-2"></i>Phiếu Khám Sàng Lọc Lâm Sàng & Xét Nghiệm
         </h2>
-        <a asp-action="Index" asp-route-campaignId="@campaign.CampaignId" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+        <a asp-action="Index" asp-route-campaignId="@Model.Campaign?.CampaignId" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
             <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách khám
         </a>
     </div>
@@ -31,13 +29,13 @@
             <div class="card-body p-4">
                 <div class="text-center mb-3">
                     <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center fw-bold fs-3 mb-2" style="width: 70px; height: 70px;">
-                        @(donor.FullName.Substring(0, 1).ToUpper())
+                        @(Model.Donor?.FullName?.Substring(0, 1).ToUpper() ?? "U")
                     </div>
-                    <h5 class="fw-bold text-dark mb-0">@donor.FullName</h5>
-                    <span class="text-muted small">@(donor.StudentCode ?? "Khách vãng lai")</span>
+                    <h5 class="fw-bold text-dark mb-0">@(Model.Donor?.FullName ?? "N/A")</h5>
+                    <span class="text-muted small">@(Model.Donor?.StudentCode ?? "Khách vãng lai")</span>
                     <div class="mt-2">
                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill">
-                            Nhóm máu: @(donor.BloodType?.Name ?? "Chưa xác định")
+                            Nhóm máu: @(Model.Donor?.BloodType?.Name ?? "Chưa xác định")
                         </span>
                     </div>
                 </div>
@@ -49,23 +47,23 @@
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-muted">Điện thoại:</span>
-                        <strong class="text-dark">@donor.Phone</strong>
+                        <strong class="text-dark">@(Model.Donor?.Phone ?? "---")</strong>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-muted">CCCD:</span>
-                        <span>@(donor.CitizenId ?? "Chưa có")</span>
+                        <span>@(Model.Donor?.CitizenId ?? "Chưa có")</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-muted">Ngày sinh:</span>
-                        <span>@(donor.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A") (@(donor.Gender == "Male" ? "Nam" : "Nữ"))</span>
+                        <span>@(Model.Donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A") (@(Model.Donor?.Gender == "Male" ? "Nam" : "Nữ"))</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-muted">Khoa / Lớp:</span>
-                        <span class="text-end">@(donor.Class?.Name ?? "N/A")<br/><small class="text-muted">@(donor.Class?.Department?.Name ?? "")</small></span>
+                        <span class="text-end">@(Model.Donor?.Class?.Name ?? "N/A")<br/><small class="text-muted">@(Model.Donor?.Class?.Department?.Name ?? "")</small></span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-muted">Chiến dịch:</span>
-                        <span class="text-danger fw-semibold">@campaign.Name</span>
+                        <span class="text-danger fw-semibold">@(Model.Campaign?.Name ?? "")</span>
                     </li>
                 </ul>
             </div>
@@ -74,10 +72,10 @@
         <!-- Khung lịch sử hiến máu trước đây -->
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-header bg-white py-3 border-bottom">
-                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-danger me-2"></i>Lịch sử hiến máu (@pastDonations.Count lần)</h6>
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history text-danger me-2"></i>Lịch sử hiến máu (@((ViewBag.PastDonations as List<VinhBlood.Models.TbDonation>)?.Count ?? 0) lần)</h6>
             </div>
             <div class="card-body p-3">
-                @if (pastDonations.Any())
+                @if (ViewBag.PastDonations is List<VinhBlood.Models.TbDonation> pastDonations && pastDonations.Any())
                 {
                     <div class="list-group list-group-flush small">
                         @foreach (var p in pastDonations)
@@ -87,7 +85,7 @@
                                     <strong class="text-dark">@p.DonationDate.ToString("dd/MM/yyyy")</strong>
                                     <span class="badge bg-danger">@p.VolumeMl ml</span>
                                 </div>
-                                <div class="text-muted small">@p.Register?.Campaign?.Name</div>
+                                <div class="text-muted small">@(p.Register?.Campaign?.Name ?? "")</div>
                             </div>
                         }
                     </div>
@@ -206,7 +204,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-3">
-                    <a asp-action="Index" asp-route-campaignId="@campaign.CampaignId" class="btn btn-light rounded-pill px-4">Hủy bỏ</a>
+                    <a asp-action="Index" asp-route-campaignId="@Model.Campaign?.CampaignId" class="btn btn-light rounded-pill px-4">Hủy bỏ</a>
                     <button type="submit" class="btn btn-danger rounded-pill px-5 fw-bold shadow">
                         <i class="bi bi-check-circle me-1"></i> Xác Nhận Kết Quả Khám
                     </button>
@@ -231,4 +229,3 @@
         }
     </script>
 }
-

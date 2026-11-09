@@ -1,17 +1,7 @@
 @model VinhBlood.Models.TbDonor
 @{
     ViewData["Title"] = "Hồ sơ Sinh viên - " + Model.FullName;
-    var donations = Model.TbRegisters.Where(r => r.TbDonation != null).Select(r => r.TbDonation!).OrderByDescending(d => d.DonationDate).ToList();
-    var registrations = Model.TbRegisters.OrderByDescending(r => r.RegisterDate).ToList();
-    var totalMl = donations.Sum(d => d.VolumeMl);
-    string cardQrData = $"🩸 THẺ HIẾN MÁU ĐIỆN TỬ - ĐH VINH\n" +
-                        $"Họ tên: {Model.FullName}\n" +
-                        $"Mã ID: {Model.Code}\n" +
-                        (!string.IsNullOrWhiteSpace(Model.StudentCode) ? $"MSSV: {Model.StudentCode}\n" : "") +
-                        $"SĐT: {Model.Phone}\n" +
-                        $"Nhóm máu: {(Model.BloodType?.Name ?? "Chưa rõ")}\n" +
-                        $"Đã hiến: {donations.Count} lần ({totalMl} ml)\n" +
-                        $"CLB VinhBlood";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="mb-4">
@@ -61,7 +51,7 @@
                     <p class="mb-0 text-white-50 small">Khoa: <strong class="text-white">@(Model.Class?.Department?.Name ?? "Trường ĐH Vinh")</strong></p>
                 </div>
                 <div class="col-4 text-end">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=@Uri.EscapeDataString(cardQrData)" 
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=@Uri.EscapeDataString((ViewBag.CardQrData as string) ?? "")" 
                          alt="QR" class="img-fluid rounded-3 bg-white p-1 shadow-sm" style="width: 85px; height: 85px;" />
                 </div>
             </div>
@@ -113,15 +103,15 @@
             <div class="col-sm-6">
                 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
                     <small class="text-muted text-uppercase fw-bold">Tổng Số Lần Đã Hiến Máu</small>
-                    <h3 class="fw-bold text-success mb-0 mt-1">@donations.Count lần</h3>
+                    <h3 class="fw-bold text-success mb-0 mt-1">@((ViewBag.Donations as List<VinhBlood.Models.TbDonation>)?.Count ?? 0) lần</h3>
                     <span class="small text-muted">Được ghi nhận hệ thống</span>
                 </div>
             </div>
             <div class="col-sm-6">
                 <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
                     <small class="text-muted text-uppercase fw-bold">Tổng Thể Tích Đã Hiến</small>
-                    <h3 class="fw-bold text-danger mb-0 mt-1">@totalMl ml</h3>
-                    <span class="small text-muted">Tương đương @Math.Round(totalMl / 250.0, 1) đơn vị chuẩn</span>
+                    <h3 class="fw-bold text-danger mb-0 mt-1">@(ViewBag.TotalMl ?? 0) ml</h3>
+                    <span class="small text-muted">Tương đương @Math.Round(((int)(ViewBag.TotalMl ?? 0)) / 250.0, 1) đơn vị chuẩn</span>
                 </div>
             </div>
         </div>
@@ -144,7 +134,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (donations.Any())
+                            @if (ViewBag.Donations is List<VinhBlood.Models.TbDonation> donations && donations.Any())
                             {
                                 foreach (var d in donations)
                                 {
@@ -160,7 +150,7 @@
                                             <strong class="text-primary">@d.VolumeMl ml</strong>
                                         </td>
                                         <td>
-                                            <span class="badge bg-danger">@d.BloodType.Name</span>
+                                            <span class="badge bg-danger">@(d.BloodType?.Name ?? "---")</span>
                                         </td>
                                         <td class="text-end">
                                             <a href="/Donor/Certificate/@d.DonationId" target="_blank" class="btn btn-outline-danger btn-sm rounded-pill px-3">
@@ -187,7 +177,7 @@
         <!-- Lịch sử các lần đăng ký -->
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
             <div class="card-header bg-white py-3 px-4 border-bottom">
-                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar2-check me-2"></i>Lịch Sử Đăng Ký Chiến Dịch (@registrations.Count lần)</h6>
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar2-check me-2"></i>Lịch Sử Đăng Ký Chiến Dịch (@((ViewBag.Registrations as List<VinhBlood.Models.TbRegister>)?.Count ?? 0) lần)</h6>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -201,13 +191,13 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (registrations.Any())
+                            @if (ViewBag.Registrations is List<VinhBlood.Models.TbRegister> registrations && registrations.Any())
                             {
                                 foreach (var r in registrations)
                                 {
                                     <tr>
                                         <td><span class="font-monospace small">@r.Code</span></td>
-                                        <td>@r.Campaign.Name</td>
+                                        <td>@(r.Campaign?.Name ?? "")</td>
                                         <td><small class="text-muted">@r.RegisterDate.ToString("dd/MM/yyyy")</small></td>
                                         <td>
                                             <span class="badge @(r.Status == "Completed" ? "bg-success" : (r.Status == "CheckedIn" ? "bg-primary" : "bg-secondary")) rounded-pill px-2 py-1">
@@ -224,4 +214,3 @@
         </div>
     </div>
 </div>
-

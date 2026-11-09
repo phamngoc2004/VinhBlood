@@ -1,10 +1,7 @@
 @model VinhBlood.Models.TbDonation
 @{
     ViewData["Title"] = "Chi tiết Lần Hiến Máu #" + Model.DonationId;
-    var donor = Model.Register.Donor;
-    var campaign = Model.Register.Campaign;
-    var gift = Model.TbDonationGifts.FirstOrDefault()?.Gift;
-    string certCode = $"VBD-{Model.DonationDate.Year}-{Model.DonationId:D5}";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="mb-4">
@@ -35,28 +32,28 @@
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
             <div class="card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center">
                 <span class="fw-bold"><i class="bi bi-check-circle-fill me-1"></i> TIẾP NHẬN THÀNH CÔNG VÀO KHO DỰ TRỮ</span>
-                <span class="badge bg-white text-success font-monospace fs-6">MÃ: @certCode</span>
+                <span class="badge bg-white text-success font-monospace fs-6">MÃ: VBD-@Model.DonationDate.Year-@Model.DonationId.ToString("D5")</span>
             </div>
             <div class="card-body p-4 p-md-5">
                 <div class="row g-4 mb-4">
                     <div class="col-sm-6">
                         <small class="text-muted d-block">Tình nguyện viên:</small>
-                        <h4 class="fw-bold text-dark mb-0">@donor.FullName</h4>
-                        <div class="text-muted small">MSSV: @(donor.StudentCode ?? "N/A") • ĐT: @donor.Phone</div>
-                        <div class="text-muted small">Khoa: @(donor.Class?.Department?.Name ?? "ĐH Vinh") - Lớp: @(donor.Class?.Name ?? "")</div>
+                        <h4 class="fw-bold text-dark mb-0">@(Model.Register?.Donor?.FullName ?? "N/A")</h4>
+                        <div class="text-muted small">MSSV: @(Model.Register?.Donor?.StudentCode ?? "N/A") • ĐT: @(Model.Register?.Donor?.Phone ?? "---")</div>
+                        <div class="text-muted small">Khoa: @(Model.Register?.Donor?.Class?.Department?.Name ?? "ĐH Vinh") - Lớp: @(Model.Register?.Donor?.Class?.Name ?? "")</div>
                     </div>
                     <div class="col-sm-6 text-sm-end">
                         <small class="text-muted d-block">Thời điểm lấy máu:</small>
                         <strong class="text-dark fs-5">@Model.DonationDate.ToString("HH:mm - dd/MM/yyyy")</strong>
-                        <div class="small text-muted">Chiến dịch: @campaign.Name</div>
+                        <div class="small text-muted">Chiến dịch: @(Model.Register?.Campaign?.Name ?? "")</div>
                     </div>
                 </div>
 
                 <div class="row g-3 p-4 bg-light rounded-4 mb-4 text-center">
                     <div class="col-md-4">
                         <small class="text-muted text-uppercase fw-bold">Nhóm Máu</small>
-                        <h2 class="fw-bold text-danger mb-0 mt-1">@Model.BloodType.Name</h2>
-                        <span class="badge bg-danger-subtle text-danger border">@Model.BloodType.Code</span>
+                        <h2 class="fw-bold text-danger mb-0 mt-1">@Model.BloodType?.Name</h2>
+                        <span class="badge bg-danger-subtle text-danger border">@Model.BloodType?.Code</span>
                     </div>
                     <div class="col-md-4 border-start border-end">
                         <small class="text-muted text-uppercase fw-bold">Thể Tích Máu</small>
@@ -65,7 +62,7 @@
                     </div>
                     <div class="col-md-4">
                         <small class="text-muted text-uppercase fw-bold">Quà Tặng Trao Tặng</small>
-                        <h5 class="fw-bold text-dark mb-0 mt-2">@(gift?.Name ?? "Gói quà CLB")</h5>
+                        <h5 class="fw-bold text-dark mb-0 mt-2">@(Model.TbDonationGifts?.FirstOrDefault()?.Gift?.Name ?? "Gói quà CLB")</h5>
                         <span class="badge bg-warning-subtle text-dark border">Đã trao</span>
                     </div>
                 </div>
@@ -94,4 +91,3 @@
         </div>
     </div>
 </div>
-

@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Quản lý Tin nhắn Liên hệ";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int i = 1;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -54,9 +55,6 @@
                 </tr>
             </thead>
             <tbody>
-                @{
-                    int i = 1;
-                }
                 @if (!Model.Any())
                 {
                     <tr>
@@ -68,9 +66,7 @@
                 }
                 @foreach (var item in Model)
                 {
-                    var isUnread = !item.IsRead;
-
-                    <tr class="@(isUnread ? "table-warning fw-semibold" : "")">
+                    <tr class="@(!item.IsRead ? "table-warning fw-semibold" : "")">
                         <td class="text-muted">@(i++)</td>
                         <td>
                             <div class="text-dark">@item.FullName</div>
@@ -126,4 +122,3 @@
         </table>
     </div>
 </div>
-

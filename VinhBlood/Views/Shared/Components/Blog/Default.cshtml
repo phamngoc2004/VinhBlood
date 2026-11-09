@@ -6,28 +6,19 @@
 {
     @foreach (var item in Model)
     {
-        var categoryName = item.Category?.Name ?? "Tin tức";
-        var imgSrc = !string.IsNullOrEmpty(item.ImageUrl) 
-            ? item.ImageUrl 
-            : "/assets/img/departments-4.jpg";
-
-        // BÀI THỰC HÀNH 8: Tạo URL chi tiết bài viết thân thiện chuẩn SEO /blog/{alias}-{id}.html
-        var slug = Function.TitleSlugGenerationAlias(item.Title);
-        string sURL = $"/blog/{slug}-{item.BlogId}.html";
-
         <div class="col-lg-4 col-md-6">
             <div class="vb-blog-card h-100 d-flex flex-column">
                 <div class="vb-blog-thumb">
-                    <a href="@sURL">
-                        <img src="@imgSrc" 
+                    <a href="@Function.GetBlogUrl(item)">
+                        <img src="@(item.ImageUrl ?? "/assets/img/departments-4.jpg")" 
                              alt="@item.Title" 
                              onerror="this.onerror=null; this.src='/assets/img/departments-4.jpg';" />
                     </a>
                 </div>
                 <div class="vb-blog-body d-flex flex-column flex-grow-1">
-                    <span class="vb-blog-badge">@categoryName</span>
+                    <span class="vb-blog-badge">@(item.Category?.Name ?? "Tin tức")</span>
                     <h5 class="vb-blog-title">
-                        <a href="@sURL" class="text-dark text-decoration-none">
+                        <a href="@Function.GetBlogUrl(item)" class="text-dark text-decoration-none">
                             @item.Title
                         </a>
                     </h5>
@@ -36,7 +27,7 @@
                     </p>
                     <div class="d-flex justify-content-between align-items-center small text-muted pt-3 border-top mt-auto">
                         <span><i class="bi bi-eye me-1"></i> @item.ViewCount lượt xem</span>
-                        <a href="@sURL" class="text-danger fw-semibold text-decoration-none">
+                        <a href="@Function.GetBlogUrl(item)" class="text-danger fw-semibold text-decoration-none">
                             Đọc chi tiết <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>

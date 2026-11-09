@@ -1,10 +1,10 @@
 @model List<VinhBlood.Models.TbDonation>
+@using VinhBlood.Utilities
 @{
     ViewData["Title"] = "Báo Cáo Thống Kê & Điểm Rèn Luyện";
-    var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
-    int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
-    var bloodStats = ViewBag.BloodGroupStats as List<VinhBlood.Areas.Admin.Models.BloodGroupStatViewModel>;
-    var deptStats = ViewBag.DeptStats as List<VinhBlood.Areas.Admin.Models.DepartmentStatViewModel>;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int rank = 1;
+    int stt = 1;
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -22,7 +22,7 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-        <a asp-action="ExportTrainingPoints" asp-route-campaignId="@selectedCampaignId" class="btn btn-success rounded-pill px-4 shadow-sm fw-bold">
+        <a asp-action="ExportTrainingPoints" asp-route-campaignId="@ViewBag.SelectedCampaignId" class="btn btn-success rounded-pill px-4 shadow-sm fw-bold">
             <i class="bi bi-file-earmark-excel-fill me-1"></i> Xuất File Điểm Rèn Luyện (Excel)
         </a>
     </div>
@@ -62,21 +62,18 @@
                 <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pie-chart-fill text-danger me-2"></i>Cơ Cấu Tỷ Lệ Theo Nhóm Máu</h6>
             </div>
             <div class="card-body p-4">
-                @if (bloodStats != null)
+                @if (ViewBag.BloodGroupStats is List<VinhBlood.Areas.Admin.Models.BloodGroupStatViewModel> bloodStats && bloodStats.Any())
                 {
                     <div class="d-flex flex-column gap-3">
                         @foreach (var bs in bloodStats)
                         {
-                            int count = bs.Count;
-                            int total = ViewBag.TotalDonations > 0 ? ViewBag.TotalDonations : 1;
-                            int pct = (int)Math.Round((double)count / total * 100);
                             <div>
                                 <div class="d-flex justify-content-between small fw-bold mb-1">
                                     <span>Nhóm máu @bs.BloodType</span>
-                                    <span class="text-danger">@count lượt (@pct%) - @bs.TotalVolume ml</span>
+                                    <span class="text-danger">@bs.Count lượt (@Function.GetProgressPercent((int?)ViewBag.TotalDonations, bs.Count)%) - @bs.TotalVolume ml</span>
                                 </div>
                                 <div class="progress" style="height: 10px;">
-                                    <div class="progress-bar bg-danger" style="width: @pct%;"></div>
+                                    <div class="progress-bar bg-danger" style="width: @Function.GetProgressPercent((int?)ViewBag.TotalDonations, bs.Count)%;"></div>
                                 </div>
                             </div>
                         }
@@ -93,16 +90,15 @@
                 <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Khoa / Viện Tham Gia Tích Cực</h6>
             </div>
             <div class="card-body p-4">
-                @if (deptStats != null)
+                @if (ViewBag.DeptStats is List<VinhBlood.Areas.Admin.Models.DepartmentStatViewModel> deptStats && deptStats.Any())
                 {
                     <div class="list-group list-group-flush">
-                        @{ int rank = 1; }
                         @foreach (var ds in deptStats)
                         {
                             <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge @(rank == 1 ? "bg-warning text-dark" : (rank == 2 ? "bg-secondary text-white" : "bg-light text-dark border")) rounded-circle" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
-                                        @rank
+                                        @(rank++)
                                     </span>
                                     <span class="fw-semibold text-dark">@ds.Department</span>
                                 </div>
@@ -110,7 +106,6 @@
                                     @ds.Count sinh viên (@ds.TotalVolume ml)
                                 </span>
                             </div>
-                            rank++;
                         }
                     </div>
                 }
@@ -127,11 +122,14 @@
         <form method="get" class="d-flex align-items-center gap-2">
             <select name="campaignId" class="form-select form-select-sm" onchange="this.form.submit()">
                 <option value="0">-- Tất cả các chiến dịch --</option>
-                @foreach (var c in campaigns)
+                @if (ViewBag.Campaigns is List<VinhBlood.Models.TbCampaign> campaigns)
                 {
-                    <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampaignId)">
-                        @c.Name (@c.Code)
-                    </option>
+                    foreach (var c in campaigns)
+                    {
+                        <option value="@c.CampaignId" selected="@(c.CampaignId == (ViewBag.SelectedCampaignId ?? 0))">
+                            @c.Name (@c.Code)
+                        </option>
+                    }
                 }
             </select>
         </form>
@@ -156,18 +154,14 @@
                 <tbody>
                     @if (Model.Any())
                     {
-                        int stt = 1;
                         foreach (var item in Model)
                         {
-                            var donor = item.Register.Donor;
-                            var camp = item.Register.Campaign;
-                            bool isStudent = !string.IsNullOrEmpty(donor.StudentCode);
                             <tr>
-                                <td class="text-muted fw-bold">@stt</td>
+                                <td class="text-muted fw-bold">@(stt++)</td>
                                 <td>
-                                    @if (isStudent)
+                                    @if (!string.IsNullOrEmpty(item.Register?.Donor?.StudentCode))
                                     {
-                                        <span class="badge bg-light text-dark border font-monospace fs-6">@donor.StudentCode</span>
+                                        <span class="badge bg-light text-dark border font-monospace fs-6">@item.Register.Donor.StudentCode</span>
                                     }
                                     else
                                     {
@@ -175,24 +169,24 @@
                                     }
                                 </td>
                                 <td>
-                                    <strong class="text-dark">@donor.FullName</strong>
-                                    <small class="d-block text-muted">@donor.Phone</small>
+                                    <strong class="text-dark">@(item.Register?.Donor?.FullName ?? "N/A")</strong>
+                                    <small class="d-block text-muted">@(item.Register?.Donor?.Phone ?? "---")</small>
                                 </td>
                                 <td>
-                                    <span class="d-block small">@(donor.Class?.Name ?? "Tự do")</span>
-                                    <small class="text-muted">@(donor.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
+                                    <span class="d-block small">@(item.Register?.Donor?.Class?.Name ?? "Tự do")</span>
+                                    <small class="text-muted">@(item.Register?.Donor?.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
                                 </td>
                                 <td>
-                                    <span class="small text-danger fw-semibold">@camp.Name</span>
+                                    <span class="small text-danger fw-semibold">@(item.Register?.Campaign?.Name ?? "")</span>
                                 </td>
                                 <td>
                                     <span class="small">@item.DonationDate.ToString("dd/MM/yyyy")</span>
                                 </td>
                                 <td>
-                                    <span class="badge bg-danger">@item.VolumeMl ml (@item.BloodType.Name)</span>
+                                    <span class="badge bg-danger">@item.VolumeMl ml (@(item.BloodType?.Name ?? ""))</span>
                                 </td>
                                 <td>
-                                    @if (isStudent)
+                                    @if (!string.IsNullOrEmpty(item.Register?.Donor?.StudentCode))
                                     {
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold">
                                             <i class="bi bi-plus-circle-fill me-1"></i>+10 Điểm (TC3)
@@ -211,7 +205,6 @@
                                     </a>
                                 </td>
                             </tr>
-                            stt++;
                         }
                     }
                     else
@@ -227,4 +220,3 @@
         </div>
     </div>
 </div>
-

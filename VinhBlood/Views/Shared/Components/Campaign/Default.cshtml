@@ -6,38 +6,20 @@
 {
     @foreach (var item in Model)
     {
-        var isOpen = string.Equals(item.Status, "Open", StringComparison.OrdinalIgnoreCase);
-        var isDraft = string.Equals(item.Status, "Draft", StringComparison.OrdinalIgnoreCase);
-
-        var target = item.TargetNumber ?? 0;
-        var received = item.ReceivedNumber ?? 0;
-        var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
-
-        var statusClass = isOpen ? "status-open" : (isDraft ? "status-draft" : "status-closed");
-        var statusText = isOpen ? "ĐANG MỞ ĐĂNG KÝ" : (isDraft ? "SẮP DIỄN RA" : "ĐÃ KẾT THÚC");
-
-        var imgSrc = !string.IsNullOrEmpty(item.ImageUrl)
-            ? item.ImageUrl
-            : "/assets/img/departments-1.jpg";
-
-        // BÀI THỰC HÀNH 7: Tạo URL chi tiết thân thiện chuẩn SEO bằng Function.TitleSlugGenerationAlias
-        var slug = Function.TitleSlugGenerationAlias(item.Name);
-        string sURL = $"/campaign/{slug}-{item.CampaignId}.html";
-
         <div class="col-lg-4 col-md-6">
             <div class="vb-campaign-card h-100">
                 <div class="vb-campaign-thumb position-relative">
-                    <a href="@sURL">
-                        <img src="@imgSrc" 
+                    <a href="@Function.GetCampaignUrl(item)">
+                        <img src="@(item.ImageUrl ?? "/assets/img/departments-1.jpg")" 
                              alt="@item.Name" 
                              onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
                     </a>
-                    <span class="vb-campaign-status @statusClass">@statusText</span>
+                    <span class="vb-campaign-status @Function.GetCampaignStatusClass(item.Status)">@Function.GetCampaignStatusText(item.Status)</span>
                 </div>
                 <div class="vb-campaign-body d-flex flex-column">
                     <span class="vb-campaign-code">MÃ: @item.Code</span>
                     <h4 class="vb-campaign-title">
-                        <a href="@sURL" class="text-dark text-decoration-none">
+                        <a href="@Function.GetCampaignUrl(item)" class="text-dark text-decoration-none">
                             @item.Name
                         </a>
                     </h4>
@@ -56,19 +38,19 @@
                         </div>
                         <div>
                             <i class="bi bi-bullseye"></i> 
-                            <strong>Chỉ tiêu:</strong> @target đơn vị máu
+                            <strong>Chỉ tiêu:</strong> @(item.TargetNumber ?? 0) đơn vị máu
                         </div>
                     </div>
 
                     <div class="mt-auto">
-                        @if (isOpen || received > 0)
+                        @if (string.Equals(item.Status, "Open", StringComparison.OrdinalIgnoreCase) || (item.ReceivedNumber ?? 0) > 0)
                         {
                             <div class="d-flex justify-content-between small text-muted mb-1">
                                 <span>Tiến độ tiếp nhận</span>
-                                <span class="fw-bold text-danger">@received / @target (@percent%)</span>
+                                <span class="fw-bold text-danger">@(item.ReceivedNumber ?? 0) / @(item.TargetNumber ?? 0) (@Function.GetProgressPercent(item.TargetNumber, item.ReceivedNumber)%)</span>
                             </div>
                             <div class="vb-progress mb-3">
-                                <div class="vb-progress-bar" style="width: @percent%;"></div>
+                                <div class="vb-progress-bar" style="width: @Function.GetProgressPercent(item.TargetNumber, item.ReceivedNumber)%;"></div>
                             </div>
                         }
                         else
@@ -83,15 +65,15 @@
                         }
 
                         <div class="vb-campaign-footer pt-3 d-flex gap-2">
-                            @if (isOpen)
+                            @if (string.Equals(item.Status, "Open", StringComparison.OrdinalIgnoreCase))
                             {
-                                <a href="@sURL" class="btn btn-outline-danger w-100 rounded-pill fw-semibold">
+                                <a href="@Function.GetCampaignUrl(item)" class="btn btn-outline-danger w-100 rounded-pill fw-semibold">
                                     <i class="bi bi-pencil-square me-1"></i> Đăng Ký Tham Gia
                                 </a>
                             }
                             else
                             {
-                                <a href="@sURL" class="btn btn-secondary w-100 rounded-pill fw-semibold opacity-75">
+                                <a href="@Function.GetCampaignUrl(item)" class="btn btn-secondary w-100 rounded-pill fw-semibold opacity-75">
                                     <i class="bi bi-clock me-1"></i> Sắp Mở Cổng
                                 </a>
                             }

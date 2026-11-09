@@ -1,8 +1,7 @@
 @model List<VinhBlood.Models.TbDonor>
 @{
     ViewData["Title"] = "Quản Lý Hồ Sơ Sinh Viên & Người Hiến Máu";
-    var departments = ViewBag.Departments as List<VinhBlood.Models.TbDepartment> ?? new List<VinhBlood.Models.TbDepartment>();
-    var bloodTypes = ViewBag.BloodTypes as List<VinhBlood.Models.TbBloodType> ?? new List<VinhBlood.Models.TbBloodType>();
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -67,9 +66,12 @@
                 <label class="form-label small fw-bold">Khoa / Viện:</label>
                 <select name="departmentId" class="form-select" onchange="this.form.submit()">
                     <option value="">-- Tất cả Khoa / Viện --</option>
-                    @foreach (var d in departments)
+                    @if (ViewBag.Departments is List<VinhBlood.Models.TbDepartment> departments)
                     {
-                        <option value="@d.DepartmentId" selected="@(ViewBag.SelectedDepartmentId == d.DepartmentId)">@d.Name</option>
+                        foreach (var d in departments)
+                        {
+                            <option value="@d.DepartmentId" selected="@(ViewBag.SelectedDepartmentId == d.DepartmentId)">@d.Name</option>
+                        }
                     }
                 </select>
             </div>
@@ -77,9 +79,12 @@
                 <label class="form-label small fw-bold">Nhóm máu:</label>
                 <select name="bloodTypeId" class="form-select" onchange="this.form.submit()">
                     <option value="">-- Tất cả nhóm máu --</option>
-                    @foreach (var bt in bloodTypes)
+                    @if (ViewBag.BloodTypes is List<VinhBlood.Models.TbBloodType> bloodTypes)
                     {
-                        <option value="@bt.BloodTypeId" selected="@(ViewBag.SelectedBloodTypeId == bt.BloodTypeId)">@bt.Name (@bt.Code)</option>
+                        foreach (var bt in bloodTypes)
+                        {
+                            <option value="@bt.BloodTypeId" selected="@(ViewBag.SelectedBloodTypeId == bt.BloodTypeId)">@bt.Name (@bt.Code)</option>
+                        }
                     }
                 </select>
             </div>
@@ -112,8 +117,6 @@
                     {
                         foreach (var item in Model)
                         {
-                            var donationCount = item.TbRegisters.Count(r => r.TbDonation != null);
-                            var totalMl = item.TbRegisters.Where(r => r.TbDonation != null).Sum(r => r.TbDonation!.VolumeMl);
                             <tr>
                                 <td>
                                     <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
@@ -146,10 +149,10 @@
                                     }
                                 </td>
                                 <td>
-                                    <span class="badge bg-success px-2 py-1">@donationCount lần</span>
-                                    @if (totalMl > 0)
+                                    <span class="badge bg-success px-2 py-1">@(item.TbRegisters.Count(r => r.TbDonation != null)) lần</span>
+                                    @if (item.TbRegisters.Where(r => r.TbDonation != null).Sum(r => r.TbDonation!.VolumeMl) > 0)
                                     {
-                                        <small class="d-block text-muted">@totalMl ml</small>
+                                        <small class="d-block text-muted">@(item.TbRegisters.Where(r => r.TbDonation != null).Sum(r => r.TbDonation!.VolumeMl)) ml</small>
                                     }
                                 </td>
                                 <td>
@@ -198,4 +201,3 @@
         </div>
     </div>
 </div>
-

@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Quản lý Thông báo";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int i = 1;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -12,7 +13,7 @@
     <a asp-action="Create" class="btn btn-primary-custom">
         <i class="bi bi-send-plus-fill me-1"></i> Soạn & Gửi thông báo
     </a>
-</div>k
+</div>
 
 @if (TempData["SuccessMessage"] != null)
 {
@@ -65,9 +66,6 @@
                 </tr>
             </thead>
             <tbody>
-                @{
-                    int i = 1;
-                }
                 @if (!Model.Any())
                 {
                     <tr>
@@ -79,17 +77,14 @@
                 }
                 @foreach (var item in Model)
                 {
-                    var isEmail = item.Channel == "Email";
-                    var isSMS = item.Channel == "SMS";
-
                     <tr>
                         <td class="text-muted fw-bold">@(i++)</td>
                         <td>
-                            @if (isEmail)
+                            @if (item.Channel == "Email")
                             {
                                 <span class="badge bg-primary-subtle text-primary"><i class="bi bi-envelope-fill me-1"></i>Email</span>
                             }
-                            else if (isSMS)
+                            else if (item.Channel == "SMS")
                             {
                                 <span class="badge bg-warning-subtle text-warning"><i class="bi bi-chat-text-fill me-1"></i>SMS</span>
                             }
@@ -143,4 +138,3 @@
         </table>
     </div>
 </div>
-

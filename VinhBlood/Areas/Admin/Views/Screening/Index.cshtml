@@ -1,8 +1,7 @@
 @model List<VinhBlood.Models.TbRegister>
 @{
     ViewData["Title"] = "Bàn Khám Sàng Lọc Y Tế";
-    var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
-    int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -68,11 +67,14 @@
             <div class="col-md-4">
                 <label class="form-label small fw-bold">Chiến dịch:</label>
                 <select name="campaignId" class="form-select" onchange="this.form.submit()">
-                    @foreach (var c in campaigns)
+                    @if (ViewBag.Campaigns is List<VinhBlood.Models.TbCampaign> campaigns)
                     {
-                        <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampaignId)">
-                            @c.Name (@c.Code)
-                        </option>
+                        foreach (var c in campaigns)
+                        {
+                            <option value="@c.CampaignId" selected="@(c.CampaignId == (ViewBag.SelectedCampaignId ?? 0))">
+                                @c.Name (@c.Code)
+                            </option>
+                        }
                     }
                 </select>
             </div>
@@ -91,7 +93,7 @@
             </div>
             <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-danger w-100"><i class="bi bi-funnel"></i> Lọc</button>
-                <a asp-action="Index" asp-route-campaignId="@selectedCampaignId" class="btn btn-light"><i class="bi bi-arrow-clockwise"></i></a>
+                <a asp-action="Index" asp-route-campaignId="@ViewBag.SelectedCampaignId" class="btn btn-light"><i class="bi bi-arrow-clockwise"></i></a>
             </div>
         </form>
 
@@ -112,19 +114,18 @@
                     {
                         foreach (var item in Model)
                         {
-                            var donor = item.Donor;
                             <tr>
                                 <td>
                                     <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
                                     <small class="d-block text-muted">@item.RegisterDate.ToString("HH:mm dd/MM")</small>
                                 </td>
                                 <td>
-                                    <strong class="text-dark d-block">@donor.FullName</strong>
-                                    <small class="text-muted">MSSV: @(donor.StudentCode ?? "N/A") • ĐT: @donor.Phone</small>
+                                    <strong class="text-dark d-block">@(item.Donor?.FullName ?? "N/A")</strong>
+                                    <small class="text-muted">MSSV: @(item.Donor?.StudentCode ?? "N/A") • ĐT: @(item.Donor?.Phone ?? "---")</small>
                                 </td>
                                 <td>
-                                    <span class="d-block small">@(donor.Class?.Name ?? "Tự do")</span>
-                                    <small class="text-muted">@(donor.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
+                                    <span class="d-block small">@(item.Donor?.Class?.Name ?? "Tự do")</span>
+                                    <small class="text-muted">@(item.Donor?.Class?.Department?.Name ?? "Trường ĐH Vinh")</small>
                                 </td>
                                 <td>
                                     <div class="small text-secondary" style="max-width: 320px;">
@@ -177,4 +178,3 @@
         </div>
     </div>
 </div>
-

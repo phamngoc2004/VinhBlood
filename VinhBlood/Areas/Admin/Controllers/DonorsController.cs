@@ -83,6 +83,23 @@ namespace VinhBlood.Areas.Admin.Controllers
                 return NotFound("Không tìm thấy hồ sơ người hiến máu!");
             }
 
+            var donations = donor.TbRegisters.Where(r => r.TbDonation != null).Select(r => r.TbDonation!).OrderByDescending(d => d.DonationDate).ToList();
+            var registrations = donor.TbRegisters.OrderByDescending(r => r.RegisterDate).ToList();
+            var totalMl = donations.Sum(d => d.VolumeMl);
+            string cardQrData = $"🩸 THẺ HIẾN MÁU ĐIỆN TỬ - ĐH VINH\n" +
+                                $"Họ tên: {donor.FullName}\n" +
+                                $"Mã ID: {donor.Code}\n" +
+                                (!string.IsNullOrWhiteSpace(donor.StudentCode) ? $"MSSV: {donor.StudentCode}\n" : "") +
+                                $"SĐT: {donor.Phone}\n" +
+                                $"Nhóm máu: {(donor.BloodType?.Name ?? "Chưa rõ")}\n" +
+                                $"Đã hiến: {donations.Count} lần ({totalMl} ml)\n" +
+                                $"CLB VinhBlood";
+
+            ViewBag.Donations = donations;
+            ViewBag.Registrations = registrations;
+            ViewBag.TotalMl = totalMl;
+            ViewBag.CardQrData = cardQrData;
+
             return View(donor);
         }
 

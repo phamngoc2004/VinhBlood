@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Quản lý Tài Khoản";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int i = 1;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -55,9 +56,6 @@
                 </tr>
             </thead>
             <tbody>
-                @{
-                    int i = 1;
-                }
                 @if (!Model.Any())
                 {
                     <tr>
@@ -69,13 +67,11 @@
                 }
                 @foreach (var item in Model)
                 {
-                    var isAdmin = item.RoleId == 1 || (item.Role != null && item.Role.RoleName.ToLower().Contains("admin"));
-
                     <tr>
                         <td class="text-muted fw-bold">@(i++)</td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle @(isAdmin ? "bg-danger text-white" : "bg-primary-subtle text-primary") d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; font-size: 0.9rem;">
+                                <div class="rounded-circle @(item.RoleId == 1 ? "bg-danger text-white" : "bg-primary-subtle text-primary") d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; font-size: 0.9rem;">
                                     @(item.FullName.Length >= 2 ? item.FullName.Substring(0, 2).ToUpper() : "U")
                                 </div>
                                 <div>
@@ -98,7 +94,7 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge @(isAdmin ? "bg-danger" : "bg-info text-dark")">
+                            <span class="badge @(item.RoleId == 1 ? "bg-danger" : "bg-info text-dark")">
                                 @(item.Role?.RoleName ?? "Thành viên")
                             </span>
                         </td>

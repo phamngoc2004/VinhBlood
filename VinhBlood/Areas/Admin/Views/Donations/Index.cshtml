@@ -1,10 +1,6 @@
 @{
     ViewData["Title"] = "Bàn Lấy Máu & Quản Lý Túi Máu";
-    var campaigns = ViewBag.Campaigns as List<VinhBlood.Models.TbCampaign> ?? new List<VinhBlood.Models.TbCampaign>();
-    int selectedCampaignId = ViewBag.SelectedCampaignId ?? 0;
-    string currentTab = ViewBag.CurrentTab as string ?? "waiting";
-    var waitingDonors = ViewBag.WaitingDonors as List<VinhBlood.Models.TbRegister> ?? new List<VinhBlood.Models.TbRegister>();
-    var completedDonations = ViewBag.CompletedDonations as List<VinhBlood.Models.TbDonation> ?? new List<VinhBlood.Models.TbDonation>();
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -70,28 +66,31 @@
             <!-- Tabs -->
             <ul class="nav nav-pills card-header-pills">
                 <li class="nav-item">
-                    <a class="nav-link @(currentTab == "waiting" ? "active bg-danger" : "text-dark") fw-semibold" 
-                       asp-action="Index" asp-route-campaignId="@selectedCampaignId" asp-route-tab="waiting">
-                        <i class="bi bi-hourglass-split me-1"></i> Chờ lấy máu (@waitingDonors.Count)
+                    <a class="nav-link @(ViewBag.CurrentTab != "completed" ? "active bg-danger" : "text-dark") fw-semibold" 
+                       asp-action="Index" asp-route-campaignId="@ViewBag.SelectedCampaignId" asp-route-tab="waiting">
+                        <i class="bi bi-hourglass-split me-1"></i> Chờ lấy máu (@((ViewBag.WaitingDonors as List<VinhBlood.Models.TbRegister>)?.Count ?? 0))
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link @(currentTab == "completed" ? "active bg-danger" : "text-dark") fw-semibold" 
-                       asp-action="Index" asp-route-campaignId="@selectedCampaignId" asp-route-tab="completed">
-                        <i class="bi bi-check2-all me-1"></i> Đã hoàn thành hiến (@completedDonations.Count)
+                    <a class="nav-link @(ViewBag.CurrentTab == "completed" ? "active bg-danger" : "text-dark") fw-semibold" 
+                       asp-action="Index" asp-route-campaignId="@ViewBag.SelectedCampaignId" asp-route-tab="completed">
+                        <i class="bi bi-check2-all me-1"></i> Đã hoàn thành hiến (@((ViewBag.CompletedDonations as List<VinhBlood.Models.TbDonation>)?.Count ?? 0))
                     </a>
                 </li>
             </ul>
 
             <!-- Chiến dịch select -->
             <form method="get" class="d-flex align-items-center gap-2">
-                <input type="hidden" name="tab" value="@currentTab" />
+                <input type="hidden" name="tab" value="@ViewBag.CurrentTab" />
                 <select name="campaignId" class="form-select form-select-sm" onchange="this.form.submit()">
-                    @foreach (var c in campaigns)
+                    @if (ViewBag.Campaigns is List<VinhBlood.Models.TbCampaign> campaigns)
                     {
-                        <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampaignId)">
-                            @c.Name (@c.Code)
-                        </option>
+                        foreach (var c in campaigns)
+                        {
+                            <option value="@c.CampaignId" selected="@(c.CampaignId == (ViewBag.SelectedCampaignId ?? 0))">
+                                @c.Name (@c.Code)
+                            </option>
+                        }
                     }
                 </select>
             </form>
@@ -99,7 +98,7 @@
     </div>
 
     <div class="card-body p-4">
-        @if (currentTab == "waiting")
+        @if (ViewBag.CurrentTab != "completed")
         {
             <!-- Danh sách người chờ lấy máu -->
             <div class="table-responsive">
@@ -114,22 +113,21 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @if (waitingDonors.Any())
+                        @if (ViewBag.WaitingDonors is List<VinhBlood.Models.TbRegister> waitingDonors && waitingDonors.Any())
                         {
                             foreach (var item in waitingDonors)
                             {
-                                var donor = item.Donor;
                                 <tr>
                                     <td>
                                         <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
                                     </td>
                                     <td>
-                                        <strong class="text-dark d-block">@donor.FullName</strong>
-                                        <small class="text-muted">MSSV: @(donor.StudentCode ?? "N/A") • ĐT: @donor.Phone</small>
+                                        <strong class="text-dark d-block">@(item.Donor?.FullName ?? "N/A")</strong>
+                                        <small class="text-muted">MSSV: @(item.Donor?.StudentCode ?? "N/A") • ĐT: @(item.Donor?.Phone ?? "---")</small>
                                     </td>
                                     <td>
-                                        <span class="d-block small">@(donor.Class?.Name ?? "Tự do")</span>
-                                        <small class="text-muted">@(donor.Class?.Department?.Name ?? "ĐH Vinh")</small>
+                                        <span class="d-block small">@(item.Donor?.Class?.Name ?? "Tự do")</span>
+                                        <small class="text-muted">@(item.Donor?.Class?.Department?.Name ?? "ĐH Vinh")</small>
                                     </td>
                                     <td>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 mb-1">
@@ -175,30 +173,28 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @if (completedDonations.Any())
+                        @if (ViewBag.CompletedDonations is List<VinhBlood.Models.TbDonation> completedDonations && completedDonations.Any())
                         {
                             foreach (var item in completedDonations)
                             {
-                                var donor = item.Register.Donor;
-                                var gift = item.TbDonationGifts.FirstOrDefault()?.Gift;
                                 <tr>
                                     <td>
                                         <span class="fw-bold font-monospace text-danger">#DON-@item.DonationId.ToString("D5")</span>
                                         <small class="d-block text-muted">@item.DonationDate.ToString("HH:mm dd/MM/yyyy")</small>
                                     </td>
                                     <td>
-                                        <strong class="text-dark d-block">@donor.FullName</strong>
-                                        <small class="text-muted">MSSV: @(donor.StudentCode ?? "N/A") • @(donor.Class?.Name ?? "")</small>
+                                        <strong class="text-dark d-block">@(item.Register?.Donor?.FullName ?? "N/A")</strong>
+                                        <small class="text-muted">MSSV: @(item.Register?.Donor?.StudentCode ?? "N/A") • @(item.Register?.Donor?.Class?.Name ?? "")</small>
                                     </td>
                                     <td>
-                                        <span class="badge bg-danger fs-6 px-3 py-1">@item.BloodType.Name</span>
+                                        <span class="badge bg-danger fs-6 px-3 py-1">@(item.BloodType?.Name ?? "---")</span>
                                     </td>
                                     <td>
                                         <strong class="text-dark fs-6">@item.VolumeMl ml</strong>
                                     </td>
                                     <td>
                                         <span class="badge bg-light text-dark border">
-                                            <i class="bi bi-gift-fill text-warning me-1"></i>@(gift?.Name ?? "Quà lưu niệm")
+                                            <i class="bi bi-gift-fill text-warning me-1"></i>@(item.TbDonationGifts?.FirstOrDefault()?.Gift?.Name ?? "Quà lưu niệm")
                                         </span>
                                     </td>
                                     <td>
@@ -229,4 +225,3 @@
         }
     </div>
 </div>
-

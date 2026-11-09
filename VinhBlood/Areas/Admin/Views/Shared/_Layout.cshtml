@@ -1,27 +1,12 @@
 @using Microsoft.AspNetCore.Http
-@{
-    var pageTitle = ViewData["Title"] as string ?? "Tổng quan";
-    var currentCtrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var sessionName = Context.Session.GetString("FullName") ?? "Quản trị viên";
-    var sessionRole = Context.Session.GetString("RoleName") ?? "Admin";
-    var avatarLetter = sessionName.Length >= 2 ? sessionName.Substring(0, 2).ToUpper() : "AD";
-    var roleId = Context.Session.GetInt32("RoleId") ?? 1;
-
-    var rLower = sessionRole.ToLower();
-    var uLower = (Context.Session.GetString("Username") ?? "").ToLower();
-    var fLower = sessionName.ToLower();
-
-    var isAdmin = roleId == 1 || rLower.Contains("admin") || uLower == "admin";
-    var isMedical = isAdmin || roleId == 4 || rLower.Contains("medical") || rLower.Contains("doctor") || rLower.Contains("y tế") || rLower.Contains("bác sĩ") || rLower.Contains("bac") || uLower.StartsWith("bs") || fLower.Contains("bs.") || fLower.Contains("bác sĩ");
-    var isOrganizer = isAdmin || roleId == 2 || rLower.Contains("organizer") || rLower.Contains("btc") || rLower.Contains("tổ chức") || rLower.Contains("staff") || rLower.Contains("nhân viên");
-}
+@using VinhBlood.Utilities
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@pageTitle - VinhBlood Admin</title>
+    <title>@(ViewData["Title"] ?? "Tổng quan") - VinhBlood Admin</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,18 +33,18 @@
                 </div>
             </a>
             <div class="sidebar-profile">
-                <div class="profile-avatar">@avatarLetter</div>
+                <div class="profile-avatar">@Function.GetAvatarLetter(Context.Session)</div>
 
                 <div>
-                    <strong>@sessionName</strong>
-                    <small class="badge bg-danger-subtle text-danger px-2 py-0 border">@sessionRole</small>
+                    <strong>@Function.GetFullName(Context.Session)</strong>
+                    <small class="badge bg-danger-subtle text-danger px-2 py-0 border">@Function.GetRoleName(Context.Session)</small>
                 </div>
             </div>
 
             <nav class="sidebar-menu">
                 <span class="menu-title">TỔNG QUAN</span>
 
-                <a class="menu-item @(currentCtrl == "Home" ? "active" : "")"
+                <a class="menu-item @Function.ActiveClass(ViewContext, "Home")"
                    asp-area="Admin"
                    asp-controller="Home"
                    asp-action="Index">
@@ -67,13 +52,13 @@
                     <span>Bảng điều khiển</span>
                 </a>
 
-                @if (isOrganizer || isMedical)
+                @if (Function.IsOrganizer(Context.Session) || Function.IsMedical(Context.Session))
                 {
                     <span class="menu-title">QUY TRÌNH TIẾP NHẬN & Y TẾ</span>
 
-                    @if (isOrganizer)
+                    @if (Function.IsOrganizer(Context.Session))
                     {
-                        <a class="menu-item @(currentCtrl == "CheckIn" ? "active" : "")"
+                        <a class="menu-item @Function.ActiveClass(ViewContext, "CheckIn")"
                            asp-area="Admin"
                            asp-controller="CheckIn"
                            asp-action="Index">
@@ -82,9 +67,9 @@
                         </a>
                     }
 
-                    @if (isMedical)
+                    @if (Function.IsMedical(Context.Session))
                     {
-                        <a class="menu-item @(currentCtrl == "Screening" ? "active" : "")"
+                        <a class="menu-item @Function.ActiveClass(ViewContext, "Screening")"
                            asp-area="Admin"
                            asp-controller="Screening"
                            asp-action="Index">
@@ -93,7 +78,7 @@
                         </a>
                     }
 
-                    <a class="menu-item @(currentCtrl == "Donations" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Donations")"
                        asp-area="Admin"
                        asp-controller="Donations"
                        asp-action="Index">
@@ -101,7 +86,7 @@
                         <span>Bàn lấy máu & Túi máu</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Stocks" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Stocks")"
                        asp-area="Admin"
                        asp-controller="Stocks"
                        asp-action="Index">
@@ -110,13 +95,13 @@
                     </a>
                 }
 
-                @if (isOrganizer || isMedical)
+                @if (Function.IsOrganizer(Context.Session) || Function.IsMedical(Context.Session))
                 {
                     <span class="menu-title">QUẢN LÝ SINH VIÊN & BÁO CÁO</span>
 
-                    @if (isOrganizer)
+                    @if (Function.IsOrganizer(Context.Session))
                     {
-                        <a class="menu-item @(currentCtrl == "Donors" ? "active" : "")"
+                        <a class="menu-item @Function.ActiveClass(ViewContext, "Donors")"
                            asp-area="Admin"
                            asp-controller="Donors"
                            asp-action="Index">
@@ -125,7 +110,7 @@
                         </a>
                     }
 
-                    <a class="menu-item @(currentCtrl == "Registrations" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Registrations")"
                        asp-area="Admin"
                        asp-controller="Registrations"
                        asp-action="Index">
@@ -133,7 +118,7 @@
                         <span>Lịch đăng ký hiến máu</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Reports" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Reports")"
                        asp-area="Admin"
                        asp-controller="Reports"
                        asp-action="Index">
@@ -142,11 +127,11 @@
                     </a>
                 }
 
-                @if (isAdmin || isOrganizer)
+                @if (Function.IsAdmin(Context.Session) || Function.IsOrganizer(Context.Session))
                 {
                     <span class="menu-title">NỘI DUNG & TRUYỀN THÔNG</span>
 
-                    <a class="menu-item @(currentCtrl == "Campaigns" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Campaigns")"
                        asp-area="Admin"
                        asp-controller="Campaigns"
                        asp-action="Index">
@@ -154,7 +139,7 @@
                         <span>Chiến dịch hiến máu</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Blogs" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Blogs")"
                        asp-area="Admin"
                        asp-controller="Blogs"
                        asp-action="Index">
@@ -162,7 +147,7 @@
                         <span>Tin tức & Hoạt động</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "BlogComments" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "BlogComments")"
                        asp-area="Admin"
                        asp-controller="BlogComments"
                        asp-action="Index">
@@ -170,7 +155,7 @@
                         <span>Bình luận bài viết</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Gifts" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Gifts")"
                        asp-area="Admin"
                        asp-controller="Gifts"
                        asp-action="Index">
@@ -178,7 +163,15 @@
                         <span>Quà tặng & Bồi dưỡng</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Notifies" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Services")"
+                       asp-area="Admin"
+                       asp-controller="Services"
+                       asp-action="Index">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <span>Quản lý Dịch vụ</span>
+                    </a>
+
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Notifies")"
                        asp-area="Admin"
                        asp-controller="Notifies"
                        asp-action="Index">
@@ -186,7 +179,7 @@
                         <span>Quản lý Thông báo</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Chats" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Chats")"
                        asp-area="Admin"
                        asp-controller="Chats"
                        asp-action="Index">
@@ -194,7 +187,7 @@
                         <span>Tư vấn trực tuyến</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Contacts" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Contacts")"
                        asp-area="Admin"
                        asp-controller="Contacts"
                        asp-action="Index">
@@ -202,7 +195,7 @@
                         <span>Tin nhắn liên hệ</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Menus" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Menus")"
                        asp-area="Admin"
                        asp-controller="Menus"
                        asp-action="Index">
@@ -210,7 +203,7 @@
                         <span>Quản lý Menu</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Abouts" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Abouts")"
                        asp-area="Admin"
                        asp-controller="Abouts"
                        asp-action="Index">
@@ -219,11 +212,11 @@
                     </a>
                 }
 
-                @if (isAdmin)
+                @if (Function.IsAdmin(Context.Session))
                 {
                     <span class="menu-title">HỆ THỐNG</span>
 
-                    <a class="menu-item @(currentCtrl == "Accounts" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Accounts")"
                        asp-area="Admin"
                        asp-controller="Accounts"
                        asp-action="Index">
@@ -231,7 +224,7 @@
                         <span>Tài khoản & Phân quyền</span>
                     </a>
 
-                    <a class="menu-item @(currentCtrl == "Settings" ? "active" : "")"
+                    <a class="menu-item @Function.ActiveClass(ViewContext, "Settings")"
                        asp-area="Admin"
                        asp-controller="Settings"
                        asp-action="Index">
@@ -265,7 +258,7 @@
                     </button>
 
                     <div>
-                        <h1>@pageTitle</h1>
+                        <h1>@(ViewData["Title"] ?? "Tổng quan")</h1>
                         <p>Chào mừng bạn quay trở lại hệ thống quản lý.</p>
                     </div>
                 </div>
@@ -281,11 +274,11 @@
                     <div class="header-divider"></div>
 
                     <div class="header-user">
-                        <div class="profile-avatar">@avatarLetter</div>
+                        <div class="profile-avatar">@Function.GetAvatarLetter(Context.Session)</div>
 
                         <div class="d-none d-md-block">
-                            <strong>@sessionName</strong>
-                            <small class="badge bg-light text-dark border">@sessionRole</small>
+                            <strong>@Function.GetFullName(Context.Session)</strong>
+                            <small class="badge bg-light text-dark border">@Function.GetRoleName(Context.Session)</small>
                         </div>
 
                         <a href="/Account/Logout" class="text-danger ms-2" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></a>

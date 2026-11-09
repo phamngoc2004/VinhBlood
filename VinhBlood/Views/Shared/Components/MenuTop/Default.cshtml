@@ -4,10 +4,7 @@
 {
     @foreach (var item in Model.Where(m => m.ParentId == null).OrderBy(m => m.SortOrder))
     {
-        var subMenus = Model.Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder).ToList();
-        var isHome = item.SortOrder == 1 || item.Url == "/";
-
-        if (subMenus.Any())
+        @if (Model.Any(m => m.ParentId == item.MenuId))
         {
             <li class="dropdown">
                 <a class="dropdown-toggle" href="javascript:void(0)" id="menuDropdown_@item.MenuId" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
@@ -18,7 +15,7 @@
                     <span>@item.Title</span>
                 </a>
                 <ul class="dropdown-menu shadow-lg border-0" aria-labelledby="menuDropdown_@item.MenuId">
-                    @foreach (var sub in subMenus)
+                    @foreach (var sub in Model.Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder))
                     {
                         <li>
                             <a class="dropdown-item" href="@sub.Url" target="@sub.Target">
@@ -36,7 +33,7 @@
         else
         {
             <li>
-                <a href="@item.Url" class="@(isHome ? "active" : "")" target="@item.Target">
+                <a href="@item.Url" class="@(item.SortOrder == 1 || item.Url == "/" ? "active" : "")" target="@item.Target">
                     @if (!string.IsNullOrEmpty(item.Icon))
                     {
                         <i class="bi @item.Icon"></i>

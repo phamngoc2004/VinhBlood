@@ -1,8 +1,7 @@
 @model List<VinhBlood.Models.TbStock>
 @{
     ViewData["Title"] = "Kho Máu Dự Trữ & Cảnh Báo Thiếu Máu";
-    int totalBags = ViewBag.TotalBags ?? 0;
-    int shortageCount = ViewBag.ShortageCount ?? 0;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -34,12 +33,12 @@
     </div>
 }
 
-@if (shortageCount > 0)
+@if ((ViewBag.ShortageCount ?? 0) > 0)
 {
     <div class="alert alert-danger rounded-4 p-3 mb-4 shadow-sm d-flex align-items-center gap-3">
         <i class="bi bi-exclamation-octagon-fill fs-2 flex-shrink-0 text-danger"></i>
         <div>
-            <h5 class="fw-bold mb-1">CẢNH BÁO: CÓ @shortageCount NHÓM MÁU ĐANG DƯỚI NGƯỠNG AN TOÀN!</h5>
+            <h5 class="fw-bold mb-1">CẢNH BÁO: CÓ @ViewBag.ShortageCount NHÓM MÁU ĐANG DƯỚI NGƯỠNG AN TOÀN!</h5>
             <p class="mb-0 small">Hệ thống khuyến nghị Ban tổ chức phát động chiến dịch hiến máu khẩn cấp hoặc gửi thông báo đến các tình nguyện viên mang nhóm máu tương ứng.</p>
         </div>
     </div>
@@ -50,14 +49,14 @@
     <div class="col-md-4">
         <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-danger">
             <small class="text-muted text-uppercase fw-bold">Tổng Túi Máu Đang Lưu Kho</small>
-            <h3 class="fw-bold text-danger mb-0 mt-1">@totalBags túi</h3>
+            <h3 class="fw-bold text-danger mb-0 mt-1">@(ViewBag.TotalBags ?? 0) túi</h3>
             <span class="small text-muted">Bảo quản lạnh tiêu chuẩn</span>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 @(shortageCount > 0 ? "border-danger" : "border-success")">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 @((ViewBag.ShortageCount ?? 0) > 0 ? "border-danger" : "border-success")">
             <small class="text-muted text-uppercase fw-bold">Nhóm Máu Thiếu Hụt An Toàn</small>
-            <h3 class="fw-bold @(shortageCount > 0 ? "text-danger" : "text-success") mb-0 mt-1">@shortageCount nhóm</h3>
+            <h3 class="fw-bold @((ViewBag.ShortageCount ?? 0) > 0 ? "text-danger" : "text-success") mb-0 mt-1">@(ViewBag.ShortageCount ?? 0) nhóm</h3>
             <span class="small text-muted">Dưới mức dự trữ tối thiểu</span>
         </div>
     </div>
@@ -74,30 +73,28 @@
 <div class="row g-4 mb-4">
     @foreach (var s in Model)
     {
-        bool isLow = s.Quantity < s.MinimumQuantity;
-        double pct = s.MinimumQuantity > 0 ? Math.Min(100, Math.Round((double)s.Quantity / s.MinimumQuantity * 100)) : 100;
         <div class="col-sm-6 col-lg-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 position-relative @(isLow ? "border-top border-4 border-danger bg-danger-subtle bg-opacity-25" : "")">
-                <span class="badge @(isLow ? "bg-danger" : "bg-success") position-absolute top-0 end-0 m-3 px-2 py-1 rounded-pill small">
-                    @(isLow ? "Cần bổ sung" : "An toàn")
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 position-relative @(s.Quantity < s.MinimumQuantity ? "border-top border-4 border-danger bg-danger-subtle bg-opacity-25" : "")">
+                <span class="badge @(s.Quantity < s.MinimumQuantity ? "bg-danger" : "bg-success") position-absolute top-0 end-0 m-3 px-2 py-1 rounded-pill small">
+                    @(s.Quantity < s.MinimumQuantity ? "Cần bổ sung" : "An toàn")
                 </span>
 
-                <div class="rounded-circle @(isLow ? "bg-danger text-white" : "bg-danger-subtle text-danger") d-inline-flex align-items-center justify-content-center mx-auto mb-2 fw-bold fs-2" style="width: 70px; height: 70px;">
-                    @s.BloodType.Name
+                <div class="rounded-circle @(s.Quantity < s.MinimumQuantity ? "bg-danger text-white" : "bg-danger-subtle text-danger") d-inline-flex align-items-center justify-content-center mx-auto mb-2 fw-bold fs-2" style="width: 70px; height: 70px;">
+                    @(s.BloodType?.Name ?? "")
                 </div>
 
-                <h4 class="fw-bold text-dark mb-1">@s.BloodType.Name</h4>
-                <div class="display-6 fw-bold @(isLow ? "text-danger" : "text-dark") mb-2">@s.Quantity <span class="fs-6 text-muted fw-normal">túi</span></div>
+                <h4 class="fw-bold text-dark mb-1">@(s.BloodType?.Name ?? "")</h4>
+                <div class="display-6 fw-bold @(s.Quantity < s.MinimumQuantity ? "text-danger" : "text-dark") mb-2">@s.Quantity <span class="fs-6 text-muted fw-normal">túi</span></div>
 
                 <div class="small text-muted mb-2">Tối thiểu: <strong>@s.MinimumQuantity túi</strong></div>
 
                 <div class="progress mb-3" style="height: 8px;">
-                    <div class="progress-bar @(isLow ? "bg-danger" : "bg-success")" style="width: @pct%;"></div>
+                    <div class="progress-bar @(s.Quantity < s.MinimumQuantity ? "bg-danger" : "bg-success")" style="width: @(s.MinimumQuantity > 0 ? Math.Min(100, Math.Round((double)s.Quantity / s.MinimumQuantity * 100)) : 100)%;"></div>
                 </div>
 
                 <small class="text-muted d-block mb-3">Cập nhật: @s.UpdatedDate.ToString("HH:mm dd/MM")</small>
 
-                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" data-bs-toggle="modal" data-bs-target="#editStockModal-@s.StockId">
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" data-bs-toggle="dropdown" data-bs-target="#editStockModal-@s.StockId" data-bs-toggle="modal">
                     <i class="bi bi-pencil me-1"></i> Điều chuyển / Cập nhật
                 </button>
             </div>
@@ -109,7 +106,7 @@
                 <div class="modal-content rounded-4 border-0 shadow">
                     <div class="modal-header border-bottom">
                         <h5 class="modal-title fw-bold text-dark">
-                            <i class="bi bi-box-seam text-danger me-2"></i>Điều Chỉnh Kho Nhóm Máu @s.BloodType.Name
+                            <i class="bi bi-box-seam text-danger me-2"></i>Điều Chỉnh Kho Nhóm Máu @(s.BloodType?.Name ?? "")
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -148,4 +145,3 @@
         </div>
     }
 </div>
-

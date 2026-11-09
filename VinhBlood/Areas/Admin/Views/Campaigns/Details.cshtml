@@ -1,11 +1,8 @@
 @model VinhBlood.Models.TbCampaign
+@using VinhBlood.Utilities
 @{
     ViewData["Title"] = "Chi tiết Chiến Dịch";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
-    var registers = Model.TbRegisters.OrderByDescending(r => r.RegisterDate).ToList();
-    var target = Model.TargetNumber ?? 0;
-    var received = Model.ReceivedNumber ?? 0;
-    var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
 }
 
 <div class="mb-4">
@@ -45,9 +42,9 @@
 
                 <dt class="col-sm-4 text-muted">Tiến độ tiếp nhận:</dt>
                 <dd class="col-sm-8">
-                    <strong class="text-danger">@received / @target đơn vị (@percent%)</strong>
+                    <strong class="text-danger">@(Model.ReceivedNumber ?? 0) / @(Model.TargetNumber ?? 0) đơn vị (@Function.GetProgressPercent(Model.TargetNumber, Model.ReceivedNumber)%)</strong>
                     <div class="progress mt-1" style="height: 8px;">
-                        <div class="progress-bar bg-danger" style="width: @percent%;"></div>
+                        <div class="progress-bar bg-danger" style="width: @Function.GetProgressPercent(Model.TargetNumber, Model.ReceivedNumber)%;"></div>
                     </div>
                 </dd>
 
@@ -79,8 +76,8 @@
 
     <div class="col-lg-6">
         <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-            <h5 class="fw-bold mb-3 border-bottom pb-2">Danh sách đăng ký tham gia (@registers.Count)</h5>
-            @if (registers.Any())
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Danh sách đăng ký tham gia (@(Model.TbRegisters?.Count ?? 0))</h5>
+            @if (Model.TbRegisters != null && Model.TbRegisters.Any())
             {
                 <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
                     <table class="table table-sm table-hover align-middle">
@@ -93,7 +90,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var r in registers)
+                            @foreach (var r in Model.TbRegisters.OrderByDescending(x => x.RegisterDate))
                             {
                                 <tr>
                                     <td>
@@ -118,4 +115,3 @@
         </div>
     </div>
 </div>
-

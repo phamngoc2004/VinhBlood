@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Quản lý Tin tức & Hoạt động";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int i = 1;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -38,18 +39,12 @@
                 </tr>
             </thead>
             <tbody>
-                @{
-                    int i = 1;
-                }
                 @foreach (var item in Model)
                 {
-                    var imgSrc = !string.IsNullOrEmpty(item.ImageUrl) ? item.ImageUrl : "/assets/img/blog/hien-mau-01.jpg";
-                    var isPublished = string.Equals(item.Status, "Published", StringComparison.OrdinalIgnoreCase);
-
                     <tr>
                         <td class="text-muted fw-bold">@(i++)</td>
                         <td>
-                            <img src="@imgSrc" alt="@item.Title" class="rounded-3 shadow-sm" style="width: 70px; height: 48px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/blog/hien-mau-01.jpg';" />
+                            <img src="@(item.ImageUrl ?? "/assets/img/blog/hien-mau-01.jpg")" alt="@item.Title" class="rounded-3 shadow-sm" style="width: 70px; height: 48px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/blog/hien-mau-01.jpg';" />
                         </td>
                         <td>
                             <div class="fw-bold text-dark text-truncate" style="max-width: 320px;" title="@item.Title">
@@ -70,7 +65,7 @@
                             </span>
                         </td>
                         <td>
-                            @if (isPublished)
+                            @if (string.Equals(item.Status, "Published", StringComparison.OrdinalIgnoreCase))
                             {
                                 <span class="badge bg-success-subtle text-success">Đã xuất bản</span>
                             }
