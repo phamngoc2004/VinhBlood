@@ -1,0 +1,32 @@
+@using VinhBlood.Models
+@using VinhBlood.Utilities
+@model IEnumerable<VinhBlood.Models.TbGift>
+
+@if (Model != null && Model.Any())
+{
+    @foreach (var item in Model)
+    {
+        <div class="col-lg-6">
+            <div class="vb-gift-card">
+                <div class="vb-gift-icon">
+                    <i class="bi @Function.GetGiftIconClass(item.Code, item.Name)"></i>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h5 class="fw-bold text-dark mb-0">@item.Name (@item.Code)</h5>
+                        <span class="badge bg-danger-subtle text-danger">Còn @item.Quantity @Function.GetGiftUnitText(item.Code, item.Name)</span>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        @(item.Description ?? "Phần quà lưu niệm ý nghĩa tri ân nghĩa cử hiến máu cao đẹp của bạn.")
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="col-12 text-center py-4">
+        <p class="text-muted">Chưa có thông tin danh mục quà tặng.</p>
+    </div>
+}

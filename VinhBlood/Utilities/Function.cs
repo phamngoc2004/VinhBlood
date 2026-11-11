@@ -118,5 +118,95 @@ namespace VinhBlood.Utilities
             "Cancelled" => "Đã hủy",
             _ => "Chờ duyệt"
         };
+
+        public static string GetGiftIconClass(string? code, string? name)
+        {
+            var c = (code ?? "").ToUpper();
+            var n = (name ?? "").ToLower();
+            if (c.Contains("01") || n.Contains("áo")) return "bi-person-badge";
+            if (c.Contains("02") || n.Contains("bình") || n.Contains("ly") || n.Contains("cốc")) return "bi-cup-hot";
+            if (c.Contains("03") || n.Contains("ô") || n.Contains("dù")) return "bi-umbrella";
+            if (c.Contains("04") || n.Contains("túi") || n.Contains("sức khỏe") || n.Contains("thuốc")) return "bi-bag-heart";
+            return "bi-gift";
+        }
+
+        public static string GetGiftUnitText(string? code, string? name)
+        {
+            var c = (code ?? "").ToUpper();
+            var n = (name ?? "").ToLower();
+            return (c.Contains("04") || n.Contains("suất") || n.Contains("gói") || n.Contains("túi")) ? "suất" : "cái";
+        }
+
+        public static string GetStockStatusText(int quantity, int minimumQuantity)
+        {
+            if (quantity < minimumQuantity) return "Cần gấp";
+            return quantity >= 200 ? "Đầy đủ" : "Ổn định";
+        }
+
+        public static string GetDonorAvatarLetters(string? fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName)) return "SV";
+            var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var lastName = parts[^1];
+            return lastName.Length >= 2 ? lastName.Substring(0, 2).ToUpper() : lastName.ToUpper();
+        }
+
+        public static int GetDonorDonationCount(TbDonor? donor)
+        {
+            if (donor == null) return 0;
+            int fromDonations = donor.TbRegisters?.Count(r => r.TbDonation != null) ?? 0;
+            return Math.Max(donor.TotalDonationCount, fromDonations);
+        }
+
+        public static string GetDonorAvatarBgClass(int index) => (index % 3) switch
+        {
+            1 => "bg-primary",
+            2 => "bg-success",
+            _ => "bg-danger"
+        };
+
+        public static string GetDonorBadgeClass(int index) => (index % 3) switch
+        {
+            1 => "bg-primary-subtle text-primary",
+            2 => "bg-success-subtle text-success",
+            _ => "bg-danger-subtle text-danger"
+        };
+
+        public static string GetDonorQuote(int donationCount, int index)
+        {
+            if (donationCount >= 3)
+            {
+                return "\"Quy trình hiến máu tại Đại học Vinh rất an toàn, êm ái và chu đáo. Cảm giác giọt máu của mình giúp được người khác thật sự rất hạnh phúc!\"";
+            }
+            if (donationCount == 2)
+            {
+                return "\"Tham gia hiến máu không những được kiểm tra sức khỏe, nhận quà lưu niệm siêu xinh của VinhBlood mà còn được cộng điểm rèn luyện. Mình sẽ tiếp tục rủ các bạn cùng lớp tham gia các đợt tới.\"";
+            }
+            if (donationCount == 1)
+            {
+                return "\"Lần đầu đi hiến máu mình cũng hồi hộp, nhưng các bác sĩ tại Trường Đại học Vinh hướng dẫn rất tận tình, quy trình êm ái và không hề đau. Rất tự hào được đóng góp cho cộng đồng!\"";
+            }
+            return index switch
+            {
+                0 => "\"Mỗi giọt máu cho đi là một cuộc đời ở lại. Tự hào là sinh viên Đại học Vinh luôn sẵn sàng cống hiến vì cộng đồng và người bệnh!\"",
+                1 => "\"Quy trình đăng ký online trên VinhBlood rất nhanh và tiện lợi, giúp mình chủ động khung giờ không ảnh hưởng đến lịch học.\"",
+                _ => "\"Là một sinh viên Đại học Vinh, việc hiến máu là trách nhiệm và niềm tự hào của tuổi trẻ. Mình mong phong trào ngày càng lan tỏa rộng hơn nữa!\""
+            };
+        }
+
+        public static string FormatCampaignOptionText(TbCampaign? c)
+        {
+            if (c == null) return "";
+            var loc = !string.IsNullOrWhiteSpace(c.Location) ? $" - {c.Location}" : "";
+            return $"{c.Code}: {c.Name} ({c.StartDate:dd/MM/yyyy}{loc})";
+        }
+
+        public static string FormatBloodTypeOptionText(TbBloodType? bt)
+        {
+            if (bt == null) return "";
+            if (string.IsNullOrWhiteSpace(bt.Name)) return bt.Code ?? "";
+            if (string.IsNullOrWhiteSpace(bt.Code) || bt.Name.Contains(bt.Code)) return bt.Name;
+            return $"{bt.Name} ({bt.Code})";
+        }
     }
 }

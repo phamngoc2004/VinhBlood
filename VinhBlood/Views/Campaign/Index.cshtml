@@ -30,7 +30,7 @@
         </div>
 
         <div class="row g-4">
-            @await Component.InvokeAsync("Campaign")
+            @await Component.InvokeAsync("Campaign", new { take = 0 })
         </div>
 
         <div class="mt-5 text-center p-4 bg-light rounded-4 border">

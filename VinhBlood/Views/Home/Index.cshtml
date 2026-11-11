@@ -79,26 +79,26 @@
             </div>
         </div>
 
-        <!-- THỐNG KÊ 10.000+ TRẢI ĐỀU TRÁI - PHẢI, CĂN GIỮA VÀ VỪA KHUNG TRANG CHỦ -->
+        <!-- THỐNG KÊ TỔNG HỢP TỪ 3 BẢNG CSDL (TB_DONOR, TB_DONATION, TB_CAMPAIGN) -->
         <div class="row mt-5 pt-3">
             <div class="col-12">
                 <div class="vb-hero-stats-banner">
                     <div class="row text-center align-items-center g-0">
                         <div class="col-md-4 col-12 vb-stat-col border-end-md">
                             <div class="vb-stat-content">
-                                <h3 class="vb-stat-num text-danger">10,000+</h3>
+                                <h3 class="vb-stat-num text-danger">@ViewBag.TotalDonors</h3>
                                 <p class="vb-stat-desc">Lượt SV & Cán bộ Đại học Vinh</p>
                             </div>
                         </div>
                         <div class="col-md-4 col-12 vb-stat-col border-end-md">
                             <div class="vb-stat-content">
-                                <h3 class="vb-stat-num text-danger">15,200+</h3>
+                                <h3 class="vb-stat-num text-danger">@ViewBag.TotalDonations</h3>
                                 <p class="vb-stat-desc">Đơn vị máu tiếp nhận</p>
                             </div>
                         </div>
                         <div class="col-md-4 col-12 vb-stat-col">
                             <div class="vb-stat-content">
-                                <h3 class="vb-stat-num text-danger">50+</h3>
+                                <h3 class="vb-stat-num text-danger">@ViewBag.TotalCampaigns</h3>
                                 <p class="vb-stat-desc">Chiến dịch hiến máu thành công</p>
                             </div>
                         </div>
@@ -150,82 +150,7 @@
             </p>
         </div>
 
-        <div class="row g-3">
-            <!-- O+ -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card">
-                    <div class="vb-blood-type-badge">O+</div>
-                    <div class="vb-blood-amount">526 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Đầy đủ</span>
-                </div>
-            </div>
-            <!-- O- -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card is-low border-danger">
-                    <div class="vb-blood-type-badge bg-danger">O-</div>
-                    <div class="vb-blood-amount text-danger">45 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-warning"><i class="bi bi-exclamation-triangle me-1"></i> Cần gấp</span>
-                </div>
-            </div>
-            <!-- A+ -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card">
-                    <div class="vb-blood-type-badge">A+</div>
-                    <div class="vb-blood-amount">382 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Đầy đủ</span>
-                </div>
-            </div>
-            <!-- A- -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card">
-                    <div class="vb-blood-type-badge">A-</div>
-                    <div class="vb-blood-amount">60 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Ổn định</span>
-                </div>
-            </div>
-            <!-- B+ -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card">
-                    <div class="vb-blood-type-badge">B+</div>
-                    <div class="vb-blood-amount">245 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Đầy đủ</span>
-                </div>
-            </div>
-            <!-- B- -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card is-low border-danger">
-                    <div class="vb-blood-type-badge bg-danger">B-</div>
-                    <div class="vb-blood-amount text-danger">32 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-warning"><i class="bi bi-exclamation-triangle me-1"></i> Cần gấp</span>
-                </div>
-            </div>
-            <!-- AB+ -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card">
-                    <div class="vb-blood-type-badge">AB+</div>
-                    <div class="vb-blood-amount">115 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-safe"><i class="bi bi-check-circle me-1"></i> Ổn định</span>
-                </div>
-            </div>
-            <!-- AB- -->
-            <div class="col-xl-3 col-lg-3 col-md-6 col-6">
-                <div class="vb-blood-card is-low border-danger">
-                    <div class="vb-blood-type-badge bg-danger">AB-</div>
-                    <div class="vb-blood-amount text-danger">18 <small class="fs-6 text-muted">ml</small></div>
-                    <span class="vb-blood-status status-warning"><i class="bi bi-exclamation-triangle me-1"></i> Cần gấp</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="text-center mt-5">
-            <div class="alert alert-danger d-inline-flex align-items-center gap-2 px-4 py-3 rounded-4 shadow-sm border-0">
-                <i class="bi bi-megaphone-fill fs-4"></i>
-                <div class="text-start">
-                    <strong>Thông báo khẩn:</strong> Các nhóm máu âm (<strong>O-, B-, AB-</strong>) đang ở mức dự trữ tối thiểu. Kính mời quý thầy cô và các bạn sinh viên có nhóm máu này đăng ký tiếp máu khẩn cấp!
-                </div>
-                <a href="#register-section" class="btn btn-sm btn-danger ms-3 rounded-pill fw-bold text-nowrap">Đăng ký ngay</a>
-            </div>
-        </div>
+        @await Component.InvokeAsync("Stock")
     </div>
 </section>
 
@@ -316,77 +241,7 @@
         </div>
 
         <div class="row g-4">
-            <!-- GIFT01 -->
-            <div class="col-lg-6">
-                <div class="vb-gift-card">
-                    <div class="vb-gift-icon">
-                        <i class="bi bi-person-badge"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h5 class="fw-bold text-dark mb-0">Áo Lưu Niệm VinhBlood (GIFT01)</h5>
-                            <span class="badge bg-danger-subtle text-danger">Còn 500 cái</span>
-                        </div>
-                        <p class="small text-muted mb-0">
-                            Áo thun thể thao lưu niệm in biểu tượng Giọt hồng Đại học Vinh cao cấp, thoáng mát, ý nghĩa đồng hành.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GIFT02 -->
-            <div class="col-lg-6">
-                <div class="vb-gift-card">
-                    <div class="vb-gift-icon">
-                        <i class="bi bi-cup-hot"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h5 class="fw-bold text-dark mb-0">Bình Nước Giữ Nhiệt VinhBlood (GIFT02)</h5>
-                            <span class="badge bg-danger-subtle text-danger">Còn 300 cái</span>
-                        </div>
-                        <p class="small text-muted mb-0">
-                            Bình nước cá nhân giữ nhiệt inox 304 in logo VinhBlood, dung tích 500ml tiện lợi cho sinh viên đi học.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GIFT03 -->
-            <div class="col-lg-6">
-                <div class="vb-gift-card">
-                    <div class="vb-gift-icon">
-                        <i class="bi bi-umbrella"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h5 class="fw-bold text-dark mb-0">Ô Lưu Niệm VinhBlood (GIFT03)</h5>
-                            <span class="badge bg-danger-subtle text-danger">Còn 200 cái</span>
-                        </div>
-                        <p class="small text-muted mb-0">
-                            Ô che mưa nắng tự động gấp gọn tiện ích in thông điệp "Một giọt máu - Một cuộc đời".
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GIFT04 -->
-            <div class="col-lg-6">
-                <div class="vb-gift-card">
-                    <div class="vb-gift-icon">
-                        <i class="bi bi-bag-heart"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h5 class="fw-bold text-dark mb-0">Túi Quà Sức Khỏe (GIFT04)</h5>
-                            <span class="badge bg-danger-subtle text-danger">Còn 400 suất</span>
-                        </div>
-                        <p class="small text-muted mb-0">
-                            Gói bồi bổ sức khỏe gồm viên sắt bổ máu, vitamin C tăng đề kháng, hộp sữa đặc và bánh ăn nhẹ sau hiến máu.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            @await Component.InvokeAsync("Gift")
         </div>
     </div>
 </section>
@@ -421,9 +276,13 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Chọn chiến dịch hiến máu <span class="text-danger">*</span></label>
                                     <select class="form-select" id="regCampaign" required>
-                                        <option value="CD2025-01" selected>CD2025-01: Giọt hồng Đại học Vinh (20/12/2025 - Hội trường A)</option>
-                                        <option value="CD2026-01">CD2026-01: Xuân yêu thương (15/01/2026 - TT Hỗ trợ SV)</option>
-                                        <option value="CD2026-02">CD2026-02: Tết sẻ chia (10/02/2026 - Sân vận động ĐH Vinh)</option>
+                                        @if (ViewBag.regCampaigns is List<VinhBlood.Models.TbCampaign> regCampaigns && regCampaigns.Any())
+                                        {
+                                            for (int i = 0; i < regCampaigns.Count; i++)
+                                            {
+                                                <option value="@regCampaigns[i].Code" selected="@(i == 0)">@Function.FormatCampaignOptionText(regCampaigns[i])</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                             </div>
@@ -437,20 +296,25 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Khoa / Viện đào tạo <span class="text-danger">*</span></label>
                                     <select class="form-select">
-                                        <option value="CNTT" selected>Khoa Công nghệ thông tin</option>
-                                        <option value="KT">Khoa Kinh tế</option>
-                                        <option value="NN">Khoa Ngoại ngữ</option>
-                                        <option value="L">Khoa Luật</option>
-                                        <option value="SP">Khoa Sư phạm</option>
+                                        @if (ViewBag.regDepartments is List<VinhBlood.Models.TbDepartment> regDepartments && regDepartments.Any())
+                                        {
+                                            for (int i = 0; i < regDepartments.Count; i++)
+                                            {
+                                                <option value="@regDepartments[i].Code" selected="@(i == 0)">@regDepartments[i].Name</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Lớp sinh hoạt <span class="text-danger">*</span></label>
                                     <select class="form-select">
-                                        <option value="64A1" selected>Công nghệ thông tin 64A1</option>
-                                        <option value="64A2">Công nghệ thông tin 64A2</option>
-                                        <option value="63K1">Kinh tế 63K1</option>
-                                        <option value="64N1">Ngoại ngữ 64N1</option>
+                                        @if (ViewBag.regClasses is List<VinhBlood.Models.TbClass> regClasses && regClasses.Any())
+                                        {
+                                            for (int i = 0; i < regClasses.Count; i++)
+                                            {
+                                                <option value="@regClasses[i].Code" selected="@(i == 0)">@regClasses[i].Name</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                             </div>
@@ -497,14 +361,13 @@
                                     <label class="form-label">Nhóm máu của bạn</label>
                                     <select class="form-select">
                                         <option value="">Chưa biết nhóm máu (Bác sĩ sẽ kiểm tra)</option>
-                                        <option value="O+">O dương (O+)</option>
-                                        <option value="O-">O âm (O-)</option>
-                                        <option value="A+">A dương (A+)</option>
-                                        <option value="A-">A âm (A-)</option>
-                                        <option value="B+">B dương (B+)</option>
-                                        <option value="B-">B âm (B-)</option>
-                                        <option value="AB+">AB dương (AB+)</option>
-                                        <option value="AB-">AB âm (AB-)</option>
+                                        @if (ViewBag.regBloodTypes is List<VinhBlood.Models.TbBloodType> regBloodTypes && regBloodTypes.Any())
+                                        {
+                                            foreach (var bt in regBloodTypes)
+                                            {
+                                                <option value="@bt.Code">@Function.FormatBloodTypeOptionText(bt)</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                                 <div class="col-md-4">
@@ -520,10 +383,13 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Chọn quà tặng lưu niệm mong muốn</label>
                                     <select class="form-select">
-                                        <option value="GIFT01" selected>Áo lưu niệm VinhBlood</option>
-                                        <option value="GIFT02">Bình nước giữ nhiệt</option>
-                                        <option value="GIFT03">Ô lưu niệm VinhBlood</option>
-                                        <option value="GIFT04">Túi quà chăm sóc sức khỏe</option>
+                                        @if (ViewBag.regGifts is List<VinhBlood.Models.TbGift> regGifts && regGifts.Any())
+                                        {
+                                            for (int i = 0; i < regGifts.Count; i++)
+                                            {
+                                                <option value="@regGifts[i].Code" selected="@(i == 0)">@regGifts[i].Name</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                             </div>
@@ -574,7 +440,7 @@
 </section>
 
 <!-- ===================================================================
-     9. TESTIMONIALS - CẢM NHẬN NGƯỜI HIẾN MÁU (TB_DONOR: Nguyễn Văn An, Trần Thị Bình...)
+     9. TESTIMONIALS - CẢM NHẬN NGƯỜI HIẾN MÁU (TB_DONOR)
      =================================================================== -->
 <section id="testimonials" class="vb-section">
     <div class="container">
@@ -587,77 +453,40 @@
         </div>
 
         <div class="row g-4">
-            <!-- Người 1 -->
-            <div class="col-lg-4">
-                <div class="vb-testimonial-card">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="vb-testimonial-avatar bg-danger">
-                            AN
-                        </div>
-                        <div>
-                            <h6 class="fw-bold mb-0 text-dark">Nguyễn Văn An</h6>
-                            <small class="text-muted">Sinh viên CNTT 64A1 • Nhóm máu O+</small>
+            @if (ViewBag.topDonors is List<VinhBlood.Models.TbDonor> topDonors && topDonors.Any())
+            {
+                for (int i = 0; i < topDonors.Count; i++)
+                {
+                    <div class="col-lg-4">
+                        <div class="vb-testimonial-card">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="vb-testimonial-avatar @Function.GetDonorAvatarBgClass(i)">
+                                    @Function.GetDonorAvatarLetters(topDonors[i].FullName)
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-dark">@topDonors[i].FullName</h6>
+                                    <small class="text-muted">Sinh viên @(topDonors[i].Class?.Name ?? topDonors[i].Course ?? "Đại học Vinh") • Nhóm máu @(topDonors[i].BloodType?.Name ?? "Chưa rõ")</small>
+                                </div>
+                            </div>
+                            <p class="vb-testimonial-quote">
+                                @Function.GetDonorQuote(Function.GetDonorDonationCount(topDonors[i]), i)
+                            </p>
+                            <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
+                                <div class="text-danger small">
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                </div>
+                                <span class="badge @Function.GetDonorBadgeClass(i) fw-bold">Đã hiến @Function.GetDonorDonationCount(topDonors[i]) lần</span>
+                            </div>
                         </div>
                     </div>
-                    <p class="vb-testimonial-quote">
-                        "Lần đầu đi hiến máu mình cũng hồi hộp, nhưng các bác sĩ tại Trường Đại học Vinh hướng dẫn rất tận tình, quy trình êm ái và không hề đau. Cảm giác giọt máu của mình giúp được người khác thật sự rất hạnh phúc!"
-                    </p>
-                    <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
-                        <div class="text-danger small">
-                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                        </div>
-                        <span class="badge bg-danger-subtle text-danger fw-bold">Đã hiến 3 lần</span>
-                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">Chưa có dữ liệu người hiến máu tiêu biểu.</p>
                 </div>
-            </div>
-
-            <!-- Người 2 -->
-            <div class="col-lg-4">
-                <div class="vb-testimonial-card">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="vb-testimonial-avatar bg-primary">
-                            BÌ
-                        </div>
-                        <div>
-                            <h6 class="fw-bold mb-0 text-dark">Trần Thị Bình</h6>
-                            <small class="text-muted">Sinh viên CNTT 64A2 • Nhóm máu A+</small>
-                        </div>
-                    </div>
-                    <p class="vb-testimonial-quote">
-                        "Tham gia hiến máu không những được kiểm tra sức khỏe, nhận quà lưu niệm siêu xinh của VinhBlood mà còn được cộng điểm rèn luyện. Mình sẽ tiếp tục rủ các bạn cùng lớp tham gia các đợt tới."
-                    </p>
-                    <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
-                        <div class="text-danger small">
-                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                        </div>
-                        <span class="badge bg-primary-subtle text-primary fw-bold">Đã hiến 2 lần</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Người 3 -->
-            <div class="col-lg-4">
-                <div class="vb-testimonial-card">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="vb-testimonial-avatar bg-success">
-                            HO
-                        </div>
-                        <div>
-                            <h6 class="fw-bold mb-0 text-dark">Lê Minh Hoàng</h6>
-                            <small class="text-muted">Sinh viên Kinh tế 63K1 • Nhóm máu B+</small>
-                        </div>
-                    </div>
-                    <p class="vb-testimonial-quote">
-                        "Là một sinh viên Đại học Vinh, việc hiến máu là trách nhiệm và niềm tự hào của tuổi trẻ. Website VinhBlood mới này rất tiện lợi, mình có thể theo dõi kho máu và đăng ký giờ hẹn trước không phải chờ đợi."
-                    </p>
-                    <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
-                        <div class="text-danger small">
-                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                        </div>
-                        <span class="badge bg-success-subtle text-success fw-bold">Đã hiến 4 lần</span>
-                    </div>
-                </div>
-            </div>
+            }
         </div>
     </div>
 </section>
