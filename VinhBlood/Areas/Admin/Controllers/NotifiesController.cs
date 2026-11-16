@@ -131,7 +131,7 @@ namespace VinhBlood.Areas.Admin.Controllers
             {
                 _context.TbNotifies.Remove(notify);
                 await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Đã xóa bản ghi thông báo!";
+                TempData["SuccessMessage"] = "Đã xóa bản ghi thông báo";
             }
             return RedirectToAction(nameof(Index));
         }
