@@ -49,7 +49,7 @@ namespace VinhBlood.Areas.Admin.Controllers
                     .OrderBy(c => c.CreatedDate)
                     .ToListAsync();
 
-                // Đánh dấu đã đọc
+              
                 foreach (var m in messages.Where(m => !m.IsRead && m.SenderType != "Admin"))
                 {
                     m.IsRead = true;
