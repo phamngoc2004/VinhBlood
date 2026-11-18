@@ -10,9 +10,7 @@
             <div class="vb-campaign-card h-100">
                 <div class="vb-campaign-thumb position-relative">
                     <a href="@Function.GetCampaignUrl(item)">
-                        <img src="@(item.ImageUrl ?? "/assets/img/departments-1.jpg")" 
-                             alt="@item.Name" 
-                             onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                        <img src="@item.ImageUrl" alt="@item.Name" />
                     </a>
                     <span class="vb-campaign-status @Function.GetCampaignStatusClass(item.Status)">@Function.GetCampaignStatusText(item.Status)</span>
                 </div>

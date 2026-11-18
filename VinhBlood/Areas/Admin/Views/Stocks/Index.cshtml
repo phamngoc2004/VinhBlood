@@ -79,8 +79,8 @@
                     @(s.Quantity < s.MinimumQuantity ? "Cần bổ sung" : "An toàn")
                 </span>
 
-                <div class="rounded-circle @(s.Quantity < s.MinimumQuantity ? "bg-danger text-white" : "bg-danger-subtle text-danger") d-inline-flex align-items-center justify-content-center mx-auto mb-2 fw-bold fs-2" style="width: 70px; height: 70px;">
-                    @(s.BloodType?.Name ?? "")
+                <div class="rounded-circle @(s.Quantity < s.MinimumQuantity ? "bg-danger text-white" : "bg-danger-subtle text-danger") d-inline-flex align-items-center justify-content-center mx-auto mb-2 fw-bold text-nowrap shadow-sm" style="width: 72px; height: 72px; font-size: 1.75rem; line-height: 1; flex-shrink: 0;">
+                    @Function.GetBloodTypeCode(s.BloodType)
                 </div>
 
                 <h4 class="fw-bold text-dark mb-1">@(s.BloodType?.Name ?? "")</h4>
@@ -94,7 +94,7 @@
 
                 <small class="text-muted d-block mb-3">Cập nhật: @s.UpdatedDate.ToString("HH:mm dd/MM")</small>
 
-                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" data-bs-toggle="dropdown" data-bs-target="#editStockModal-@s.StockId" data-bs-toggle="modal">
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill w-100" data-bs-target="#editStockModal-@s.StockId" data-bs-toggle="modal">
                     <i class="bi bi-pencil me-1"></i> Điều chuyển / Cập nhật
                 </button>
             </div>

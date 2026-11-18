@@ -9,8 +9,7 @@
             <div class="vb-about-image-card">
                 <img src="@(Model.ImageUrl ?? "/assets/img/about.jpg")" 
                      class="vb-about-img" 
-                     alt="@Model.Title" 
-                     onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                     alt="@Model.Title" />
                 
                 @if (!string.IsNullOrEmpty(Model.PartnerTitle))
                 {

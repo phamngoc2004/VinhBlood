@@ -208,5 +208,28 @@ namespace VinhBlood.Utilities
             if (string.IsNullOrWhiteSpace(bt.Code) || bt.Name.Contains(bt.Code)) return bt.Name;
             return $"{bt.Name} ({bt.Code})";
         }
+
+        public static string GetBloodTypeCode(TbBloodType? bt)
+        {
+            if (bt == null) return "";
+            var code = (bt.Code ?? "").Trim();
+            if (!string.IsNullOrEmpty(code) && code.Length <= 4 && !code.Contains(" "))
+            {
+                return code;
+            }
+
+            var name = (bt.Name ?? "").Trim();
+            var isNeg = name.Contains("âm", System.StringComparison.OrdinalIgnoreCase) || 
+                        name.Contains("-") || 
+                        string.Equals(bt.RhType, "-", System.StringComparison.OrdinalIgnoreCase);
+            var sign = isNeg ? "-" : "+";
+
+            if (name.StartsWith("AB", System.StringComparison.OrdinalIgnoreCase) || name.Contains("AB", System.StringComparison.OrdinalIgnoreCase)) return $"AB{sign}";
+            if (name.StartsWith("A", System.StringComparison.OrdinalIgnoreCase) || name.Contains("A ", System.StringComparison.OrdinalIgnoreCase)) return $"A{sign}";
+            if (name.StartsWith("B", System.StringComparison.OrdinalIgnoreCase) || name.Contains("B ", System.StringComparison.OrdinalIgnoreCase)) return $"B{sign}";
+            if (name.StartsWith("O", System.StringComparison.OrdinalIgnoreCase) || name.Contains("O ", System.StringComparison.OrdinalIgnoreCase)) return $"O{sign}";
+
+            return !string.IsNullOrEmpty(code) ? code : name;
+        }
     }
 }

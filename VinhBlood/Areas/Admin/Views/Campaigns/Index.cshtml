@@ -31,7 +31,7 @@
                 <tr>
                     <th style="width: 50px;">STT</th>
                     <th>Hình ảnh</th>
-                    <th>Mã & Tên chiến dịch</th>
+                    <th>Mã Và Tên chiến dịch</th>
                     <th>Thời gian tổ chức</th>
                     <th>Địa điểm</th>
                     <th>Chỉ tiêu</th>
@@ -46,7 +46,7 @@
                     <tr>
                         <td class="text-muted fw-bold">@(i++)</td>
                         <td>
-                            <img src="@(item.ImageUrl ?? "/assets/img/departments-1.jpg")" alt="@item.Name" class="rounded-3 shadow-sm" style="width: 60px; height: 42px; object-fit: cover;" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                            <img src="@item.ImageUrl" alt="@item.Name" class="rounded-3 shadow-sm" style="width: 60px; height: 42px; object-fit: cover;" />
                         </td>
                         <td>
                             <span class="badge bg-danger-subtle text-danger small">@item.Code</span>

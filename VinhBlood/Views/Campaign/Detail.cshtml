@@ -23,7 +23,7 @@
             <!-- Cột trái: Hình ảnh chiến dịch & Quyền lợi -->
             <div class="col-lg-6">
                 <div class="position-relative rounded-4 overflow-hidden shadow-sm border mb-4">
-                    <img src="@ViewBag.ImgSrc" alt="@Model.Name" class="w-100 img-fluid vb-campaign-hero-img" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                    <img src="@ViewBag.ImgSrc" alt="@Model.Name" class="w-100 img-fluid vb-campaign-hero-img" />
                     <span class="vb-campaign-status @ViewBag.StatusClass position-absolute vb-campaign-status-badge">@ViewBag.StatusText</span>
                 </div>
 
@@ -399,7 +399,7 @@
                             <div class="vb-campaign-card h-100">
                                 <div class="vb-campaign-thumb position-relative">
                                     <a href="/campaign/@(Function.TitleSlugGenerationAlias(rel.Name))-@(rel.CampaignId).html">
-                                        <img src="@(string.IsNullOrEmpty(rel.ImageUrl) ? "/assets/img/departments-1.jpg" : rel.ImageUrl)" alt="@rel.Name" onerror="this.onerror=null; this.src='/assets/img/departments-1.jpg';" />
+                                        <img src="@rel.ImageUrl" alt="@rel.Name" />
                                     </a>
                                 </div>
                                 <div class="vb-campaign-body">

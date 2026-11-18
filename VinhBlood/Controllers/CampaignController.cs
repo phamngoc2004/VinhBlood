@@ -70,7 +70,7 @@ namespace VinhBlood.Controllers
             var percent = target > 0 ? (int)Math.Min(100, Math.Round((double)received / target * 100)) : 0;
             var statusClass = isOpen ? "status-open" : (isDraft ? "status-draft" : "status-closed");
             var statusText = isOpen ? "ĐANG MỞ ĐĂNG KÝ" : (isDraft ? "SẮP DIỄN RA" : "ĐÃ KẾT THÚC");
-            var imgSrc = !string.IsNullOrEmpty(campaign.ImageUrl) ? campaign.ImageUrl : "/assets/img/departments-1.jpg";
+            var imgSrc = campaign.ImageUrl;
 
             ViewBag.IsOpen = isOpen;
             ViewBag.IsDraft = isDraft;
