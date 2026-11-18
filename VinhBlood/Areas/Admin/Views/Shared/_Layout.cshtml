@@ -54,7 +54,7 @@
 
                 @if (Function.IsOrganizer(Context.Session) || Function.IsMedical(Context.Session))
                 {
-                    <span class="menu-title">QUY TRÌNH TIẾP NHẬN & Y TẾ</span>
+                    <span class="menu-title">QUY TRÌNH TIẾP NHẬN Y TẾ</span>
 
                     @if (Function.IsOrganizer(Context.Session))
                     {
@@ -63,7 +63,7 @@
                            asp-controller="CheckIn"
                            asp-action="Index">
                             <i class="bi bi-qr-code-scan"></i>
-                            <span>Bàn đón tiếp (Check-in)</span>
+                            <span>Bàn đón tiếp</span>
                         </a>
                     }
 
@@ -83,7 +83,7 @@
                        asp-controller="Donations"
                        asp-action="Index">
                         <i class="bi bi-droplet-half"></i>
-                        <span>Bàn lấy máu & Túi máu</span>
+                        <span>Bàn lấy máu và túi máu</span>
                     </a>
 
                     <a class="menu-item @Function.ActiveClass(ViewContext, "Stocks")"
@@ -97,7 +97,7 @@
 
                 @if (Function.IsOrganizer(Context.Session) || Function.IsMedical(Context.Session))
                 {
-                    <span class="menu-title">QUẢN LÝ SINH VIÊN & BÁO CÁO</span>
+                    <span class="menu-title">QUẢN LÝ SINH VIÊN</span>
 
                     @if (Function.IsOrganizer(Context.Session))
                     {
@@ -106,7 +106,7 @@
                            asp-controller="Donors"
                            asp-action="Index">
                             <i class="bi bi-people-fill"></i>
-                            <span>Hồ sơ Sinh viên & TNV</span>
+                            <span>Hồ sơ Sinh Viên và TNV</span>
                         </a>
                     }
 
@@ -123,13 +123,13 @@
                        asp-controller="Reports"
                        asp-action="Index">
                         <i class="bi bi-graph-up-arrow"></i>
-                        <span>Báo cáo & Điểm rèn luyện</span>
+                        <span>Báo cáo và điểm rèn luyện</span>
                     </a>
                 }
 
                 @if (Function.IsAdmin(Context.Session) || Function.IsOrganizer(Context.Session))
                 {
-                    <span class="menu-title">NỘI DUNG & TRUYỀN THÔNG</span>
+                    <span class="menu-title">NỘI DUNG TRUYỀN THÔNG</span>
 
                     <a class="menu-item @Function.ActiveClass(ViewContext, "Campaigns")"
                        asp-area="Admin"
@@ -144,7 +144,7 @@
                        asp-controller="Blogs"
                        asp-action="Index">
                         <i class="bi bi-newspaper"></i>
-                        <span>Tin tức & Hoạt động</span>
+                        <span>Tin tức hoạt động</span>
                     </a>
 
                     <a class="menu-item @Function.ActiveClass(ViewContext, "BlogComments")"
@@ -160,7 +160,7 @@
                        asp-controller="Gifts"
                        asp-action="Index">
                         <i class="bi bi-gift-fill"></i>
-                        <span>Quà tặng & Bồi dưỡng</span>
+                        <span>Quà tặng</span>
                     </a>
 
                     <a class="menu-item @Function.ActiveClass(ViewContext, "Services")"
@@ -208,7 +208,7 @@
                        asp-controller="Abouts"
                        asp-action="Index">
                         <i class="bi bi-info-circle-fill"></i>
-                        <span>Giới thiệu (About Us)</span>
+                        <span>Giới thiệu</span>
                     </a>
                 }
 
@@ -221,7 +221,7 @@
                        asp-controller="Accounts"
                        asp-action="Index">
                         <i class="bi bi-shield-lock-fill"></i>
-                        <span>Tài khoản & Phân quyền</span>
+                        <span>Tài khoản và phân quyền</span>
                     </a>
 
                     <a class="menu-item @Function.ActiveClass(ViewContext, "Settings")"

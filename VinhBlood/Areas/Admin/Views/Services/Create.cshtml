@@ -1,0 +1,74 @@
+@model VinhBlood.Models.TbService
+@{
+    ViewData["Title"] = "Thêm Dịch Vụ Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách dịch vụ
+    </a>
+    <h2 class="fw-bold text-dark">
+        <i class="bi bi-plus-circle text-danger me-2"></i>Thêm Dịch Vụ Mới
+    </h2>
+    <p class="text-muted small">Tạo mới dịch vụ chăm sóc, quy trình hỗ trợ người hiến máu tình nguyện.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">Tên dịch vụ <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="Ví dụ: Khám Sàng Lọc Sức Khỏe, Xét Nghiệm Máu..." required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Mô tả dịch vụ</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập chi tiết các bước, tiêu chuẩn hoặc quyền lợi mà người hiến máu nhận được..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Icon" class="form-label fw-semibold">Biểu tượng Icon (Bootstrap Icons)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-star"></i></span>
+                            <input asp-for="Icon" class="form-control" placeholder="Ví dụ: bi-heart-pulse-fill, bi-droplet-half..." />
+                        </div>
+                        <small class="text-muted">Xem thêm mã icon tại <a href="https://icons.getbootstrap.com" target="_blank" rel="noopener">Bootstrap Icons</a></small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Order" class="form-label fw-semibold">Thứ tự hiển thị</label>
+                        <input asp-for="Order" type="number" class="form-control" value="1" min="1" />
+                        <small class="text-muted">Số càng nhỏ hiển thị càng trước</small>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ImageUrl" class="form-label fw-semibold">Đường dẫn hình ảnh minh họa (nếu có)</label>
+                    <input asp-for="ImageUrl" class="form-control" placeholder="/assets/img/services/kham-sang-loc.jpg" />
+                </div>
+
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" id="isActiveSwitch" checked />
+                    <label class="form-check-label fw-semibold" for="isActiveSwitch">
+                        Kích hoạt hiển thị dịch vụ này trên hệ thống
+                    </label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-custom px-4">
+                        <i class="bi bi-save me-1"></i> Lưu Dịch Vụ
+                    </button>
+                    <a asp-action="Index" class="btn btn-light px-3">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
