@@ -47,6 +47,8 @@ namespace VinhBlood.Areas.Admin.Controllers
                 ModelState.AddModelError("Name", "Vui lòng nhập tên dịch vụ!");
             }
 
+            ModelState.Remove("TbCampaigns");
+
             if (ModelState.IsValid)
             {
                 service.CreatedDate = DateTime.Now;
@@ -76,26 +78,27 @@ namespace VinhBlood.Areas.Admin.Controllers
         {
             if (id != service.ServiceId) return NotFound();
 
+            var existing = await _context.TbServices.FindAsync(id);
+            if (existing == null) return NotFound();
+
             if (string.IsNullOrWhiteSpace(service.Name))
             {
                 ModelState.AddModelError("Name", "Vui lòng nhập tên dịch vụ!");
             }
 
+            ModelState.Remove("TbCampaigns");
+
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(service);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Cập nhật dịch vụ thành công!";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.TbServices.Any(e => e.ServiceId == service.ServiceId))
-                        return NotFound();
-                    else
-                        throw;
-                }
+                existing.Name = service.Name.Trim();
+                existing.Description = service.Description;
+                existing.Icon = service.Icon;
+                existing.ImageUrl = service.ImageUrl;
+                existing.Order = service.Order;
+                existing.IsActive = service.IsActive;
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"Cập nhật dịch vụ '{existing.Name}' thành công!";
                 return RedirectToAction(nameof(Index));
             }
             return View(service);
@@ -120,9 +123,17 @@ namespace VinhBlood.Areas.Admin.Controllers
             var service = await _context.TbServices.FindAsync(id);
             if (service != null)
             {
-                _context.TbServices.Remove(service);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Xóa dịch vụ thành công!";
+                try
+                {
+                    await _context.Database.ExecuteSqlRawAsync("UPDATE tb_Campaign SET ServiceId = NULL WHERE ServiceId = {0}", id);
+                    _context.TbServices.Remove(service);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Đã xóa dịch vụ '{service.Name}' thành công!";
+                }
+                catch (Exception)
+                {
+                    TempData["ErrorMessage"] = "Không thể xóa dịch vụ này do đang có liên kết dữ liệu!";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

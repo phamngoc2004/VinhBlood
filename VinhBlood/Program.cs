@@ -8,8 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 
-// Đăng ký dịch vụ gửi email
+// Đăng ký dịch vụ gửi email và Zalo
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddHttpClient<IZaloService, ZaloService>();
 
 // Cấu hình Session
 builder.Services.AddDistributedMemoryCache();

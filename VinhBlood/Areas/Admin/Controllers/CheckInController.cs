@@ -98,24 +98,34 @@ namespace VinhBlood.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index), new { campaignId = reg.CampaignId });
         }
 
-        // POST: /Admin/CheckIn/QuickScan (AJAX QR Scanner)
+        // POST: /Admin/CheckIn/QuickScan (AJAX Citizen ID / QR Code Scanner)
         [HttpPost]
         public async Task<IActionResult> QuickScan([FromBody] ScanRequest request)
         {
             if (string.IsNullOrWhiteSpace(request?.Code))
             {
-                return Json(new { success = false, message = "Mã QR không hợp lệ!" });
+                return Json(new { success = false, message = "Vui lòng nhập mã định danh hoặc quét mã QR!" });
             }
 
             string cleanCode = request.Code.Trim();
 
-            // Nếu mã dạng văn bản nhiều dòng chứa "Mã hồ sơ:" hoặc "Mã định danh:"
-            if (cleanCode.Contains("Mã hồ sơ:") || cleanCode.Contains("Mã định danh:") || cleanCode.Contains("Mã SV:") || cleanCode.Contains("Số điện thoại:"))
+            // 1. Hỗ trợ quét mã QR trên Căn cước công dân gắn chip (CCCD) dạng: Số CCCD 12 số|...|Họ tên|...
+            if (cleanCode.Contains("|"))
+            {
+                var segments = cleanCode.Split('|');
+                if (segments.Length > 0 && !string.IsNullOrWhiteSpace(segments[0]))
+                {
+                    cleanCode = segments[0].Trim();
+                }
+            }
+
+            // 2. Nếu mã dạng văn bản nhiều dòng chứa "Mã định danh:", "CCCD:", "Mã SV:", "Mã hồ sơ:"
+            if (cleanCode.Contains("Mã định danh:") || cleanCode.Contains("CCCD:") || cleanCode.Contains("Mã hồ sơ:") || cleanCode.Contains("Mã SV:") || cleanCode.Contains("Số điện thoại:"))
             {
                 var lines = cleanCode.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                 foreach (var line in lines)
                 {
-                    if (line.Contains("Mã hồ sơ:") || line.Contains("Mã định danh:") || line.Contains("Mã SV:") || line.Contains("Số điện thoại:"))
+                    if (line.Contains("Mã định danh:") || line.Contains("CCCD:") || line.Contains("Mã hồ sơ:") || line.Contains("Mã SV:") || line.Contains("Số điện thoại:"))
                     {
                         var parts = line.Split(':');
                         if (parts.Length >= 2)
@@ -139,33 +149,109 @@ namespace VinhBlood.Areas.Admin.Controllers
                 }
             }
 
+            // 3. Tra cứu hồ sơ đăng ký theo mọi loại mã định danh:
+            // - CitizenId (Mã định danh cá nhân / CCCD)
+            // - Code của Donor (Mã người hiến máu, ví dụ DN...)
+            // - StudentCode (Mã sinh viên ĐH Vinh)
+            // - Code của Register (Mã hồ sơ, ví dụ HS-...)
+            // - Phone (Số điện thoại)
             var reg = await _context.TbRegisters
                 .Include(r => r.Donor)
+                    .ThenInclude(d => d.BloodType)
+                .Include(r => r.Donor)
+                    .ThenInclude(d => d.Class)
+                        .ThenInclude(c => c.Department)
                 .Include(r => r.Campaign)
+                .OrderByDescending(r => r.RegisterDate)
                 .FirstOrDefaultAsync(r => r.Code == cleanCode 
+                    || (r.Donor != null && r.Donor.CitizenId != null && r.Donor.CitizenId == cleanCode)
                     || (r.Donor != null && r.Donor.Code == cleanCode)
-                    || (r.Donor != null && r.Donor.Phone == cleanCode) 
-                    || (r.Donor != null && r.Donor.StudentCode != null && r.Donor.StudentCode == cleanCode));
+                    || (r.Donor != null && r.Donor.StudentCode != null && r.Donor.StudentCode == cleanCode)
+                    || (r.Donor != null && r.Donor.Phone == cleanCode));
 
             if (reg == null)
             {
-                return Json(new { success = false, message = $"Không tìm thấy hồ sơ với mã: {cleanCode}" });
+                return Json(new { success = false, message = $"Không tìm thấy hồ sơ với mã định danh: {cleanCode}" });
+            }
+
+            if (reg.Status == "CheckedIn")
+            {
+                return Json(new
+                {
+                    success = true,
+                    already = true,
+                    message = $"Tình nguyện viên {reg.Donor?.FullName} đã được điểm danh từ trước (Đang chờ khám y tế)!",
+                    registerId = reg.RegisterId,
+                    donorName = reg.Donor?.FullName ?? "N/A",
+                    gender = reg.Donor?.Gender ?? "N/A",
+                    birthDate = reg.Donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "---",
+                    studentCode = reg.Donor?.StudentCode ?? "Khách ngoài / Tự do",
+                    citizenId = reg.Donor?.CitizenId ?? "Chưa có",
+                    phone = reg.Donor?.Phone ?? "---",
+                    email = reg.Donor?.Email ?? "---",
+                    className = reg.Donor?.Class?.Name ?? "Tự do",
+                    departmentName = reg.Donor?.Class?.Department?.Name ?? "Trường Đại học Vinh",
+                    bloodType = reg.Donor?.BloodType?.Name ?? "Chưa rõ",
+                    donationCount = reg.Donor?.TotalDonationCount ?? 0,
+                    code = reg.Code,
+                    campaign = reg.Campaign?.Name ?? "N/A",
+                    checkInTime = reg.AppointmentDate?.ToString("HH:mm dd/MM/yyyy") ?? DateTime.Now.ToString("HH:mm dd/MM/yyyy"),
+                    note = reg.Note ?? ""
+                });
+            }
+
+            if (reg.Status == "Completed")
+            {
+                return Json(new
+                {
+                    success = true,
+                    already = true,
+                    message = $"Tình nguyện viên {reg.Donor?.FullName} đã hoàn thành hiến máu xong trong chiến dịch này!",
+                    registerId = reg.RegisterId,
+                    donorName = reg.Donor?.FullName ?? "N/A",
+                    gender = reg.Donor?.Gender ?? "N/A",
+                    birthDate = reg.Donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "---",
+                    studentCode = reg.Donor?.StudentCode ?? "Khách ngoài / Tự do",
+                    citizenId = reg.Donor?.CitizenId ?? "Chưa có",
+                    phone = reg.Donor?.Phone ?? "---",
+                    email = reg.Donor?.Email ?? "---",
+                    className = reg.Donor?.Class?.Name ?? "Tự do",
+                    departmentName = reg.Donor?.Class?.Department?.Name ?? "Trường Đại học Vinh",
+                    bloodType = reg.Donor?.BloodType?.Name ?? "Chưa rõ",
+                    donationCount = reg.Donor?.TotalDonationCount ?? 0,
+                    code = reg.Code,
+                    campaign = reg.Campaign?.Name ?? "N/A",
+                    checkInTime = reg.AppointmentDate?.ToString("HH:mm dd/MM/yyyy") ?? DateTime.Now.ToString("HH:mm dd/MM/yyyy"),
+                    note = reg.Note ?? ""
+                });
             }
 
             reg.Status = "CheckedIn";
             reg.AppointmentDate = DateTime.Now;
-            reg.Note = (reg.Note ?? "") + $" [QR Scan: {DateTime.Now:HH:mm dd/MM}]";
+            reg.Note = (reg.Note ?? "") + $" [Điểm danh định danh: {DateTime.Now:HH:mm dd/MM}]";
             await _context.SaveChangesAsync();
 
             return Json(new
             {
                 success = true,
-                message = $"Điểm danh thành công: {reg.Donor.FullName} ({reg.Donor.StudentCode ?? reg.Code})",
-                donorName = reg.Donor.FullName,
-                studentCode = reg.Donor.StudentCode ?? "N/A",
-                phone = reg.Donor.Phone,
+                already = false,
+                message = $"Điểm danh thành công: {reg.Donor?.FullName}!",
+                registerId = reg.RegisterId,
+                donorName = reg.Donor?.FullName ?? "N/A",
+                gender = reg.Donor?.Gender ?? "N/A",
+                birthDate = reg.Donor?.DateOfBirth?.ToString("dd/MM/yyyy") ?? "---",
+                studentCode = reg.Donor?.StudentCode ?? "Khách ngoài / Tự do",
+                citizenId = reg.Donor?.CitizenId ?? "Chưa có",
+                phone = reg.Donor?.Phone ?? "---",
+                email = reg.Donor?.Email ?? "---",
+                className = reg.Donor?.Class?.Name ?? "Tự do",
+                departmentName = reg.Donor?.Class?.Department?.Name ?? "Trường Đại học Vinh",
+                bloodType = reg.Donor?.BloodType?.Name ?? "Chưa rõ",
+                donationCount = reg.Donor?.TotalDonationCount ?? 0,
                 code = reg.Code,
-                campaign = reg.Campaign.Name
+                campaign = reg.Campaign?.Name ?? "N/A",
+                checkInTime = DateTime.Now.ToString("HH:mm dd/MM/yyyy"),
+                note = reg.Note ?? ""
             });
         }
     }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VinhBlood.Models;
+using VinhBlood.Utilities;
 
 namespace VinhBlood.Areas.Admin.Controllers
 {
@@ -8,10 +9,12 @@ namespace VinhBlood.Areas.Admin.Controllers
     public class ScreeningController : Controller
     {
         private readonly VinhBloodContext _context;
+        private readonly IZaloService _zaloService;
 
-        public ScreeningController(VinhBloodContext context)
+        public ScreeningController(VinhBloodContext context, IZaloService zaloService)
         {
             _context = context;
+            _zaloService = zaloService;
         }
 
         // GET: /Admin/Screening
@@ -75,9 +78,15 @@ namespace VinhBlood.Areas.Admin.Controllers
             return View(list);
         }
 
-        // GET: /Admin/Screening/Examine/5
-        public async Task<IActionResult> Examine(int registerId)
+        // GET: /Admin/Screening/Examine/5 or ?registerId=5
+        public async Task<IActionResult> Examine(int? registerId, int? id)
         {
+            int regId = registerId ?? id ?? 0;
+            if (regId == 0)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
             var register = await _context.TbRegisters
                 .Include(r => r.Donor)
                 .ThenInclude(d => d.BloodType)
@@ -85,11 +94,12 @@ namespace VinhBlood.Areas.Admin.Controllers
                 .ThenInclude(d => d.Class)
                 .ThenInclude(c => c.Department)
                 .Include(r => r.Campaign)
-                .FirstOrDefaultAsync(r => r.RegisterId == registerId);
+                .FirstOrDefaultAsync(r => r.RegisterId == regId);
 
             if (register == null)
             {
-                return NotFound("Không tìm thấy hồ sơ đăng ký!");
+                TempData["ErrorMessage"] = "Không tìm thấy hồ sơ đăng ký!";
+                return RedirectToAction(nameof(Index));
             }
 
             // Lịch sử hiến máu trước đây của người này
@@ -107,7 +117,8 @@ namespace VinhBlood.Areas.Admin.Controllers
         // POST: /Admin/Screening/Examine
         [HttpPost]
         public async Task<IActionResult> Examine(
-            int registerId,
+            int? registerId,
+            int? id,
             string bloodPressure,
             int heartRate,
             double actualWeight,
@@ -118,13 +129,16 @@ namespace VinhBlood.Areas.Admin.Controllers
             string? postponeReason,
             string? doctorNotes)
         {
+            int regId = registerId ?? id ?? 0;
             var register = await _context.TbRegisters
                 .Include(r => r.Donor)
-                .FirstOrDefaultAsync(r => r.RegisterId == registerId);
+                .Include(r => r.Campaign)
+                .FirstOrDefaultAsync(r => r.RegisterId == regId);
 
             if (register == null)
             {
-                return NotFound();
+                TempData["ErrorMessage"] = "Không tìm thấy hồ sơ đăng ký!";
+                return RedirectToAction(nameof(Index));
             }
 
             string screeningData = $" [Khám: HA: {bloodPressure}mmHg | Mạch: {heartRate}l/p | Nặng: {actualWeight}kg | Hb: {hemoglobin}g/l | HBsAg: {hbsAgTest} | KL: {result} - {recommendedVolume}ml | {(result == "Postponed" ? "Hoãn: " + postponeReason : "Bác sĩ duyệt: " + doctorNotes)}]";
@@ -134,7 +148,69 @@ namespace VinhBlood.Areas.Admin.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = $"Đã lưu kết quả khám sàng lọc cho {register.Donor.FullName}: {(result == "Eligible" ? "ĐỦ ĐIỀU KIỆN HIẾN MÁU (" + recommendedVolume + "ml)" : "TẠM HOÃN DO: " + postponeReason)}";
+            // 1. Tự động khởi tạo thông báo gửi về Zalo của người nhận
+            if (!string.IsNullOrWhiteSpace(register.Donor?.Phone))
+            {
+                string zaloTitle;
+                string zaloContent;
+                string campaignName = register.Campaign?.Name ?? "Chiến dịch Hiến máu VinhBlood";
+
+                if (result == "Eligible")
+                {
+                    zaloTitle = "[VinhBlood] Kết quả khám sàng lọc y tế: ĐỦ ĐIỀU KIỆN HIẾN MÁU";
+                    zaloContent = _zaloService.BuildScreeningEligibleMessage(
+                        register.Donor.FullName,
+                        campaignName,
+                        bloodPressure,
+                        heartRate,
+                        actualWeight,
+                        hemoglobin,
+                        hbsAgTest,
+                        recommendedVolume,
+                        doctorNotes);
+                }
+                else
+                {
+                    zaloTitle = "[VinhBlood] Kết quả khám sàng lọc y tế: TẠM HOÃN HIẾN MÁU";
+                    zaloContent = _zaloService.BuildScreeningPostponedMessage(
+                        register.Donor.FullName,
+                        campaignName,
+                        postponeReason ?? "Chỉ số thể lực chưa đạt tiêu chuẩn",
+                        bloodPressure,
+                        heartRate,
+                        actualWeight,
+                        hemoglobin,
+                        doctorNotes);
+                }
+
+                var notify = new TbNotify
+                {
+                    DonorId = register.DonorId,
+                    DonationId = null,
+                    Channel = "Zalo",
+                    Title = zaloTitle,
+                    Content = zaloContent,
+                    Receiver = register.Donor.Phone.Trim(),
+                    SendDate = DateTime.Now,
+                    Status = "Sent",
+                    CreatedDate = DateTime.Now
+                };
+
+                _context.TbNotifies.Add(notify);
+                await _context.SaveChangesAsync();
+
+                // Gửi ngầm qua API Zalo nếu có tài khoản
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _zaloService.SendZaloMessageAsync(notify.Receiver, notify.Title, notify.Content);
+                    }
+                    catch { /* safe */ }
+                });
+            }
+
+            TempData["SuccessMessage"] = $"Đã lưu kết quả khám sàng lọc cho {register.Donor.FullName}: {(result == "Eligible" ? "ĐỦ ĐIỀU KIỆN HIẾN MÁU (" + recommendedVolume + "ml)" : "TẠM HOÃN DO: " + postponeReason)}. Thông báo chi tiết đã được gửi đến Zalo ({register.Donor?.Phone})!";
 
             return RedirectToAction(nameof(Index), new { campaignId = register.CampaignId });
         }

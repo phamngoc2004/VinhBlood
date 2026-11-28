@@ -17,8 +17,13 @@
             <h4 class="fw-bold text-dark mb-3">@Model.Title</h4>
 
             <div class="p-4 bg-light rounded-3 mb-4">
-                <div class="small fw-semibold text-muted mb-2">NỘI DUNG THÔNG BÁO:</div>
-                <p class="mb-0 text-dark fs-6" style="white-space: pre-wrap; line-height: 1.8;">@Model.Content</p>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold text-muted">NỘI DUNG THÔNG BÁO:</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="copyContent()">
+                        <i class="bi bi-clipboard me-1"></i> Sao chép nội dung
+                    </button>
+                </div>
+                <p id="notifyContentText" class="mb-0 text-dark fs-6" style="white-space: pre-wrap; line-height: 1.8;">@Model.Content</p>
             </div>
 
             <div class="d-flex justify-content-between align-items-center">
@@ -38,7 +43,16 @@
             <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-info-circle me-2"></i>Thông tin chuyển phát</h5>
             <dl class="row mb-0 small">
                 <dt class="col-5 text-muted">Kênh gửi:</dt>
-                <dd class="col-7"><span class="badge bg-primary-subtle text-primary">@Model.Channel</span></dd>
+                <dd class="col-7">
+                    @if (Model.Channel == "Zalo")
+                    {
+                        <span class="badge" style="background-color: #0068ff; color: #fff;"><i class="bi bi-chat-dots-fill me-1"></i>Zalo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary-subtle text-primary">@Model.Channel</span>
+                    }
+                </dd>
 
                 <dt class="col-5 text-muted">Người nhận:</dt>
                 <dd class="col-7 fw-bold text-dark">@(Model.Donor?.FullName ?? "N/A")</dd>
@@ -64,4 +78,25 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function copyContent() {
+            const el = document.getElementById("notifyContentText");
+            if (el) {
+                navigator.clipboard.writeText(el.innerText).then(function() {
+                    alert("Đã sao chép nội dung thông báo! Bạn có thể dán trực tiếp vào Zalo.");
+                }).catch(function() {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    document.execCommand("copy");
+                    alert("Đã sao chép nội dung thông báo!");
+                });
+            }
+        }
+    </script>
+}
 

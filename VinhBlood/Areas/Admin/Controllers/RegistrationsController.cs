@@ -88,12 +88,29 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var reg = await _context.TbRegisters.FindAsync(id);
+            var reg = await _context.TbRegisters
+                .Include(r => r.Donor)
+                .Include(r => r.TbDonation)
+                .FirstOrDefaultAsync(r => r.RegisterId == id);
+
             if (reg != null)
             {
-                _context.TbRegisters.Remove(reg);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Đã xóa đơn đăng ký thành công!";
+                if (reg.TbDonation != null || reg.Status == "Completed")
+                {
+                    TempData["ErrorMessage"] = $"Hồ sơ đăng ký {reg.Code} ({reg.Donor?.FullName}) đã được lấy máu thành công nên không thể xóa để bảo toàn dữ liệu hiến máu!";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                try
+                {
+                    _context.TbRegisters.Remove(reg);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Đã xóa đơn đăng ký {reg.Code} thành công!";
+                }
+                catch (Exception)
+                {
+                    TempData["ErrorMessage"] = "Không thể xóa đơn đăng ký này do có ràng buộc dữ liệu liên quan!";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

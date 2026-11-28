@@ -1,6 +1,6 @@
 @model VinhBlood.Models.TbRegister
 @{
-    ViewData["Title"] = "Phiếu Khám Sàng Lọc - " + (Model.Donor?.FullName ?? "Tình nguyện viên");
+    ViewData["Title"] = "Khám sàng lọc y tế - " + (Model.Donor?.FullName ?? "Tình nguyện viên");
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
@@ -8,22 +8,22 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-1">
             <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
-            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Screening" asp-action="Index" asp-route-campaignId="@Model.Campaign?.CampaignId">Khám sàng lọc</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Screening" asp-action="Index" asp-route-campaignId="@Model.Campaign?.CampaignId">Khám sàng lọc y tế</a></li>
             <li class="breadcrumb-item active">Hồ sơ khám</li>
         </ol>
     </nav>
     <div class="d-flex align-items-center justify-content-between">
         <h2 class="fw-bold mb-0 text-dark">
-            <i class="bi bi-stethoscope text-danger me-2"></i>Phiếu Khám Sàng Lọc Lâm Sàng & Xét Nghiệm
+            <i class="bi bi-heart-pulse-fill text-danger me-2"></i>Khám sàng lọc y tế - Hồ sơ khám lâm sàng và xét nghiệm
         </h2>
         <a asp-action="Index" asp-route-campaignId="@Model.Campaign?.CampaignId" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách khám
+            <i class="bi bi-arrow-left me-1"></i> Quay lại Khám sàng lọc y tế
         </a>
     </div>
 </div>
 
 <div class="row g-4">
-    <!-- Cột trái: Hồ sơ cá nhân & Tiền sử hiến máu -->
+    <!-- Cột trái: Hồ sơ cá nhân và Tiền sử hiến máu -->
     <div class="col-lg-4">
         <div class="card border-0 shadow-sm rounded-4 mb-4">
             <div class="card-body p-4">
@@ -103,7 +103,7 @@
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
             <div class="card-header bg-white py-3 px-4 border-bottom">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-file-earmark-medical me-2"></i>Biên Bản Khám Lâm Sàng Của Bác Sĩ</h5>
+                    <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-heart-pulse-fill me-2"></i>Khám sàng lọc y tế - Biên bản khám bác sĩ</h5>
                     <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">Trạng thái: @Model.Status</span>
                 </div>
             </div>

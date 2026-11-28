@@ -56,6 +56,10 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TbBlog blog)
         {
+            ModelState.Remove("Category");
+            ModelState.Remove("Author");
+            ModelState.Remove("Slug");
+
             if (ModelState.IsValid)
             {
                 blog.CreatedDate = DateTime.Now;
@@ -92,26 +96,35 @@ namespace VinhBlood.Areas.Admin.Controllers
         {
             if (id != blog.BlogId) return NotFound();
 
+            var existing = await _context.TbBlogs.FindAsync(id);
+            if (existing == null) return NotFound();
+
+            if (string.IsNullOrWhiteSpace(blog.Title))
+            {
+                ModelState.AddModelError("Title", "Vui lòng nhập tiêu đề bài viết!");
+            }
+            if (string.IsNullOrWhiteSpace(blog.Content))
+            {
+                ModelState.AddModelError("Content", "Vui lòng nhập nội dung bài viết!");
+            }
+
+            ModelState.Remove("Category");
+            ModelState.Remove("Author");
+            ModelState.Remove("Slug");
+
             if (ModelState.IsValid)
             {
-                try
-                {
-                    blog.UpdatedDate = DateTime.Now;
-                    if (string.IsNullOrWhiteSpace(blog.Slug))
-                    {
-                        blog.Slug = Function.TitleSlugGenerationAlias(blog.Title);
-                    }
-                    _context.Update(blog);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Cập nhật bài viết thành công!";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.TbBlogs.Any(e => e.BlogId == blog.BlogId))
-                        return NotFound();
-                    else
-                        throw;
-                }
+                existing.Title = blog.Title.Trim();
+                existing.Slug = string.IsNullOrWhiteSpace(blog.Slug) ? Function.TitleSlugGenerationAlias(blog.Title) : blog.Slug.Trim();
+                existing.Summary = blog.Summary;
+                existing.Content = blog.Content;
+                existing.ImageUrl = blog.ImageUrl;
+                existing.CategoryId = blog.CategoryId;
+                existing.Status = blog.Status ?? existing.Status;
+                existing.UpdatedDate = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"Cập nhật bài viết '{existing.Title}' thành công!";
                 return RedirectToAction(nameof(Index));
             }
             ViewData["CategoryId"] = new SelectList(_context.TbBlogCategories.Where(c => c.IsActive), "CategoryId", "Name", blog.CategoryId);
@@ -140,9 +153,19 @@ namespace VinhBlood.Areas.Admin.Controllers
             var blog = await _context.TbBlogs.FindAsync(id);
             if (blog != null)
             {
-                _context.TbBlogs.Remove(blog);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Xóa bài viết thành công!";
+                try
+                {
+                    var comments = _context.TbBlogComments.Where(c => c.BlogId == id);
+                    _context.TbBlogComments.RemoveRange(comments);
+
+                    _context.TbBlogs.Remove(blog);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Đã xóa bài viết '{blog.Title}' thành công!";
+                }
+                catch (Exception)
+                {
+                    TempData["ErrorMessage"] = "Không thể xóa bài viết do có liên kết dữ liệu!";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

@@ -1,6 +1,6 @@
 @model List<VinhBlood.Models.TbRegister>
 @{
-    ViewData["Title"] = "Bàn Khám Sàng Lọc Y Tế";
+    ViewData["Title"] = "Khám sàng lọc y tế";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
@@ -9,11 +9,11 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-1">
                 <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
-                <li class="breadcrumb-item active">Khám sàng lọc Y tế</li>
+                <li class="breadcrumb-item active">Khám sàng lọc y tế</li>
             </ol>
         </nav>
         <h2 class="fw-bold mb-0 text-dark">
-            <i class="bi bi-heart-pulse-fill text-danger me-2"></i>Bàn Khám Sàng Lọc Y Tế
+            <i class="bi bi-heart-pulse-fill text-danger me-2"></i>Khám sàng lọc y tế
         </h2>
         <p class="text-muted small mb-0">Bác sĩ khám thể lực, đo huyết áp, định lượng huyết sắc tố và quyết định tiêu chuẩn hiến máu.</p>
     </div>
@@ -85,7 +85,7 @@
                     string currentStatus = ViewBag.Status as string ?? "";
                 }
                 <select name="status" class="form-select" onchange="this.form.submit()">
-                    <option value="" selected="@(string.IsNullOrEmpty(currentStatus) ? "selected" : null)">-- Chờ khám & Đã khám --</option>
+                    <option value="" selected="@(string.IsNullOrEmpty(currentStatus) ? "selected" : null)">-- Chờ khám và Đã khám --</option>
                     <option value="CheckedIn" selected="@(currentStatus == "CheckedIn" ? "selected" : null)">Đang chờ khám (CheckedIn)</option>
                     <option value="Eligible" selected="@(currentStatus == "Eligible" ? "selected" : null)">Đã duyệt Đủ ĐK (Eligible)</option>
                     <option value="Postponed" selected="@(currentStatus == "Postponed" ? "selected" : null)">Tạm hoãn hiến máu (Postponed)</option>
@@ -110,7 +110,7 @@
                         <th>Khoa / Lớp</th>
                         <th>Thông tin y tế / Ghi chú</th>
                         <th>Kết luận Bác sĩ</th>
-                        <th class="text-end" style="width: 170px;">Khám sàng lọc</th>
+                        <th class="text-end" style="width: 200px;">Khám sàng lọc y tế</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -162,7 +162,7 @@
                                 </td>
                                 <td class="text-end">
                                     <a asp-action="Examine" asp-route-registerId="@item.RegisterId" class="btn btn-sm @(item.Status == "CheckedIn" ? "btn-danger" : "btn-outline-secondary") rounded-pill px-3 shadow-sm">
-                                        <i class="bi bi-stethoscope me-1"></i> @(item.Status == "CheckedIn" ? "Vào khám" : "Xem/Sửa khám")
+                                        <i class="bi bi-heart-pulse-fill me-1"></i> @(item.Status == "CheckedIn" ? "Khám sàng lọc y tế" : "Xem/Sửa khám")
                                     </a>
                                 </td>
                             </tr>
@@ -173,7 +173,7 @@
                         <tr>
                             <td colspan="6" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                                Không có sinh viên nào đang chờ khám sàng lọc.
+                                Không có sinh viên nào đang chờ khám sàng lọc y tế.
                             </td>
                         </tr>
                     }

@@ -1,6 +1,6 @@
 @model List<VinhBlood.Models.TbRegister>
 @{
-    ViewData["Title"] = "Bàn Đón Tiếp & Điểm Danh (Check-in)";
+    ViewData["Title"] = "Bàn Đón Tiếp và Điểm Danh (Check-in)";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
@@ -9,18 +9,18 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-1">
                 <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
-                <li class="breadcrumb-item active">Bàn đón tiếp & Điểm danh</li>
+                <li class="breadcrumb-item active">Bàn đón tiếp và Điểm danh</li>
             </ol>
         </nav>
         <h2 class="fw-bold mb-0 text-dark">
-            <i class="bi bi-qr-code-scan text-danger me-2"></i>Bàn Đón Tiếp & Điểm Danh (Check-in)
+            <i class="bi bi-qr-code-scan text-danger me-2"></i>Bàn Đón Tiếp và Điểm Danh (Check-in)
         </h2>
         <p class="text-muted small mb-0">Quét mã QR, tra cứu mã hồ sơ hoặc MSSV để xác nhận tình nguyện viên đã có mặt tại hội trường.</p>
     </div>
 
     <div class="d-flex align-items-center gap-2">
         <a asp-area="Admin" asp-controller="Screening" asp-action="Index" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-            <i class="bi bi-heart-pulse me-1"></i> Sang Bàn Khám Sàng Lọc &rarr;
+            <i class="bi bi-heart-pulse-fill me-1"></i> Khám sàng lọc y tế &rarr;
         </a>
     </div>
 </div>
@@ -52,7 +52,7 @@
     <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
             <small class="text-muted text-uppercase fw-bold">Đã Điểm Danh Có Mặt</small>
-            <h3 class="fw-bold text-success mb-0 mt-1">@ViewBag.TotalCheckedIn</h3>
+            <h3 class="fw-bold text-success mb-0 mt-1" id="statTotalCheckedIn">@ViewBag.TotalCheckedIn</h3>
             <span class="small text-muted">Tại bàn đón tiếp</span>
         </div>
     </div>
@@ -65,20 +65,20 @@
     </div>
 </div>
 
-<!-- Khung Quét mã QR & Tra cứu nhanh -->
+<!-- Khung Điểm danh ngay bằng mã định danh / Quét QR -->
 <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
     <div class="card-header bg-danger text-white py-3 px-4">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <h5 class="fw-bold mb-0"><i class="bi bi-camera me-2"></i>Ô Quét Mã QR & Điểm Danh Nhanh</h5>
-            <small class="text-white-50">Hỗ trợ máy quét mã vạch USB hoặc nhập trực tiếp</small>
+            <h5 class="fw-bold mb-0"><i class="bi bi-person-check-fill me-2"></i>Điểm danh ngay</h5>
+            <small class="text-white-50">Hỗ trợ nhập mã định danh (CCCD / MSSV / Mã hồ sơ) hoặc quét mã QR</small>
         </div>
     </div>
     <div class="card-body p-4 bg-light">
         <div class="row g-3 align-items-center">
             <div class="col-lg-8">
                 <div class="input-group input-group-lg">
-                    <span class="input-group-text bg-white border-end-0 text-danger"><i class="bi bi-qr-code"></i></span>
-                    <input type="text" id="quickQrInput" class="form-control border-start-0" placeholder="Quét mã QR từ điện thoại sinh viên hoặc nhập REG-... / MSSV / SĐT..." autofocus />
+                    <span class="input-group-text bg-white border-end-0 text-danger"><i class="bi bi-person-vcard-fill"></i></span>
+                    <input type="text" id="quickQrInput" class="form-control border-start-0" placeholder="Nhập mã định danh (CCCD / Mã SV / Mã người hiến / Mã HS) hoặc quét mã QR..." autofocus />
                     <button class="btn btn-danger px-4 fw-bold" type="button" id="btnQuickScan">
                         <i class="bi bi-lightning-charge-fill me-1"></i> Điểm danh ngay
                     </button>
@@ -87,7 +87,91 @@
             <div class="col-lg-4">
                 <div id="scanResultBadge" class="alert alert-secondary mb-0 py-2 px-3 small d-flex align-items-center gap-2">
                     <i class="bi bi-broadcast text-muted fs-5"></i>
-                    <span id="scanResultText">Đang chờ quét mã QR hoặc nhập mã...</span>
+                    <span id="scanResultText">Đang chờ nhập mã định danh hoặc quét mã QR...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KHUNG HIỂN THỊ THÔNG TIN NGƯỜI VỪA ĐIỂM DANH -->
+<div id="donorInfoCard" class="card border-0 shadow rounded-4 mb-4 overflow-hidden d-none">
+    <div class="card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center" id="cardHeader">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-person-check-fill fs-4" id="cardHeaderIcon"></i>
+            <div>
+                <h5 class="fw-bold mb-0" id="cardStatusTitle">Xác Nhận Điểm Danh Thành Công</h5>
+                <small class="text-white-50" id="cardStatusSubtitle">Hồ sơ đã được tiếp nhận và sẵn sàng chuyển sang Khám sàng lọc y tế</small>
+            </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="dismissDonorCard()">
+            <i class="bi bi-x-lg me-1"></i> Đóng
+        </button>
+    </div>
+    <div class="card-body p-4 bg-white">
+        <div class="row g-4 align-items-center">
+            <!-- Cột Avatar và Họ tên -->
+            <div class="col-lg-4 border-end">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 64px; height: 64px; font-size: 1.5rem;" id="cardAvatarLetters">
+                        SV
+                    </div>
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1" id="cardFullName">Nguyễn Văn A</h4>
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <span class="badge bg-light text-dark border font-monospace" id="cardRegCode">HS-001</span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle" id="cardBloodType">Nhóm máu: O+</span>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-3 text-muted">
+                <div class="small text-muted">
+                    <div><i class="bi bi-calendar2-event me-2 text-danger"></i>Chiến dịch: <strong class="text-dark" id="cardCampaignName">Ngày hội</strong></div>
+                    <div class="mt-1"><i class="bi bi-clock-history me-2 text-primary"></i>Điểm danh lúc: <span class="text-dark fw-semibold" id="cardCheckInTime">14:30 19/11</span></div>
+                </div>
+            </div>
+
+            <!-- Cột Chi tiết Định danh và Học tập -->
+            <div class="col-lg-5 border-end">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Mã định danh (CCCD)</small>
+                        <span class="fw-bold text-dark fs-6 font-monospace" id="cardCitizenId">038202001234</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Mã sinh viên (MSSV)</small>
+                        <span class="fw-bold text-primary fs-6 font-monospace" id="cardStudentCode">225748020110</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Ngày sinh và Giới tính</small>
+                        <span class="fw-semibold text-dark" id="cardBirthAndGender">01/01/2004 (Nam)</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Số điện thoại</small>
+                        <span class="fw-bold text-dark" id="cardPhone">0987654321</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Khoa / Lớp</small>
+                        <span class="fw-semibold text-dark" id="cardClassAndDept">CNTT K63 - CNTT</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase fw-semibold d-block">Lịch sử hiến máu</small>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill" id="cardDonationCount">
+                            <i class="bi bi-droplet-half me-1"></i>Đã từng hiến 2 lần
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột Thao tác chuyển tiếp -->
+            <div class="col-lg-3 text-center text-lg-start">
+                <div class="d-grid gap-2">
+                    <a id="cardExamineLink" href="/Admin/Screening" class="btn btn-danger btn-lg rounded-pill fw-bold shadow-sm py-2">
+                        <i class="bi bi-heart-pulse-fill me-1"></i> Khám sàng lọc y tế &rarr;
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill py-2" onclick="dismissDonorCard()">
+                        <i class="bi bi-arrow-repeat me-1"></i> Điểm danh người tiếp theo
+                    </button>
                 </div>
             </div>
         </div>
@@ -148,7 +232,7 @@
                         <th>Số điện thoại</th>
                         <th>Giờ hẹn / Khai báo y tế</th>
                         <th>Trạng thái</th>
-                        <th class="text-end" style="width: 160px;">Thao tác</th>
+                        <th class="text-end" style="width: 170px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -156,7 +240,7 @@
                     {
                         foreach (var item in Model)
                         {
-                            <tr>
+                            <tr id="row-@item.Code" data-code="@item.Code">
                                 <td>
                                     <span class="badge bg-light text-dark border font-monospace">@item.Code</span>
                                     <small class="d-block text-muted">@item.RegisterDate.ToString("HH:mm dd/MM")</small>
@@ -181,7 +265,7 @@
                                         @item.Note
                                     </div>
                                 </td>
-                                <td>
+                                <td class="status-cell">
                                     @if (item.Status == "Completed")
                                     {
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
@@ -213,25 +297,29 @@
                                         </span>
                                     }
                                 </td>
-                                <td class="text-end">
+                                <td class="action-cell text-end">
                                     @if (item.Status == "Pending" || item.Status == "Declared")
                                     {
-                                        <form asp-action="Confirm" method="post" class="d-inline">
-                                            <input type="hidden" name="registerId" value="@item.RegisterId" />
-                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
-                                                <i class="bi bi-check2-circle me-1"></i> Điểm danh
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" onclick="checkInByCode('@item.Code')">
+                                            <i class="bi bi-check2-circle me-1"></i> Điểm danh
+                                        </button>
                                     }
                                     else if (item.Status == "CheckedIn")
                                     {
-                                        <a asp-controller="Screening" asp-action="Examine" asp-route-registerId="@item.RegisterId" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                                            <i class="bi bi-stethoscope me-1"></i> Khám ngay
-                                        </a>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-secondary rounded-pill px-2 me-1" onclick="checkInByCode('@item.Code')" title="Xem chi tiết người này">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <a asp-controller="Screening" asp-action="Examine" asp-route-registerId="@item.RegisterId" class="btn btn-outline-danger rounded-pill px-3">
+                                                <i class="bi bi-heart-pulse-fill me-1"></i> Khám sàng lọc y tế
+                                            </a>
+                                        </div>
                                     }
                                     else
                                     {
-                                        <span class="text-muted small">Đã tiếp nhận</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2" onclick="checkInByCode('@item.Code')" title="Xem chi tiết người này">
+                                            <i class="bi bi-eye me-1"></i> Chi tiết
+                                        </button>
                                     }
                                 </td>
                             </tr>
@@ -254,49 +342,161 @@
 
 @section Scripts {
     <script>
+        function dismissDonorCard() {
+            const card = document.getElementById("donorInfoCard");
+            if (card) {
+                card.classList.add("d-none");
+            }
+            const input = document.getElementById("quickQrInput");
+            if (input) {
+                input.value = "";
+                input.focus();
+            }
+        }
+
+        function checkInByCode(code) {
+            const input = document.getElementById("quickQrInput");
+            if (input) {
+                input.value = code;
+            }
+            executeScan(code);
+        }
+
+        function getInitials(name) {
+            if (!name) return "VB";
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function executeScan(codeVal) {
+            const code = (codeVal || document.getElementById("quickQrInput").value || "").trim();
+            if (!code) return;
+
+            const badge = document.getElementById("scanResultBadge");
+            const badgeText = document.getElementById("scanResultText");
+            const card = document.getElementById("donorInfoCard");
+
+            badge.className = "alert alert-info mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+            badgeText.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang tra cứu thông tin...';
+
+            fetch('/Admin/CheckIn/QuickScan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    badge.className = "alert alert-success mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                    badgeText.innerHTML = `<i class="bi bi-check-circle-fill text-success fs-5"></i> <strong>${data.message}</strong>`;
+
+                    // Đổ dữ liệu vào thẻ Thông Tin Người Hiến Máu
+                    document.getElementById("cardAvatarLetters").innerText = getInitials(data.donorName);
+                    document.getElementById("cardFullName").innerText = data.donorName || "N/A";
+                    document.getElementById("cardRegCode").innerText = data.code || "---";
+                    document.getElementById("cardBloodType").innerText = `Nhóm máu: ${data.bloodType || 'Chưa rõ'}`;
+                    document.getElementById("cardCampaignName").innerText = data.campaign || "---";
+                    document.getElementById("cardCheckInTime").innerText = data.checkInTime || "---";
+                    document.getElementById("cardCitizenId").innerText = data.citizenId || "Chưa có";
+                    document.getElementById("cardStudentCode").innerText = data.studentCode || "Ngoài trường / Tự do";
+                    document.getElementById("cardBirthAndGender").innerText = `${data.birthDate || '---'} (${data.gender || 'N/A'})`;
+                    document.getElementById("cardPhone").innerText = data.phone || "---";
+                    document.getElementById("cardClassAndDept").innerText = `${data.className || 'Tự do'} - ${data.departmentName || 'ĐH Vinh'}`;
+
+                    const countBadge = document.getElementById("cardDonationCount");
+                    if (data.donationCount > 0) {
+                        countBadge.className = "badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill";
+                        countBadge.innerHTML = `<i class="bi bi-droplet-half me-1"></i>Đã từng hiến ${data.donationCount} lần`;
+                    } else {
+                        countBadge.className = "badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill";
+                        countBadge.innerHTML = `<i class="bi bi-shield-heart me-1"></i>Hiến máu lần đầu`;
+                    }
+
+                    // Link khám sàng lọc y tế
+                    const examineLink = document.getElementById("cardExamineLink");
+                    if (examineLink) {
+                        if (data.registerId) {
+                            examineLink.href = `/Admin/Screening/Examine?registerId=${data.registerId}`;
+                        } else {
+                            examineLink.href = `/Admin/Screening`;
+                        }
+                    }
+
+                    // Tiêu đề trạng thái của thẻ
+                    const cardHeader = document.getElementById("cardHeader");
+                    const cardStatusTitle = document.getElementById("cardStatusTitle");
+                    const cardStatusSubtitle = document.getElementById("cardStatusSubtitle");
+                    if (data.already) {
+                        cardHeader.className = "card-header bg-primary text-white py-3 px-4 d-flex justify-content-between align-items-center";
+                        cardStatusTitle.innerText = "Thông Tin Tình Nguyện Viên";
+                        cardStatusSubtitle.innerText = data.message;
+                    } else {
+                        cardHeader.className = "card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center";
+                        cardStatusTitle.innerText = "Xác Nhận Điểm Danh Thành Công!";
+                        cardStatusSubtitle.innerText = "Tình nguyện viên đã được tiếp nhận, sẵn sàng chuyển sang Khám sàng lọc y tế";
+
+                        // Tăng bộ đếm nếu có
+                        const statBadge = document.getElementById("statTotalCheckedIn");
+                        if (statBadge) {
+                            const cur = parseInt(statBadge.innerText) || 0;
+                            statBadge.innerText = cur + 1;
+                        }
+                    }
+
+                    // Cập nhật trạng thái dòng trong bảng nếu người đó đang hiển thị
+                    const row = document.getElementById(`row-${data.code}`);
+                    if (row) {
+                        const statusCell = row.querySelector(".status-cell");
+                        if (statusCell) {
+                            statusCell.innerHTML = `<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill"><i class="bi bi-person-check-fill me-1"></i>Đã Check-in</span>`;
+                        }
+                        const actionCell = row.querySelector(".action-cell");
+                        if (actionCell) {
+                            actionCell.innerHTML = `
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill px-2 me-1" onclick="checkInByCode('${data.code}')" title="Xem chi tiết người này">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <a href="/Admin/Screening/Examine?registerId=${data.registerId}" class="btn btn-outline-danger rounded-pill px-3">
+                                        <i class="bi bi-heart-pulse-fill me-1"></i> Khám sàng lọc y tế
+                                    </a>
+                                </div>`;
+                        }
+                    }
+
+                    // Hiển thị khung thông tin và cuộn tới thẻ
+                    card.classList.remove("d-none");
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    const input = document.getElementById("quickQrInput");
+                    input.value = "";
+                    input.focus();
+                } else {
+                    badge.className = "alert alert-danger mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                    badgeText.innerHTML = `<i class="bi bi-x-circle-fill text-danger fs-5"></i> ${data.message}`;
+                    const input = document.getElementById("quickQrInput");
+                    input.select();
+                }
+            })
+            .catch(err => {
+                badge.className = "alert alert-danger mb-0 py-2 px-3 small d-flex align-items-center gap-2";
+                badgeText.innerText = "Lỗi kết nối máy chủ!";
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
             const input = document.getElementById("quickQrInput");
             const btn = document.getElementById("btnQuickScan");
-            const badge = document.getElementById("scanResultBadge");
-            const badgeText = document.getElementById("scanResultText");
 
-            function doScan() {
-                const code = input.value.trim();
-                if (!code) return;
+            btn.addEventListener("click", function () {
+                executeScan();
+            });
 
-                badge.className = "alert alert-info mb-0 py-2 px-3 small d-flex align-items-center gap-2";
-                badgeText.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang kiểm tra...';
-
-                fetch('/Admin/CheckIn/QuickScan', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code: code })
-                })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.success) {
-                        badge.className = "alert alert-success mb-0 py-2 px-3 small d-flex align-items-center gap-2";
-                        badgeText.innerHTML = `<i class="bi bi-check-circle-fill text-success fs-5"></i> <strong>${data.message}</strong>`;
-                        input.value = "";
-                        input.focus();
-                        setTimeout(() => window.location.reload(), 1200);
-                    } else {
-                        badge.className = "alert alert-danger mb-0 py-2 px-3 small d-flex align-items-center gap-2";
-                        badgeText.innerHTML = `<i class="bi bi-x-circle-fill text-danger fs-5"></i> ${data.message}`;
-                        input.select();
-                    }
-                })
-                .catch(err => {
-                    badge.className = "alert alert-danger mb-0 py-2 px-3 small d-flex align-items-center gap-2";
-                    badgeText.innerText = "Lỗi kết nối máy chủ!";
-                });
-            }
-
-            btn.addEventListener("click", doScan);
             input.addEventListener("keypress", function (e) {
                 if (e.key === "Enter") {
                     e.preventDefault();
-                    doScan();
+                    executeScan();
                 }
             });
         });

@@ -30,7 +30,7 @@
         }
 
         <div class="row g-4">
-            <!-- Cột trái: Thẻ Hiến Máu Điện Tử & QR Check-in -->
+            <!-- Cột trái: Thẻ Hiến Máu Điện Tử và QR Check-in -->
             <div class="col-lg-5">
                 
                 <!-- Digital Blood Donor Card -->
@@ -79,7 +79,7 @@
                         <div class="col-7">
                             <div class="small text-white-50">MÃ ĐỊNH DANH (ID)</div>
                             <div class="fw-bold font-monospace fs-6">@Model.Code</div>
-                            <small class="text-white-50">Đơn vị: @(Model.Class?.Department?.Name ?? "Trường ĐH Vinh & Cộng đồng")</small>
+                            <small class="text-white-50">Đơn vị: @(Model.Class?.Department?.Name ?? "Trường ĐH Vinh và Cộng đồng")</small>
                         </div>
                         <div class="col-5 text-end">
                             <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">
@@ -119,7 +119,7 @@
 
             </div>
 
-            <!-- Cột phải: Lịch sử Đăng ký & Giấy chứng nhận -->
+            <!-- Cột phải: Lịch sử Đăng ký và Giấy chứng nhận -->
             <div class="col-lg-7">
 
                 <!-- Tab điều hướng -->
@@ -233,7 +233,7 @@
 
                                             <div class="d-flex gap-2">
                                                 <a href="/Donor/Certificate/@d.DonationId" target="_blank" class="btn btn-outline-danger btn-sm">
-                                                    <i class="bi bi-eye-fill me-1"></i> Xem & In chứng nhận
+                                                    <i class="bi bi-eye-fill me-1"></i> Xem và In chứng nhận
                                                 </a>
                                                 <a href="/Certificate/Verify?code=VBD-@d.DonationDate.Year-@d.DonationId.ToString("D5")" target="_blank" class="btn btn-light btn-sm text-secondary" title="Tra cứu xác thực">
                                                     <i class="bi bi-patch-check-fill text-success"></i>

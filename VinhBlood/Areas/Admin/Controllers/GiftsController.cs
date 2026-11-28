@@ -60,21 +60,24 @@ namespace VinhBlood.Areas.Admin.Controllers
         {
             if (id != gift.GiftId) return NotFound();
 
+            var existing = await _context.TbGifts.FindAsync(id);
+            if (existing == null) return NotFound();
+
+            if (string.IsNullOrWhiteSpace(gift.Name))
+            {
+                ModelState.AddModelError("Name", "Vui lòng nhập tên phần quà!");
+            }
+
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(gift);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Cập nhật quà tặng thành công!";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.TbGifts.Any(e => e.GiftId == gift.GiftId))
-                        return NotFound();
-                    else
-                        throw;
-                }
+                existing.Code = gift.Code;
+                existing.Name = gift.Name.Trim();
+                existing.Description = gift.Description;
+                existing.Quantity = gift.Quantity;
+                existing.IsActive = gift.IsActive;
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"Cập nhật quà tặng '{existing.Name}' thành công!";
                 return RedirectToAction(nameof(Index));
             }
             return View(gift);
@@ -99,9 +102,27 @@ namespace VinhBlood.Areas.Admin.Controllers
             var gift = await _context.TbGifts.FindAsync(id);
             if (gift != null)
             {
-                _context.TbGifts.Remove(gift);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Xóa phần quà thành công!";
+                bool hasDonations = await _context.TbDonationGifts.AnyAsync(dg => dg.GiftId == id);
+                if (hasDonations)
+                {
+                    gift.IsActive = false;
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Phần quà '{gift.Name}' đã được trao trong các đợt hiến máu trước, hệ thống đã chuyển sang trạng thái NGỪNG PHÁT để bảo vệ dữ liệu.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                try
+                {
+                    _context.TbGifts.Remove(gift);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Đã xóa phần quà '{gift.Name}' thành công!";
+                }
+                catch (Exception)
+                {
+                    gift.IsActive = false;
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Đã ngừng phát phần quà '{gift.Name}'.";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

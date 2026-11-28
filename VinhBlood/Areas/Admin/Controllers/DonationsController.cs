@@ -10,11 +10,13 @@ namespace VinhBlood.Areas.Admin.Controllers
     {
         private readonly VinhBloodContext _context;
         private readonly IEmailService _emailService;
+        private readonly IZaloService _zaloService;
 
-        public DonationsController(VinhBloodContext context, IEmailService emailService)
+        public DonationsController(VinhBloodContext context, IEmailService emailService, IZaloService zaloService)
         {
             _context = context;
             _emailService = emailService;
+            _zaloService = zaloService;
         }
 
         // GET: /Admin/Donations
@@ -202,6 +204,47 @@ namespace VinhBlood.Areas.Admin.Controllers
 
             // 6. Gửi thông báo chúc mừng & phát hành chứng nhận (tb_Notify)
             string certCode = $"VBD-{donation.DonationDate:yyyy}-{donation.DonationId:D5}";
+            var bloodType = await _context.TbBloodTypes.FindAsync(bloodTypeId);
+            string bloodTypeName = bloodType?.Name ?? "Chưa rõ";
+            string certUrl = $"{Request.Scheme}://{Request.Host}/Certificate/Verify?code={certCode}";
+
+            // 6.1. Tạo thông báo qua kênh Zalo (nếu người hiến có SĐT)
+            if (!string.IsNullOrWhiteSpace(register.Donor.Phone))
+            {
+                string zaloThankYouContent = _zaloService.BuildDonationThankYouMessage(
+                    register.Donor.FullName,
+                    register.Campaign?.Name ?? "Chiến dịch VinhBlood",
+                    volumeMl,
+                    bloodTypeName,
+                    certCode,
+                    certUrl
+                );
+
+                var notifyZalo = new TbNotify
+                {
+                    DonorId = register.DonorId,
+                    DonationId = donation.DonationId,
+                    Channel = "Zalo",
+                    Title = "[VinhBlood] Lời tri ân và Cấp giấy chứng nhận hiến máu",
+                    Content = zaloThankYouContent,
+                    Receiver = register.Donor.Phone.Trim(),
+                    SendDate = DateTime.Now,
+                    Status = "Sent",
+                    CreatedDate = DateTime.Now
+                };
+                _context.TbNotifies.Add(notifyZalo);
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _zaloService.SendZaloMessageAsync(notifyZalo.Receiver, notifyZalo.Title, notifyZalo.Content);
+                    }
+                    catch { /* safe */ }
+                });
+            }
+
+            // 6.2. Tạo thông báo qua Email hoặc SMS
             var notify = new TbNotify
             {
                 DonorId = register.DonorId,
@@ -220,9 +263,6 @@ namespace VinhBlood.Areas.Admin.Controllers
             // 7. Gửi Email thật về hòm thư Gmail của người hiến (nếu có email)
             if (!string.IsNullOrWhiteSpace(register.Donor.Email))
             {
-                var bloodType = await _context.TbBloodTypes.FindAsync(bloodTypeId);
-                string bloodTypeName = bloodType?.Name ?? "Chưa rõ";
-                string certUrl = $"{Request.Scheme}://{Request.Host}/Donor/Certificate/{donation.DonationId}";
                 string toEmail = register.Donor.Email.Trim();
                 string donorFullName = register.Donor.FullName;
                 string campaignName = register.Campaign.Name;
@@ -249,7 +289,7 @@ namespace VinhBlood.Areas.Admin.Controllers
                 });
             }
 
-            TempData["SuccessMessage"] = $"Ghi nhận thành công lần hiến máu của {register.Donor.FullName}: {volumeMl}ml máu! Giấy chứng nhận ({certCode}) và thông báo đã được gửi.";
+            TempData["SuccessMessage"] = $"Ghi nhận thành công lần hiến máu của {register.Donor.FullName}: {volumeMl}ml máu! Giấy chứng nhận ({certCode}) và thông báo Zalo/Email đã được gửi.";
 
             return RedirectToAction(nameof(Details), new { id = donation.DonationId });
         }

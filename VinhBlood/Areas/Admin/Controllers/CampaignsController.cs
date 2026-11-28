@@ -50,6 +50,9 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TbCampaign campaign)
         {
+            ModelState.Remove("Service");
+            ModelState.Remove("CreatedByNavigation");
+
             if (ModelState.IsValid)
             {
                 campaign.CreatedDate = DateTime.Now;
@@ -87,22 +90,37 @@ namespace VinhBlood.Areas.Admin.Controllers
         {
             if (id != campaign.CampaignId) return NotFound();
 
+            var existing = await _context.TbCampaigns.FindAsync(id);
+            if (existing == null) return NotFound();
+
+            if (string.IsNullOrWhiteSpace(campaign.Name))
+            {
+                ModelState.AddModelError("Name", "Vui lòng nhập tên chiến dịch!");
+            }
+            if (string.IsNullOrWhiteSpace(campaign.Location))
+            {
+                ModelState.AddModelError("Location", "Vui lòng nhập địa điểm tổ chức!");
+            }
+
+            ModelState.Remove("Service");
+            ModelState.Remove("CreatedByNavigation");
+
             if (ModelState.IsValid)
             {
-                try
-                {
-                    campaign.UpdatedDate = DateTime.Now;
-                    _context.Update(campaign);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Cập nhật thông tin chiến dịch thành công!";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.TbCampaigns.Any(e => e.CampaignId == campaign.CampaignId))
-                        return NotFound();
-                    else
-                        throw;
-                }
+                existing.Code = string.IsNullOrWhiteSpace(campaign.Code) ? existing.Code : campaign.Code.Trim();
+                existing.Name = campaign.Name.Trim();
+                existing.Description = campaign.Description;
+                existing.StartDate = campaign.StartDate;
+                existing.EndDate = campaign.EndDate;
+                existing.Location = campaign.Location.Trim();
+                existing.TargetNumber = campaign.TargetNumber;
+                existing.ReceivedNumber = campaign.ReceivedNumber ?? existing.ReceivedNumber;
+                existing.Status = campaign.Status;
+                existing.ImageUrl = campaign.ImageUrl;
+                existing.UpdatedDate = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"Cập nhật thông tin chiến dịch '{existing.Name}' thành công!";
                 return RedirectToAction(nameof(Index));
             }
             return View(campaign);
@@ -126,12 +144,28 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var campaign = await _context.TbCampaigns.FindAsync(id);
+            var campaign = await _context.TbCampaigns
+                .Include(c => c.TbRegisters)
+                .FirstOrDefaultAsync(m => m.CampaignId == id);
+
             if (campaign != null)
             {
-                _context.TbCampaigns.Remove(campaign);
-                await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = "Xóa chiến dịch thành công!";
+                if (campaign.TbRegisters.Any())
+                {
+                    TempData["ErrorMessage"] = $"Chiến dịch '{campaign.Name}' đã có {campaign.TbRegisters.Count} lượt sinh viên đăng ký/tham gia hiến máu. Để bảo toàn lịch sử hiến máu và ĐRL, bạn không thể xóa hoàn toàn mà nên chuyển trạng thái sang Đã kết thúc (Closed).";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                try
+                {
+                    _context.TbCampaigns.Remove(campaign);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Xóa chiến dịch '{campaign.Name}' thành công!";
+                }
+                catch (Exception)
+                {
+                    TempData["ErrorMessage"] = "Không thể xóa chiến dịch do đang có dữ liệu liên kết!";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

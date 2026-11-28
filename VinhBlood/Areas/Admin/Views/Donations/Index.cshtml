@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Bàn Lấy Máu & Quản Lý Túi Máu";
+    ViewData["Title"] = "Bàn Lấy Máu và Quản Lý Túi Máu";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
@@ -12,14 +12,14 @@
             </ol>
         </nav>
         <h2 class="fw-bold mb-0 text-dark">
-            <i class="bi bi-droplet-half text-danger me-2"></i>Bàn Lấy Máu & Quản Lý Túi Máu
+            <i class="bi bi-droplet-half text-danger me-2"></i>Bàn Lấy Máu và Quản Lý Túi Máu
         </h2>
         <p class="text-muted small mb-0">Tiếp nhận sinh viên đã qua sàng lọc y tế, lấy máu, trao quà bồi dưỡng và tự động lưu kho túi máu.</p>
     </div>
 
     <div class="d-flex align-items-center gap-2">
         <a asp-area="Admin" asp-controller="Screening" asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            &larr; Bàn Khám Sàng Lọc
+            &larr; Khám sàng lọc y tế
         </a>
         <a asp-area="Admin" asp-controller="Stocks" asp-action="Index" class="btn btn-outline-danger btn-sm rounded-pill px-3">
             <i class="bi bi-box-seam me-1"></i> Kho Dự Trữ Máu &rarr;
@@ -109,7 +109,7 @@
                             <th>Mã HS</th>
                             <th>Sinh viên / Tình nguyện viên</th>
                             <th>Khoa / Lớp</th>
-                            <th>Chỉ định Bác sĩ & Ghi chú</th>
+                            <th>Chỉ định Bác sĩ và Ghi chú</th>
                             <th class="text-end" style="width: 170px;">Thao tác</th>
                         </tr>
                     </thead>
@@ -205,7 +205,7 @@
                                     </td>
                                     <td class="text-end">
                                         <a asp-action="Details" asp-route-id="@item.DonationId" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                                            <i class="bi bi-file-earmark-check me-1"></i> Xem thẻ & In
+                                            <i class="bi bi-file-earmark-check me-1"></i> Xem thẻ và In
                                         </a>
                                     </td>
                                 </tr>

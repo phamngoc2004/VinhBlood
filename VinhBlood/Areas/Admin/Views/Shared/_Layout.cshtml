@@ -51,7 +51,7 @@
                asp-area="Admin"
                asp-controller="Profile"
                asp-action="Index"
-               title="Tài khoản cá nhân & Đổi mật khẩu">
+               title="Tài khoản cá nhân và Đổi mật khẩu">
                 <div class="profile-avatar">@Function.GetAvatarLetter(Context.Session)</div>
 
                 <div class="overflow-hidden flex-grow-1">
@@ -309,7 +309,7 @@
                             </li>
                             <li>
                                 <a class="dropdown-item py-2" asp-area="Admin" asp-controller="Profile" asp-action="Index">
-                                    <i class="bi bi-person-gear text-primary me-2"></i> Hồ sơ & Đổi mật khẩu
+                                    <i class="bi bi-person-gear text-primary me-2"></i> Hồ sơ và Đổi mật khẩu
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
@@ -324,6 +324,20 @@
             </header>
 
             <main class="admin-content">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>@TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
                 @RenderBody()
             </main>
 

@@ -11,11 +11,13 @@ namespace VinhBlood.Areas.Admin.Controllers
     {
         private readonly VinhBloodContext _context;
         private readonly IEmailService _emailService;
+        private readonly IZaloService _zaloService;
 
-        public NotifiesController(VinhBloodContext context, IEmailService emailService)
+        public NotifiesController(VinhBloodContext context, IEmailService emailService, IZaloService zaloService)
         {
             _context = context;
             _emailService = emailService;
+            _zaloService = zaloService;
         }
 
         // GET: Admin/Notifies
@@ -95,6 +97,23 @@ namespace VinhBlood.Areas.Admin.Controllers
 
                 _context.TbNotifies.Add(notify);
                 await _context.SaveChangesAsync();
+
+                // Nếu gửi qua kênh Zalo
+                if (notify.Channel == "Zalo" && !string.IsNullOrWhiteSpace(notify.Receiver))
+                {
+                    string toPhone = notify.Receiver.Trim();
+                    string title = notify.Title;
+                    string content = notify.Content;
+
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            await _zaloService.SendZaloMessageAsync(toPhone, title, content);
+                        }
+                        catch { /* background safe */ }
+                    });
+                }
 
                 // Nếu gửi qua kênh Email và có địa chỉ người nhận hợp lệ, gửi email thật
                 if (notify.Channel == "Email" && !string.IsNullOrWhiteSpace(notify.Receiver) && notify.Receiver.Contains("@"))
