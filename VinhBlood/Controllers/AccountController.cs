@@ -71,13 +71,14 @@ namespace VinhBlood.Controllers
             var uName = account.Username.ToLower();
             var fName = account.FullName.ToLower();
 
-            // Nhận diện phân quyền
-            bool isDoctor = account.RoleId == 4 || rName.Contains("medical") || rName.Contains("doctor") || rName.Contains("y tế") || rName.Contains("bác sĩ") || rName.Contains("bac") || uName.StartsWith("bs") || fName.Contains("bs.") || fName.Contains("bác sĩ");
-            bool isOrganizer = account.RoleId == 2 || rName.Contains("organizer") || rName.Contains("btc") || rName.Contains("tổ chức") || rName.Contains("staff") || rName.Contains("nhân viên");
+            // Nhận diện phân quyền chuẩn xác theo bảng tb_Role:
+            // 1: Admin, 2: Staff, 3: Donor, 4: Student, 5: Organizer, 6: Medical
             bool isAdmin = account.RoleId == 1 || rName.Contains("admin") || uName == "admin";
+            bool isDoctor = !isAdmin && (account.RoleId == 6 || rName == "medical" || rName.Contains("doctor") || rName.Contains("y tế") || rName.Contains("bác sĩ"));
+            bool isOrganizer = !isAdmin && !isDoctor && (account.RoleId == 5 || account.RoleId == 2 || rName.Contains("organizer") || rName.Contains("btc") || rName.Contains("tổ chức") || rName.Contains("staff") || rName.Contains("nhân viên"));
 
             // Chuẩn hóa tên quyền hiển thị
-            string displayRoleName = account.Role?.RoleName ?? "Thành viên";
+            string displayRoleName = account.Role?.RoleName ?? "Sinh viên";
             if (isAdmin)
             {
                 displayRoleName = "Quản trị viên";
@@ -89,6 +90,14 @@ namespace VinhBlood.Controllers
             else if (isOrganizer)
             {
                 displayRoleName = "Ban tổ chức / Tiếp đón";
+            }
+            else if (account.RoleId == 4 || rName.Contains("student"))
+            {
+                displayRoleName = "Sinh viên";
+            }
+            else if (account.RoleId == 3 || rName.Contains("donor"))
+            {
+                displayRoleName = "Người hiến máu";
             }
 
             // Save session
@@ -103,6 +112,11 @@ namespace VinhBlood.Controllers
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
+                // Nếu là tài khoản sinh viên/người hiến máu nhưng returnUrl dẫn vào Admin thì chuyển về trang chủ
+                if (!isAdmin && !isDoctor && !isOrganizer && returnUrl.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RedirectToAction("Index", "Home");
+                }
                 return Redirect(returnUrl);
             }
 
@@ -159,12 +173,13 @@ namespace VinhBlood.Controllers
                 return View();
             }
 
-            // Gán vai trò mặc định: Sinh viên & Người ngoài trường hiến máu (Student / User)
-            var userRole = await _context.TbRoles.FirstOrDefaultAsync(r => r.RoleName == "Student" || r.RoleName == "User")
-                           ?? await _context.TbRoles.FirstOrDefaultAsync(r => r.RoleId != 1) 
-                           ?? await _context.TbRoles.FirstOrDefaultAsync();
+            // Gán vai trò mặc định: Sinh viên (Student, RoleId = 4) hoặc Donor (RoleId = 3)
+            var userRole = await _context.TbRoles.FirstOrDefaultAsync(r => r.RoleName == "Student")
+                           ?? await _context.TbRoles.FirstOrDefaultAsync(r => r.RoleName == "Donor")
+                           ?? await _context.TbRoles.FirstOrDefaultAsync(r => r.RoleId == 4)
+                           ?? await _context.TbRoles.FirstOrDefaultAsync(r => r.RoleId == 3);
 
-            int roleId = userRole?.RoleId ?? 3;
+            int roleId = userRole?.RoleId ?? 4;
 
             // 1. Tìm hoặc tạo mới hồ sơ người hiến máu TbDonor cho tài khoản này
             var cleanPhone = string.IsNullOrWhiteSpace(phone) ? ("09" + new Random().Next(10000000, 99999999).ToString()) : phone.Trim();

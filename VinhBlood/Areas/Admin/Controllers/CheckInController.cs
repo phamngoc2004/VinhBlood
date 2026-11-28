@@ -25,7 +25,11 @@ namespace VinhBlood.Areas.Admin.Controllers
             ViewBag.Campaigns = campaigns;
 
             // Nếu không chọn chiến dịch, mặc định chọn chiến dịch Open gần nhất
-            int activeCampaignId = campaignId ?? campaigns.FirstOrDefault(c => c.Status == "Open")?.CampaignId ?? campaigns.FirstOrDefault()?.CampaignId ?? 0;
+            int activeCampaignId = campaignId 
+                ?? campaigns.FirstOrDefault(c => _context.TbRegisters.Any(r => r.CampaignId == c.CampaignId && (r.Status == "Pending" || r.Status == "Declared" || r.Status == "CheckedIn")))?.CampaignId
+                ?? campaigns.FirstOrDefault(c => c.Status == "Open")?.CampaignId 
+                ?? campaigns.FirstOrDefault()?.CampaignId 
+                ?? 0;
             ViewBag.SelectedCampaignId = activeCampaignId;
 
             var query = _context.TbRegisters

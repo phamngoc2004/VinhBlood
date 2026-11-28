@@ -1,0 +1,194 @@
+@model VinhBlood.Models.TbAccount
+@using VinhBlood.Utilities
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="breadcrumb-item active">Tài khoản cá nhân</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-person-gear text-danger me-2"></i>Hồ Sơ & Quản Lý Tài Khoản Cá Nhân
+        </h2>
+        <p class="text-muted small mb-0">Xem và cập nhật thông tin cá nhân, số điện thoại, email và đổi mật khẩu bảo mật.</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Cột trái: Thẻ tóm tắt thông tin người dùng -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger text-white fs-2 fw-bold mx-auto mb-3 shadow-sm" style="width: 80px; height: 80px;">
+                @(Model.FullName.Length >= 2 ? Model.FullName.Substring(0, 2).ToUpper() : "U")
+            </div>
+
+            <h4 class="fw-bold text-dark mb-1">@Model.FullName</h4>
+            <div class="text-muted small font-monospace mb-2">@@@Model.Username</div>
+
+            <div class="mb-3">
+                @switch (Model.RoleId)
+                {
+                    case 1:
+                        <span class="badge bg-danger text-white px-3 py-2 rounded-pill"><i class="bi bi-shield-lock-fill me-1"></i> Quản trị viên</span>
+                        break;
+                    case 2:
+                        <span class="badge bg-primary text-white px-3 py-2 rounded-pill"><i class="bi bi-person-gear me-1"></i> Nhân viên</span>
+                        break;
+                    case 5:
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="bi bi-calendar2-check-fill me-1"></i> Ban tổ chức</span>
+                        break;
+                    case 6:
+                        <span class="badge bg-success text-white px-3 py-2 rounded-pill"><i class="bi bi-heart-pulse-fill me-1"></i> Bác sĩ / Cán bộ y tế</span>
+                        break;
+                    default:
+                        <span class="badge bg-secondary text-white px-3 py-2 rounded-pill">@(Model.Role?.RoleName ?? "Thành viên")</span>
+                        break;
+                }
+            </div>
+
+            <hr class="my-3 text-muted" />
+
+            <div class="text-start small text-secondary d-flex flex-column gap-2">
+                <div>
+                    <i class="bi bi-hash text-muted me-2"></i>Mã tài khoản: <strong>#@Model.AccountId</strong>
+                </div>
+                <div>
+                    <i class="bi bi-envelope text-muted me-2"></i>Email: <strong>@(string.IsNullOrEmpty(Model.Email) ? "Chưa cập nhật" : Model.Email)</strong>
+                </div>
+                <div>
+                    <i class="bi bi-telephone text-muted me-2"></i>Số điện thoại: <strong>@(string.IsNullOrEmpty(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</strong>
+                </div>
+                <div>
+                    <i class="bi bi-calendar-check text-muted me-2"></i>Ngày tạo: <strong>@Model.CreatedDate.ToString("dd/MM/yyyy")</strong>
+                </div>
+                <div>
+                    <i class="bi bi-clock-history text-muted me-2"></i>Đăng nhập cuối: <strong>@(Model.LastLogin?.ToString("dd/MM/yyyy HH:mm") ?? "Lần đầu")</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Form cập nhật thông tin & Đổi mật khẩu -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3">
+                <ul class="nav nav-pills card-header-pills gap-2" id="profileTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active px-4 py-2 fw-semibold" id="info-tab" data-bs-toggle="pill" data-bs-target="#tab-info" type="button" role="tab">
+                            <i class="bi bi-person-lines-fill me-1"></i> Cập nhật thông tin
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link px-4 py-2 fw-semibold text-danger" id="password-tab" data-bs-toggle="pill" data-bs-target="#tab-password" type="button" role="tab">
+                            <i class="bi bi-key-fill me-1"></i> Đổi mật khẩu
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="tab-content" id="profileTabContent">
+
+                    <!-- TAB 1: CẬP NHẬT THÔNG TIN CÁ NHÂN -->
+                    <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                        <form asp-area="Admin" asp-controller="Profile" asp-action="UpdateInfo" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Tên đăng nhập (Username):</label>
+                                <input type="text" class="form-control bg-light font-monospace" value="@Model.Username" readonly disabled />
+                                <small class="text-muted">Tên đăng nhập được cố định trong hệ thống.</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Họ và tên <span class="text-danger">*</span>:</label>
+                                <input type="text" name="fullName" class="form-control" value="@Model.FullName" required placeholder="Nhập họ và tên..." />
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Địa chỉ Email:</label>
+                                    <input type="email" name="email" class="form-control" value="@Model.Email" placeholder="example@vinhblood.vn" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Số điện thoại:</label>
+                                    <input type="tel" name="phone" class="form-control" value="@Model.Phone" placeholder="0912..." />
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary-custom px-4">
+                                    <i class="bi bi-floppy-fill me-1"></i> Lưu thông tin cá nhân
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- TAB 2: ĐỔI MẬT KHẨU BẢO MẬT -->
+                    <div class="tab-pane fade" id="tab-password" role="tabpanel">
+                        <div class="alert alert-light border small text-muted mb-4">
+                            <i class="bi bi-shield-lock-fill text-danger me-1"></i> Để bảo mật tài khoản, mật khẩu mới nên có tối thiểu 6 ký tự gồm chữ và số.
+                        </div>
+
+                        <form asp-area="Admin" asp-controller="Profile" asp-action="ChangePassword" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Mật khẩu hiện tại <span class="text-danger">*</span>:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input type="password" name="currentPassword" class="form-control" required placeholder="Nhập mật khẩu đang sử dụng..." />
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Mật khẩu mới <span class="text-danger">*</span>:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                    <input type="password" name="newPassword" class="form-control" required minlength="6" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..." />
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Xác nhận mật khẩu mới <span class="text-danger">*</span>:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-check2-circle"></i></span>
+                                    <input type="password" name="confirmPassword" class="form-control" required minlength="6" placeholder="Nhập lại mật khẩu mới..." />
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-danger px-4">
+                                    <i class="bi bi-shield-check me-1"></i> Cập nhật mật khẩu mới
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

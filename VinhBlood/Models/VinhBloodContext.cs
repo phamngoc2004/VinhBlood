@@ -256,6 +256,10 @@ public partial class VinhBloodContext : DbContext
             entity.HasOne(d => d.CreatedByNavigation).WithMany(p => p.TbCampaigns)
                 .HasForeignKey(d => d.CreatedBy)
                 .HasConstraintName("FK_tb_Campaign_Account");
+
+            entity.HasOne(d => d.Service).WithMany()
+                .HasForeignKey(d => d.ServiceId)
+                .HasConstraintName("FK_tb_Campaign_Service");
         });
 
         modelBuilder.Entity<TbChat>(entity =>

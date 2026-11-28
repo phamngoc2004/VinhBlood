@@ -39,6 +39,7 @@ namespace VinhBlood.Controllers
             if (!activeStudents.Any())
             {
                 activeStudents = await _context.TbDonors
+            
                     .Include(d => d.Class)
                     .Include(d => d.BloodType)
                     .Include(d => d.TbRegisters)
@@ -53,7 +54,7 @@ namespace VinhBlood.Controllers
                 .Take(3)
                 .ToList();
 
-            // BÀI THỰC HÀNH 6: Truyền danh mục và dữ liệu mới nhất sang View qua ViewBag
+            //Truyền danh mục và dữ liệu mới nhất sang View qua ViewBag
             ViewBag.blogCategories = await _context.TbBlogCategories
                 .Where(c => c.IsActive)
                 .OrderBy(c => c.SortOrder)

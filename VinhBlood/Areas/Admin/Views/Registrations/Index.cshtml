@@ -32,12 +32,15 @@
             </select>
         </div>
         <div class="col-md-3">
+            @{
+                string selStatus = ViewBag.SelectedStatus as string ?? "";
+            }
             <select name="status" class="form-select">
-                <option value="">-- Tất cả trạng thái --</option>
-                <option value="Pending" selected="@(ViewBag.SelectedStatus == "Pending")">Chờ xác nhận (Pending)</option>
-                <option value="Confirmed" selected="@(ViewBag.SelectedStatus == "Confirmed")">Đã xác nhận (Confirmed)</option>
-                <option value="Completed" selected="@(ViewBag.SelectedStatus == "Completed")">Đã hiến máu xong (Completed)</option>
-                <option value="Cancelled" selected="@(ViewBag.SelectedStatus == "Cancelled")">Đã hủy (Cancelled)</option>
+                <option value="" selected="@(string.IsNullOrEmpty(selStatus) ? "selected" : null)">-- Tất cả trạng thái --</option>
+                <option value="Pending" selected="@(selStatus == "Pending" ? "selected" : null)">Chờ xác nhận (Pending)</option>
+                <option value="Confirmed" selected="@(selStatus == "Confirmed" ? "selected" : null)">Đã xác nhận (Confirmed)</option>
+                <option value="Completed" selected="@(selStatus == "Completed" ? "selected" : null)">Đã hiến máu xong (Completed)</option>
+                <option value="Cancelled" selected="@(selStatus == "Cancelled" ? "selected" : null)">Đã hủy (Cancelled)</option>
             </select>
         </div>
         <div class="col-md-2 d-flex gap-2">

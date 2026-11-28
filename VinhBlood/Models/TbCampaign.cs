@@ -43,6 +43,10 @@ public partial class TbCampaign
 
     public bool IsPublished { get; set; } = true;
 
+    public int? ServiceId { get; set; }
+
+    public virtual TbService? Service { get; set; }
+
     public virtual TbAccount? CreatedByNavigation { get; set; }
 
     public virtual ICollection<TbRegister> TbRegisters { get; set; } = new List<TbRegister>();

@@ -85,9 +85,10 @@
                 <select name="campaignId" class="form-select form-select-sm" onchange="this.form.submit()">
                     @if (ViewBag.Campaigns is List<VinhBlood.Models.TbCampaign> campaigns)
                     {
+                        int selectedCampId = ViewBag.SelectedCampaignId ?? 0;
                         foreach (var c in campaigns)
                         {
-                            <option value="@c.CampaignId" selected="@(c.CampaignId == (ViewBag.SelectedCampaignId ?? 0))">
+                            <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampId ? "selected" : null)">
                                 @c.Name (@c.Code)
                             </option>
                         }

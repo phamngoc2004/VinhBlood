@@ -26,11 +26,15 @@ namespace VinhBlood.Areas.Admin.Controllers
 
             ViewBag.Campaigns = campaigns;
 
-            int activeCampaignId = campaignId ?? campaigns.FirstOrDefault(c => c.Status == "Open")?.CampaignId ?? campaigns.FirstOrDefault()?.CampaignId ?? 0;
+            int activeCampaignId = campaignId 
+                ?? campaigns.FirstOrDefault(c => _context.TbRegisters.Any(r => r.CampaignId == c.CampaignId && r.Status == "Eligible"))?.CampaignId
+                ?? campaigns.FirstOrDefault(c => c.Status == "Open")?.CampaignId 
+                ?? campaigns.FirstOrDefault()?.CampaignId 
+                ?? 0;
             ViewBag.SelectedCampaignId = activeCampaignId;
             ViewBag.CurrentTab = tab ?? "waiting";
 
-            // Danh sách chờ lấy máu (Status == "Eligible")
+            // Danh sách chờ lấy máu (Status == "Eligible" và chưa từng được lấy máu)
             var waitingQuery = _context.TbRegisters
                 .Include(r => r.Donor)
                 .ThenInclude(d => d.BloodType)
@@ -38,7 +42,7 @@ namespace VinhBlood.Areas.Admin.Controllers
                 .ThenInclude(d => d.Class)
                 .ThenInclude(c => c.Department)
                 .Include(r => r.Campaign)
-                .Where(r => r.CampaignId == activeCampaignId && r.Status == "Eligible")
+                .Where(r => r.CampaignId == activeCampaignId && r.Status == "Eligible" && !_context.TbDonations.Any(d => d.RegisterId == r.RegisterId))
                 .AsQueryable();
 
             // Danh sách đã hoàn thành hiến máu
@@ -67,7 +71,7 @@ namespace VinhBlood.Areas.Admin.Controllers
             var completedList = await completedQuery.OrderByDescending(d => d.DonationDate).ToListAsync();
 
             ViewBag.CompletedDonations = completedList;
-            ViewBag.WaitingCount = await _context.TbRegisters.CountAsync(r => r.CampaignId == activeCampaignId && r.Status == "Eligible");
+            ViewBag.WaitingCount = await _context.TbRegisters.CountAsync(r => r.CampaignId == activeCampaignId && r.Status == "Eligible" && !_context.TbDonations.Any(d => d.RegisterId == r.RegisterId));
             ViewBag.CompletedCount = completedList.Count;
             ViewBag.TotalVolumeMl = completedList.Sum(d => d.VolumeMl);
 
@@ -93,6 +97,14 @@ namespace VinhBlood.Areas.Admin.Controllers
                 return NotFound("Không tìm thấy hồ sơ đăng ký!");
             }
 
+            // Kiểm tra: Nếu hồ sơ này đã có bản ghi hiến máu trong tb_Donation thì chuyển thẳng tới trang chi tiết
+            var existingDonation = await _context.TbDonations.FirstOrDefaultAsync(d => d.RegisterId == registerId);
+            if (existingDonation != null)
+            {
+                TempData["SuccessMessage"] = $"Hồ sơ {register.Code} ({register.Donor?.FullName}) đã được ghi nhận lấy máu thành công trước đó!";
+                return RedirectToAction(nameof(Details), new { id = existingDonation.DonationId });
+            }
+
             ViewBag.BloodTypes = await _context.TbBloodTypes.ToListAsync();
             ViewBag.Gifts = await _context.TbGifts.Where(g => g.IsActive).ToListAsync();
 
@@ -116,6 +128,21 @@ namespace VinhBlood.Areas.Admin.Controllers
             if (register == null)
             {
                 return NotFound();
+            }
+
+            // Kiểm tra tránh trùng lặp bản ghi hiến máu (ràng buộc duy nhất UQ_tb_Donation_Register)
+            var existingDonation = await _context.TbDonations.FirstOrDefaultAsync(d => d.RegisterId == registerId);
+            if (existingDonation != null)
+            {
+                // Nếu đã tồn tại bản ghi hiến máu, cập nhật thông tin thay vì thêm mới để tránh lỗi khóa duy nhất
+                existingDonation.BloodTypeId = bloodTypeId;
+                existingDonation.VolumeMl = volumeMl;
+                existingDonation.HealthNote = healthNote;
+                register.Status = "Completed";
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"Hồ sơ của {register.Donor.FullName} đã được ghi nhận lấy máu từ trước (Cập nhật thành công)!";
+                return RedirectToAction(nameof(Details), new { id = existingDonation.DonationId });
             }
 
             int? currentAccountId = HttpContext.Session.GetInt32("AccountId");

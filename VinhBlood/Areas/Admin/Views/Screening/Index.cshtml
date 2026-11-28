@@ -69,9 +69,10 @@
                 <select name="campaignId" class="form-select" onchange="this.form.submit()">
                     @if (ViewBag.Campaigns is List<VinhBlood.Models.TbCampaign> campaigns)
                     {
+                        int selectedCampId = ViewBag.SelectedCampaignId ?? 0;
                         foreach (var c in campaigns)
                         {
-                            <option value="@c.CampaignId" selected="@(c.CampaignId == (ViewBag.SelectedCampaignId ?? 0))">
+                            <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampId ? "selected" : null)">
                                 @c.Name (@c.Code)
                             </option>
                         }
@@ -80,11 +81,14 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-bold">Phân loại sàng lọc:</label>
+                @{
+                    string currentStatus = ViewBag.Status as string ?? "";
+                }
                 <select name="status" class="form-select" onchange="this.form.submit()">
-                    <option value="">-- Chờ khám & Đã khám --</option>
-                    <option value="CheckedIn" selected="@(ViewBag.Status == "CheckedIn")">Đang chờ khám (CheckedIn)</option>
-                    <option value="Eligible" selected="@(ViewBag.Status == "Eligible")">Đã duyệt Đủ ĐK (Eligible)</option>
-                    <option value="Postponed" selected="@(ViewBag.Status == "Postponed")">Tạm hoãn hiến máu (Postponed)</option>
+                    <option value="" selected="@(string.IsNullOrEmpty(currentStatus) ? "selected" : null)">-- Chờ khám & Đã khám --</option>
+                    <option value="CheckedIn" selected="@(currentStatus == "CheckedIn" ? "selected" : null)">Đang chờ khám (CheckedIn)</option>
+                    <option value="Eligible" selected="@(currentStatus == "Eligible" ? "selected" : null)">Đã duyệt Đủ ĐK (Eligible)</option>
+                    <option value="Postponed" selected="@(currentStatus == "Postponed" ? "selected" : null)">Tạm hoãn hiến máu (Postponed)</option>
                 </select>
             </div>
             <div class="col-md-3">

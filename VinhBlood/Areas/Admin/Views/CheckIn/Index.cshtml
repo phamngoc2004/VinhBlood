@@ -103,9 +103,10 @@
                 <select name="campaignId" class="form-select" onchange="this.form.submit()">
                     @if (ViewBag.Campaigns is List<VinhBlood.Models.TbCampaign> campaigns)
                     {
+                        int selectedCampId = ViewBag.SelectedCampaignId ?? 0;
                         foreach (var c in campaigns)
                         {
-                            <option value="@c.CampaignId" selected="@(c.CampaignId == (ViewBag.SelectedCampaignId ?? 0))">
+                            <option value="@c.CampaignId" selected="@(c.CampaignId == selectedCampId ? "selected" : null)">
                                 @c.Name (@c.Code - @c.Status)
                             </option>
                         }
@@ -114,13 +115,16 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-bold">Trạng thái hồ sơ:</label>
+                @{
+                    string currentStatus = ViewBag.Status as string ?? "";
+                }
                 <select name="status" class="form-select" onchange="this.form.submit()">
-                    <option value="">-- Tất cả trạng thái --</option>
-                    <option value="Pending" selected="@(ViewBag.Status == "Pending")">Chờ khai báo y tế (Pending)</option>
-                    <option value="Declared" selected="@(ViewBag.Status == "Declared")">Đã khai báo y tế (Declared)</option>
-                    <option value="CheckedIn" selected="@(ViewBag.Status == "CheckedIn")">Đã điểm danh (CheckedIn)</option>
-                    <option value="Eligible" selected="@(ViewBag.Status == "Eligible")">Đủ điều kiện hiến (Eligible)</option>
-                    <option value="Completed" selected="@(ViewBag.Status == "Completed")">Đã hoàn thành (Completed)</option>
+                    <option value="" selected="@(string.IsNullOrEmpty(currentStatus) ? "selected" : null)">-- Tất cả trạng thái --</option>
+                    <option value="Pending" selected="@(currentStatus == "Pending" ? "selected" : null)">Chờ khai báo y tế (Pending)</option>
+                    <option value="Declared" selected="@(currentStatus == "Declared" ? "selected" : null)">Đã khai báo y tế (Declared)</option>
+                    <option value="CheckedIn" selected="@(currentStatus == "CheckedIn" ? "selected" : null)">Đã điểm danh (CheckedIn)</option>
+                    <option value="Eligible" selected="@(currentStatus == "Eligible" ? "selected" : null)">Đủ điều kiện hiến (Eligible)</option>
+                    <option value="Completed" selected="@(currentStatus == "Completed" ? "selected" : null)">Đã hoàn thành (Completed)</option>
                 </select>
             </div>
             <div class="col-md-3">

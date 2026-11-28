@@ -40,11 +40,8 @@ namespace VinhBlood.Utilities
             if (IsAdmin(session)) return true;
             var roleId = session.GetInt32("RoleId") ?? 0;
             var rLower = (session.GetString("RoleName") ?? "").ToLower();
-            var uLower = (session.GetString("Username") ?? "").ToLower();
-            var fLower = (session.GetString("FullName") ?? "").ToLower();
-            return roleId == 4 || rLower.Contains("medical") || rLower.Contains("doctor") || 
-                   rLower.Contains("y tế") || rLower.Contains("bác sĩ") || rLower.Contains("bac") || 
-                   uLower.StartsWith("bs") || fLower.Contains("bs.") || fLower.Contains("bác sĩ");
+            return roleId == 6 || rLower == "medical" || rLower.Contains("doctor") || 
+                   rLower.Contains("y tế") || rLower.Contains("bác sĩ");
         }
 
         public static bool IsOrganizer(ISession session)
@@ -52,8 +49,13 @@ namespace VinhBlood.Utilities
             if (IsAdmin(session)) return true;
             var roleId = session.GetInt32("RoleId") ?? 0;
             var rLower = (session.GetString("RoleName") ?? "").ToLower();
-            return roleId == 2 || rLower.Contains("organizer") || rLower.Contains("btc") || 
+            return roleId == 5 || roleId == 2 || rLower.Contains("organizer") || rLower.Contains("btc") || 
                    rLower.Contains("tổ chức") || rLower.Contains("staff") || rLower.Contains("nhân viên");
+        }
+
+        public static bool IsStaffOrAdmin(ISession session)
+        {
+            return IsAdmin(session) || IsMedical(session) || IsOrganizer(session);
         }
 
         public static string ActiveClass(ViewContext viewContext, string controllerName)
