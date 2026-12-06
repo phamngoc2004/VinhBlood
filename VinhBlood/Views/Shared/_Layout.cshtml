@@ -107,6 +107,7 @@
                             }
 
                             <li><a class="dropdown-item py-2" asp-area="" asp-controller="Donor" asp-action="Profile"><i class="bi bi-person-vcard text-primary me-2"></i>Hồ sơ cá nhân</a></li>
+                            <li><a class="dropdown-item py-2" href="/Campaign/HealthDeclaration"><i class="bi bi-clipboard2-pulse text-danger me-2"></i>Khảo sát sức khỏe trực tuyến</a></li>
                             <li><a class="dropdown-item py-2" asp-area="" asp-controller="Certificate" asp-action="Verify"><i class="bi bi-award text-warning me-2"></i>Tra cứu chứng nhận</a></li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li><a class="dropdown-item py-2 text-danger" asp-area="" asp-controller="Account" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
@@ -221,9 +222,11 @@
                         <div class="bg-white p-3 rounded-3 shadow-sm border vb-chat-ai-bubble">
                             <p class="mb-1 text-dark small">Xin chào! Em là <strong>VinhBlood AI</strong>. Bạn cần hỗ trợ thông tin gì về hoạt động hiến máu tại Trường Đại học Vinh hôm nay ạ?</p>
                             <div class="d-flex flex-wrap gap-1 mt-2">
-                                <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Điều kiện hiến máu là gì?'; document.getElementById('chatSendBtn').click();">Điều kiện hiến máu?</span>
-                                <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Chiến dịch sắp tới ở đâu?'; document.getElementById('chatSendBtn').click();">Chiến dịch sắp tới?</span>
-                                <span class="badge bg-light text-danger border cursor-pointer" onclick="document.getElementById('chatInput').value='Hiến máu xong nhận quà gì?'; document.getElementById('chatSendBtn').click();">Chế độ quà tặng?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="quickAsk('Điều kiện hiến máu là gì?')">Điều kiện hiến máu?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="quickAsk('Người bị viêm gan có hiến máu được không?')">Bị viêm gan?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="quickAsk('Xăm hình có được hiến máu không?')">Xăm hình?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="quickAsk('Sinh viên được cộng điểm rèn luyện không?')">Điểm rèn luyện?</span>
+                                <span class="badge bg-light text-danger border cursor-pointer" onclick="quickAsk('Hiến máu xong nhận quà gì?')">Chế độ quà tặng?</span>
                             </div>
                         </div>
                     </div>

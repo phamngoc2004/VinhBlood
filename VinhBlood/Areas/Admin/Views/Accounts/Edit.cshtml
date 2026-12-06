@@ -51,6 +51,7 @@
                     <div class="col-md-6">
                         <label asp-for="RoleId" class="form-label fw-semibold">Phân quyền vai trò <span class="text-danger">*</span></label>
                         <select asp-for="RoleId" class="form-select" asp-items="ViewBag.RoleId" required></select>
+                        <small class="text-muted"><a asp-controller="Roles" asp-action="Index" class="text-decoration-none"><i class="bi bi-shield-lock me-1"></i>Xem danh sách và ma trận phân quyền</a></small>
                     </div>
 
                     <div class="col-md-6 pt-4">

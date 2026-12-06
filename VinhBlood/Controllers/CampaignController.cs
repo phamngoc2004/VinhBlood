@@ -212,6 +212,71 @@ namespace VinhBlood.Controllers
         // GET: /Campaign/HealthDeclaration?registerId=1 hoặc ?code=REG-xxx
         public async Task<IActionResult> HealthDeclaration(int? registerId, string? code)
         {
+            // BẮT BUỘC: Phải đăng nhập mới được truy cập Phiếu khảo sát sức khỏe
+            int? accountId = HttpContext.Session.GetInt32("AccountId");
+            if (!accountId.HasValue)
+            {
+                TempData["ErrorMessage"] = "Vui lòng đăng nhập tài khoản cá nhân / sinh viên để thực hiện Khảo sát sức khỏe!";
+                return RedirectToAction("Login", "Account", new { returnUrl = "/Campaign/HealthDeclaration" });
+            }
+
+            // Lấy thông tin tài khoản đang đăng nhập
+            var account = await _context.TbAccounts
+                .Include(a => a.Donor)
+                .Include(a => a.Role)
+                .FirstOrDefaultAsync(a => a.AccountId == accountId.Value);
+
+            if (account == null)
+            {
+                HttpContext.Session.Clear();
+                return RedirectToAction("Login", "Account", new { returnUrl = "/Campaign/HealthDeclaration" });
+            }
+
+            // Tìm hoặc gắn liên kết hồ sơ TbDonor cho tài khoản này nếu chưa có
+            TbDonor? donor = account.Donor;
+            if (donor == null && account.DonorId.HasValue)
+            {
+                donor = await _context.TbDonors.FindAsync(account.DonorId.Value);
+            }
+
+            if (donor == null)
+            {
+                // Thử tìm theo Phone, StudentCode/Username, Email
+                string cleanPhone = (account.Phone ?? "").Trim();
+                string cleanUser = (account.Username ?? "").Trim();
+                string cleanEmail = (account.Email ?? "").Trim();
+
+                donor = await _context.TbDonors.FirstOrDefaultAsync(d =>
+                    (!string.IsNullOrEmpty(cleanPhone) && d.Phone == cleanPhone) ||
+                    (!string.IsNullOrEmpty(cleanUser) && (d.StudentCode == cleanUser || d.Code == cleanUser)) ||
+                    (!string.IsNullOrEmpty(cleanEmail) && d.Email == cleanEmail));
+
+                if (donor != null)
+                {
+                    account.DonorId = donor.DonorId;
+                    await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    // Tự động tạo hồ sơ Donor cơ bản cho tài khoản
+                    donor = new TbDonor
+                    {
+                        Code = "DN" + DateTime.Now.ToString("yyMMddHHmmss"),
+                        FullName = account.FullName ?? account.Username,
+                        Phone = !string.IsNullOrEmpty(cleanPhone) ? cleanPhone : "0900000000",
+                        Email = account.Email,
+                        StudentCode = account.Username,
+                        DonorType = "Student",
+                        IsActive = true,
+                        CreatedDate = DateTime.Now
+                    };
+                    _context.TbDonors.Add(donor);
+                    await _context.SaveChangesAsync();
+                    account.DonorId = donor.DonorId;
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             TbRegister? register = null;
 
             if (registerId.HasValue)
@@ -239,45 +304,45 @@ namespace VinhBlood.Controllers
             }
             else
             {
-                // Check if user is logged in
-                int? accountId = HttpContext.Session.GetInt32("AccountId");
-                if (accountId.HasValue)
-                {
-                    var account = await _context.TbAccounts.FindAsync(accountId.Value);
-                    if (account?.DonorId != null)
-                    {
-                        register = await _context.TbRegisters
-                            .Include(r => r.Donor)
-                            .Include(r => r.Campaign)
-                            .Where(r => r.DonorId == account.DonorId.Value)
-                            .OrderByDescending(r => r.RegisterDate)
-                            .FirstOrDefaultAsync();
-                    }
-                }
+                // Tự động lấy đăng ký hiến máu gần nhất của tài khoản này
+                register = await _context.TbRegisters
+                    .Include(r => r.Donor)
+                    .Include(r => r.Campaign)
+                    .Where(r => r.DonorId == donor.DonorId)
+                    .OrderByDescending(r => r.RegisterDate)
+                    .FirstOrDefaultAsync();
             }
 
+            // Nếu người dùng chưa đăng ký chiến dịch nào
             if (register == null)
             {
-                TempData["ErrorMessage"] = "Không tìm thấy hồ sơ đăng ký. Vui lòng nhập mã hồ sơ đăng ký của bạn!";
-                return View("DeclarationSearch");
+                ViewBag.UserAccount = account;
+                ViewBag.UserDonor = donor;
+                ViewBag.OpenCampaigns = await _context.TbCampaigns
+                    .Where(c => c.Status == "Open" || c.Status == "Draft")
+                    .OrderByDescending(c => c.StartDate)
+                    .ToListAsync();
+
+                return View(null);
             }
 
             // Tính toán và chuẩn bị trước dữ liệu hiển thị (theo chuẩn các bài thực hành MVC)
-            var donor = register.Donor;
+            var regDonor = register.Donor ?? donor;
             var campaign = register.Campaign;
             bool isDeclared = register.Status == "Declared" || register.Status == "CheckedIn" || register.Status == "Eligible" || register.Status == "Completed";
             
             string qrData = $"🩸 PHIẾU CHECK-IN HIẾN MÁU - ĐH VINH\n" +
                             $"Mã hồ sơ: {register.Code}\n" +
-                            $"Họ và tên: {donor?.FullName}\n" +
-                            (!string.IsNullOrWhiteSpace(donor?.StudentCode) ? $"Mã SV: {donor.StudentCode}\n" : "") +
-                            $"Số điện thoại: {donor?.Phone}\n" +
+                            $"Họ và tên: {regDonor?.FullName}\n" +
+                            (!string.IsNullOrWhiteSpace(regDonor?.StudentCode) ? $"Mã SV: {regDonor.StudentCode}\n" : "") +
+                            $"Số điện thoại: {regDonor?.Phone}\n" +
                             $"Chiến dịch: {campaign?.Name}\n" +
                             $"Trạng thái: Đã khai báo sức khỏe\n" +
                             $"Xuất trình tại Bàn đón tiếp để điểm danh";
 
             ViewBag.IsDeclared = isDeclared;
             ViewBag.QrData = qrData;
+            ViewBag.UserAccount = account;
 
             return View(register);
         }
@@ -296,6 +361,14 @@ namespace VinhBlood.Controllers
             bool femaleIssues,
             string? medicalNote)
         {
+            // Kiểm tra trạng thái đăng nhập
+            int? accountId = HttpContext.Session.GetInt32("AccountId");
+            if (!accountId.HasValue)
+            {
+                TempData["ErrorMessage"] = "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại!";
+                return RedirectToAction("Login", "Account", new { returnUrl = "/Campaign/HealthDeclaration" });
+            }
+
             var register = await _context.TbRegisters
                 .Include(r => r.Donor)
                 .Include(r => r.Campaign)
@@ -309,9 +382,29 @@ namespace VinhBlood.Controllers
             bool passedInitialScreening = (weight >= 45) && !chronicDisease && !recentTattoo && !recentAntibiotics && !recentAlcohol && feelsHealthy && !femaleIssues;
             string screeningVerdict = passedInitialScreening ? "DU_DIEU_KIEN_BAN_DAU" : "BAC_SI_CAN_LUU_Y";
 
-            string declarationRecord = $" [KB Sức khỏe: Cân: {weight}kg, Cao: {height}cm | KQ sơ bộ: {(passedInitialScreening ? "Đạt" : "Cần lưu ý")} | Ghi chú: {medicalNote ?? "Không"}]";
+            // Định dạng chi tiết TOÀN BỘ thông tin người đó đã chọn ở phiếu khảo sát sức khỏe
+            string declarationRecord = 
+                $"\n\n📋 [CHI TIẾT PHIẾU KHẢO SÁT SỨC KHỎE]:\n" +
+                $"• Cân nặng: {weight} kg | Chiều cao: {height} cm\n" +
+                $"• Cảm giác sức khỏe hôm nay: {(feelsHealthy ? "Khỏe mạnh, không sốt/mệt mỏi" : "⚠️ Đang mệt mỏi / có triệu chứng ốm sốt")}\n" +
+                $"• Tiền sử bệnh (Tim mạch, Viêm gan B/C, HIV, Lao, Ung thư...): {(chronicDisease ? "⚠️ CÓ tiền sử bệnh" : "Không có")}\n" +
+                $"• Xăm mình, xỏ khuyên, phẫu thuật (< 6 tháng): {(recentTattoo ? "⚠️ CÓ (dưới 6 tháng)" : "Không")}\n" +
+                $"• Uống thuốc kháng sinh, giảm đau (< 7 ngày): {(recentAntibiotics ? "⚠️ CÓ dùng thuốc" : "Không")}\n" +
+                $"• Uống rượu, bia, chất kích thích (< 24 giờ): {(recentAlcohol ? "⚠️ CÓ uống rượu bia" : "Không")}\n" +
+                $"• Dành cho nữ (Kinh nguyệt / Thai / Con nhỏ < 12 tháng): {(femaleIssues ? "⚠️ CÓ" : "Không")}\n" +
+                $"• Ghi chú thêm cho Bác sĩ: {(string.IsNullOrWhiteSpace(medicalNote) ? "Không có" : medicalNote.Trim())}\n" +
+                $"• Kết quả sơ bộ: {(passedInitialScreening ? "✅ ĐỦ ĐIỀU KIỆN BAN ĐẦU" : "⚠️ CẦN BÁC SĨ LƯU Ý KHI SÀNG LỌC")}";
 
-            register.Note = (register.Note ?? "") + declarationRecord;
+            // Dọn dẹp bản ghi khảo sát cũ nếu nộp lại
+            string cleanNote = register.Note ?? "";
+            int kbIdx = cleanNote.IndexOf(" [KB Sức khỏe:");
+            if (kbIdx >= 0) cleanNote = cleanNote.Substring(0, kbIdx).TrimEnd();
+            int surveyIdx = cleanNote.IndexOf("\n\n📋 [CHI TIẾT PHIẾU KHẢO SÁT");
+            if (surveyIdx >= 0) cleanNote = cleanNote.Substring(0, surveyIdx).TrimEnd();
+            int oldSurveyIdx = cleanNote.IndexOf("\n\n📋 [PHIẾU KHẢO SÁT");
+            if (oldSurveyIdx >= 0) cleanNote = cleanNote.Substring(0, oldSurveyIdx).TrimEnd();
+
+            register.Note = cleanNote + declarationRecord;
 
             // Cập nhật các cột sức khỏe mới
             register.Weight = (decimal)weight;
@@ -339,14 +432,6 @@ namespace VinhBlood.Controllers
                     if (fallbackReg != null)
                     {
                         fallbackReg.Note = register.Note;
-                        fallbackReg.Weight = register.Weight;
-                        fallbackReg.Height = register.Height;
-                        fallbackReg.HasChronicDisease = register.HasChronicDisease;
-                        fallbackReg.HasRecentTattoo = register.HasRecentTattoo;
-                        fallbackReg.HasRecentAntibiotics = register.HasRecentAntibiotics;
-                        fallbackReg.HasRecentAlcohol = register.HasRecentAlcohol;
-                        fallbackReg.IsHealthyFeeling = register.IsHealthyFeeling;
-                        fallbackReg.IsFemaleSpecific = register.IsFemaleSpecific;
                         fallbackReg.Status = "Pending";
                         await _context.SaveChangesAsync();
                     }

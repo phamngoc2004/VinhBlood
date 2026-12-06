@@ -1,0 +1,344 @@
+@model IEnumerable<VinhBlood.Models.TbRole>
+@{
+    ViewData["Title"] = "Quản lý Phân Quyền";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    int totalAccounts = ViewBag.TotalAccounts ?? 0;
+    int totalRoles = Model.Count();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Quản lý Phân Quyền & Vai Trò</h2>
+        <p class="text-muted mb-0">Thiết lập phạm vi quyền hạn, quản lý vai trò và ma trận truy cập hệ thống VinhBlood</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a asp-controller="Accounts" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3 shadow-sm">
+            <i class="bi bi-people-fill me-1"></i> Quản lý tài khoản &rarr;
+        </a>
+        <a asp-action="Create" class="btn btn-primary-custom rounded-pill px-3 shadow-sm">
+            <i class="bi bi-plus-circle-fill me-1"></i> Thêm vai trò mới
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- THỐNG KÊ NHANH VAI TRÒ -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-primary border-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small fw-semibold">Tổng số vai trò</span>
+                <span class="badge bg-primary-subtle text-primary rounded-pill"><i class="bi bi-shield-shaded"></i></span>
+            </div>
+            <h3 class="fw-bold text-dark mb-0">@totalRoles</h3>
+            <small class="text-muted">Đang cấu hình trong hệ thống</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-success border-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small fw-semibold">Tài khoản được phân quyền</span>
+                <span class="badge bg-success-subtle text-success rounded-pill"><i class="bi bi-person-check-fill"></i></span>
+            </div>
+            <h3 class="fw-bold text-success mb-0">@totalAccounts</h3>
+            <small class="text-muted">Đã gán vai trò truy cập</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-danger border-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small fw-semibold">Vai trò cốt lõi</span>
+                <span class="badge bg-danger-subtle text-danger rounded-pill"><i class="bi bi-shield-fill-exclamation"></i></span>
+            </div>
+            <h3 class="fw-bold text-danger mb-0">2</h3>
+            <small class="text-muted">Admin & Bác sĩ y tế</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 border-start border-warning border-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-muted small fw-semibold">Ma trận kiểm soát</span>
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill"><i class="bi bi-grid-3x3-gap-fill"></i></span>
+            </div>
+            <h3 class="fw-bold text-dark mb-0">10 Module</h3>
+            <small class="text-muted">Phân quyền chi tiết</small>
+        </div>
+    </div>
+</div>
+
+<!-- TABS ĐIỀU HƯỚNG VAI TRÒ & MA TRẬN PHÂN QUYỀN -->
+<ul class="nav nav-pills mb-4 gap-2" id="roleTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-pill px-4 fw-semibold" id="roles-tab" data-bs-toggle="pill" data-bs-target="#rolesPane" type="button" role="tab">
+            <i class="bi bi-shield-shaded me-2"></i>Danh sách Vai trò & Quyền hạn
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4 fw-semibold" id="matrix-tab" data-bs-toggle="pill" data-bs-target="#matrixPane" type="button" role="tab">
+            <i class="bi bi-grid-3x3-gap-fill me-2"></i>Ma trận Phân quyền Hệ thống
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="roleTabsContent">
+    <!-- TAB 1: DANH SÁCH VAI TRÒ -->
+    <div class="tab-pane fade show active" id="rolesPane" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-6"><i class="bi bi-list-task me-2 text-danger"></i>Danh Sách Vai Trò Người Dùng</span>
+                <span class="text-muted small">Nhấn "Xem chi tiết" để xem danh sách tài khoản thuộc vai trò</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70px;" class="text-center">ID</th>
+                            <th>Tên Vai trò</th>
+                            <th>Mô tả / Phạm vi trách nhiệm</th>
+                            <th class="text-center">Số tài khoản</th>
+                            <th>Phân hệ chính được truy cập</th>
+                            <th style="width: 170px;" class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var role in Model)
+                        {
+                            var count = role.TbAccounts?.Count ?? 0;
+                            <tr>
+                                <td class="text-center fw-bold text-muted">#@role.RoleId</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @switch (role.RoleId)
+                                        {
+                                            case 1:
+                                                <span class="badge bg-danger text-white px-2.5 py-1.5 shadow-sm"><i class="bi bi-shield-lock-fill me-1"></i> @role.RoleName</span>
+                                                break;
+                                            case 2:
+                                                <span class="badge bg-primary-subtle text-primary border border-primary px-2.5 py-1.5"><i class="bi bi-person-gear me-1"></i> @role.RoleName</span>
+                                                break;
+                                            case 3:
+                                                <span class="badge bg-secondary-subtle text-secondary border px-2.5 py-1.5"><i class="bi bi-person-heart me-1"></i> @role.RoleName</span>
+                                                break;
+                                            case 4:
+                                                <span class="badge bg-info-subtle text-info-emphasis border border-info px-2.5 py-1.5"><i class="bi bi-mortarboard-fill me-1"></i> @role.RoleName</span>
+                                                break;
+                                            case 5:
+                                                <span class="badge bg-warning-subtle text-dark border border-warning px-2.5 py-1.5"><i class="bi bi-calendar2-check-fill me-1"></i> @role.RoleName</span>
+                                                break;
+                                            case 6:
+                                                <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1.5"><i class="bi bi-heart-pulse-fill me-1"></i> @role.RoleName</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-light text-dark border px-2.5 py-1.5"><i class="bi bi-tag me-1"></i> @role.RoleName</span>
+                                                break;
+                                        }
+                                        @if (role.RoleId == 1 || role.RoleId == 6)
+                                        {
+                                            <span class="badge bg-dark-subtle text-dark-emphasis small">Hệ thống</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(role.Description))
+                                    {
+                                        <span class="text-dark small">@role.Description</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic">Chưa có mô tả chi tiết</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@role.RoleId" class="text-decoration-none" title="Xem danh sách tài khoản thuộc vai trò này">
+                                        <span class="badge @(count > 0 ? "bg-primary-subtle text-primary border border-primary" : "bg-light text-muted border") rounded-pill px-3 py-1">
+                                            <i class="bi bi-people me-1"></i>@count tài khoản
+                                        </span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @if (role.RoleId == 1)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border">Toàn quyền Admin</span>
+                                            <span class="badge bg-secondary-subtle text-secondary border">Hệ thống & Cấu hình</span>
+                                        }
+                                        else if (role.RoleId == 6)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border">Khám sàng lọc</span>
+                                            <span class="badge bg-success-subtle text-success border">Lấy máu & Cấp mã</span>
+                                            <span class="badge bg-primary-subtle text-primary border">Kho máu dự trữ</span>
+                                        }
+                                        else if (role.RoleId == 2 || role.RoleId == 5)
+                                        {
+                                            <span class="badge bg-warning-subtle text-dark border">Bàn đón tiếp / Check-in</span>
+                                            <span class="badge bg-info-subtle text-dark border">Hồ sơ & Đăng ký</span>
+                                            <span class="badge bg-secondary-subtle text-secondary border">Quà tặng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark border">Cổng TNV</span>
+                                            <span class="badge bg-light text-dark border">Xem chứng nhận cá nhân</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@role.RoleId" class="btn btn-outline-info" title="Xem chi tiết tài khoản">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@role.RoleId" class="btn btn-outline-primary" title="Sửa vai trò">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        @if (role.RoleId != 1 && role.RoleId != 6)
+                                        {
+                                            <form asp-action="Delete" asp-route-id="@role.RoleId" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa vai trò \'@role.RoleName\'?');">
+                                                <button type="submit" class="btn btn-outline-danger" title="Xóa vai trò">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-outline-secondary disabled" title="Vai trò hệ thống không được xóa">
+                                                <i class="bi bi-shield-lock"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: MA TRẬN PHÂN QUYỀN HỆ THỐNG -->
+    <div class="tab-pane fade" id="matrixPane" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-shield-check me-2"></i>Ma Trận Phân Quyền Chi Tiết Theo Phân Hệ</h5>
+                        <small class="text-muted">Bảng tra cứu trực quan quyền hạn truy cập của từng vai trò đối với các chức năng</small>
+                    </div>
+                    <span class="badge bg-light text-dark border"><i class="bi bi-info-circle me-1"></i>Tự động áp dụng theo vai trò</span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start" style="width: 280px;">Chức năng / Phân hệ</th>
+                            <th style="width: 150px;" class="bg-danger-subtle text-danger">Quản trị viên<br><small class="fw-normal">RoleId: 1</small></th>
+                            <th style="width: 150px;" class="bg-success-subtle text-success">Bác sĩ / Y tế<br><small class="fw-normal">RoleId: 6</small></th>
+                            <th style="width: 150px;" class="bg-warning-subtle text-dark">Ban tổ chức / NV<br><small class="fw-normal">RoleId: 2, 5</small></th>
+                            <th style="width: 150px;" class="bg-info-subtle text-dark">Sinh viên / TNV<br><small class="fw-normal">RoleId: 3, 4</small></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-speedometer2 text-primary me-2"></i>Bảng điều khiển (Dashboard)</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-qr-code-scan text-danger me-2"></i>Bàn đón tiếp & Điểm danh</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Khám sàng lọc y tế</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i><br><small class="text-success fw-bold">Chuyên môn chính</small></td>
+                            <td><i class="bi bi-eye text-primary"></i> <small class="text-muted">Chỉ xem</small></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-droplet-half text-danger me-2"></i>Bàn lấy máu & Cấp mã chứng nhận</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i><br><small class="text-success fw-bold">Chuyên môn chính</small></td>
+                            <td><i class="bi bi-eye text-primary"></i> <small class="text-muted">Chỉ xem</small></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-box-seam-fill text-secondary me-2"></i>Kho máu dự trữ</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-eye text-primary"></i> <small class="text-muted">Chỉ xem</small></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-person-lines-fill text-info me-2"></i>Hồ sơ Sinh viên & Lịch đăng ký</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i><br><small class="text-info fw-bold">Hồ sơ cá nhân</small></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-calendar2-heart text-danger me-2"></i>Quản trị Chiến dịch hiến máu</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-eye text-primary"></i> <small class="text-muted">Chỉ xem</small></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-eye text-primary"></i> <small class="text-muted">Xem đăng ký</small></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-newspaper text-primary me-2"></i>Truyền thông & Tin tức / Bình luận</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-semibold"><i class="bi bi-award-fill text-warning me-2"></i>Báo cáo & Điểm rèn luyện</td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-check-circle-fill text-success fs-5"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr class="table-warning">
+                            <td class="text-start fw-bold"><i class="bi bi-people-fill text-danger me-2"></i>Quản lý Tài khoản (Accounts)</td>
+                            <td><i class="bi bi-check-circle-fill text-danger fs-5"></i><br><small class="fw-bold text-danger">Toàn quyền</small></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr class="table-danger">
+                            <td class="text-start fw-bold"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Quản lý Phân quyền (Roles & Matrix)</td>
+                            <td><i class="bi bi-check-circle-fill text-danger fs-5"></i><br><small class="fw-bold text-danger">Toàn quyền</small></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                        <tr class="table-secondary">
+                            <td class="text-start fw-bold"><i class="bi bi-gear-fill text-secondary me-2"></i>Cấu hình hệ thống (Settings)</td>
+                            <td><i class="bi bi-check-circle-fill text-danger fs-5"></i><br><small class="fw-bold text-danger">Toàn quyền</small></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                            <td><i class="bi bi-dash-circle text-muted"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

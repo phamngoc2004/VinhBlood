@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VinhBlood.Controllers;
 using VinhBlood.Models;
+using VinhBlood.Utilities;
 
 namespace VinhBlood.Areas.Admin.Controllers
 {
@@ -19,6 +20,12 @@ namespace VinhBlood.Areas.Admin.Controllers
         // GET: Admin/Accounts
         public async Task<IActionResult> Index(int? roleId, string? search)
         {
+            if (!Function.IsAdmin(HttpContext.Session))
+            {
+                TempData["ErrorMessage"] = "Bạn không có quyền truy cập vào mục Quản lý tài khoản!";
+                return RedirectToAction("Index", "Home", new { area = "" });
+            }
+
             var query = _context.TbAccounts
                 .Include(a => a.Role)
                 .AsQueryable();
@@ -48,6 +55,7 @@ namespace VinhBlood.Areas.Admin.Controllers
         // GET: Admin/Accounts/Create
         public async Task<IActionResult> Create()
         {
+            if (!Function.IsAdmin(HttpContext.Session)) return RedirectToAction("Index", "Home", new { area = "" });
             ViewBag.RoleId = new SelectList(await _context.TbRoles.ToListAsync(), "RoleId", "RoleName");
             return View();
         }
@@ -57,6 +65,7 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TbAccount account, string password)
         {
+            if (!Function.IsAdmin(HttpContext.Session)) return RedirectToAction("Index", "Home", new { area = "" });
             if (string.IsNullOrWhiteSpace(password))
             {
                 ModelState.AddModelError("PasswordHash", "Vui lòng nhập mật khẩu cho tài khoản!");
@@ -88,6 +97,7 @@ namespace VinhBlood.Areas.Admin.Controllers
         // GET: Admin/Accounts/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
+            if (!Function.IsAdmin(HttpContext.Session)) return RedirectToAction("Index", "Home", new { area = "" });
             if (id == null) return NotFound();
 
             var account = await _context.TbAccounts.FindAsync(id);
@@ -102,6 +112,7 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, TbAccount account, string? newPassword)
         {
+            if (!Function.IsAdmin(HttpContext.Session)) return RedirectToAction("Index", "Home", new { area = "" });
             if (id != account.AccountId) return NotFound();
 
             var existing = await _context.TbAccounts.FindAsync(id);
@@ -158,6 +169,7 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(int id)
         {
+            if (!Function.IsAdmin(HttpContext.Session)) return RedirectToAction("Index", "Home", new { area = "" });
             var account = await _context.TbAccounts.FindAsync(id);
             if (account != null)
             {
@@ -266,6 +278,7 @@ namespace VinhBlood.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (!Function.IsAdmin(HttpContext.Session)) return RedirectToAction("Index", "Home", new { area = "" });
             int? currentId = HttpContext.Session.GetInt32("AccountId");
             if (currentId == id)
             {

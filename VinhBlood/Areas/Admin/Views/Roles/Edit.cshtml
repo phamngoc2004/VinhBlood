@@ -1,0 +1,89 @@
+@model VinhBlood.Models.TbRole
+@{
+    ViewData["Title"] = "Chỉnh Sửa Vai Trò";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    bool isSystemRole = Model.RoleId == 1 || Model.RoleId == 6;
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách vai trò
+    </a>
+    <h2 class="fw-bold"><i class="bi bi-pencil-square text-danger me-2"></i>Chỉnh Sửa Vai Trò / Phân Quyền</h2>
+    <p class="text-muted">Cập nhật thông tin vai trò: <strong>@Model.RoleName</strong> (ID: #@Model.RoleId)</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="RoleId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                @if (isSystemRole)
+                {
+                    <div class="alert alert-warning border-0 rounded-3 mb-3 d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill fs-4 me-3 text-warning"></i>
+                        <div>
+                            <strong>Đây là vai trò cốt lõi của hệ thống!</strong>
+                            <div class="small">Tên vai trò gắn liền với các ràng buộc kiểm tra quyền tự động của VinhBlood, bạn nên giữ nguyên hoặc chỉ chỉnh sửa phần mô tả.</div>
+                        </div>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="RoleName" class="form-label fw-semibold">Tên vai trò <span class="text-danger">*</span></label>
+                    @if (Model.RoleId == 1)
+                    {
+                        <input asp-for="RoleName" class="form-control bg-light" readonly />
+                    }
+                    else
+                    {
+                        <input asp-for="RoleName" class="form-control" required />
+                    }
+                    <span asp-validation-for="RoleName" class="text-danger"></span>
+                    @if (Model.RoleId == 1)
+                    {
+                        <small class="text-muted">Tên vai trò Admin được khóa để đảm bảo an toàn truy cập hệ thống.</small>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label fw-semibold">Mô tả nhiệm vụ & Phạm vi quyền hạn</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả cụ thể nhiệm vụ của vai trò..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-custom rounded-pill px-4">
+                        <i class="bi bi-check-circle me-1"></i> Cập nhật thay đổi
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-light">
+            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-shield-shaded me-2 text-danger"></i>Thông tin vai trò</h5>
+            <div class="mb-2">
+                <span class="text-muted small d-block">Mã định danh (RoleId):</span>
+                <strong>#@Model.RoleId</strong>
+            </div>
+            <div class="mb-2">
+                <span class="text-muted small d-block">Tên hiện tại:</span>
+                <strong class="text-danger">@Model.RoleName</strong>
+            </div>
+            <div class="mb-3">
+                <span class="text-muted small d-block">Số tài khoản đang sử dụng:</span>
+                <span class="badge bg-primary-subtle text-primary border border-primary px-2.5 py-1">
+                    @(Model.TbAccounts?.Count ?? 0) tài khoản
+                </span>
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.RoleId" class="btn btn-outline-primary btn-sm rounded-pill w-100">
+                <i class="bi bi-people-fill me-1"></i> Xem danh sách tài khoản thuộc vai trò
+            </a>
+        </div>
+    </div>
+</div>

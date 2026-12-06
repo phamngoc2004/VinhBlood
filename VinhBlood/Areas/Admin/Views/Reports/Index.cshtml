@@ -1,7 +1,7 @@
 @model List<VinhBlood.Models.TbDonation>
 @using VinhBlood.Utilities
 @{
-    ViewData["Title"] = "Báo Cáo Thống Kê và Điểm Rèn Luyện";
+    ViewData["Title"] = "Báo Cáo Thống Kê Và Điểm Rèn Luyện";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
     int rank = 1;
     int stt = 1;
@@ -22,6 +22,9 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
+        <a asp-area="Admin" asp-controller="Analytics" asp-action="Index" class="btn btn-outline-danger rounded-pill px-3 shadow-sm">
+            <i class="bi bi-pie-chart-fill me-1"></i> Biểu đồ phân tích chuyên sâu &rarr;
+        </a>
         <a asp-action="ExportTrainingPoints" asp-route-campaignId="@ViewBag.SelectedCampaignId" class="btn btn-success rounded-pill px-4 shadow-sm fw-bold">
             <i class="bi bi-file-earmark-excel-fill me-1"></i> Xuất File Điểm Rèn Luyện (Excel)
         </a>

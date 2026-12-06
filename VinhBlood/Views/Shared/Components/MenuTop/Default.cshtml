@@ -15,15 +15,29 @@
                     <span>@item.Title</span>
                 </a>
                 <ul class="dropdown-menu shadow-lg border-0" aria-labelledby="menuDropdown_@item.MenuId">
-                    @foreach (var sub in Model.Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder))
+                    @{
+                        var subItems = Model.Where(m => m.ParentId == item.MenuId).OrderBy(m => m.SortOrder).ToList();
+                        bool isBloodMenu = item.Title != null && (item.Title.Contains("Hiến máu") || item.Title.Contains("Hien mau"));
+                        bool hasSurvey = subItems.Any(s => s.Url != null && s.Url.Contains("HealthDeclaration"));
+                    }
+                    @foreach (var sub in subItems)
                     {
                         <li>
-                            <a class="dropdown-item" href="@sub.Url" target="@sub.Target">
+                            <a class="dropdown-item py-2" href="@sub.Url" target="@sub.Target">
                                 @if (!string.IsNullOrEmpty(sub.Icon))
                                 {
-                                    <i class="bi @sub.Icon text-danger"></i>
+                                    <i class="bi @sub.Icon text-danger me-2"></i>
                                 }
                                 <span>@sub.Title</span>
+                            </a>
+                        </li>
+                    }
+                    @if (isBloodMenu && !hasSurvey)
+                    {
+                        <li>
+                            <a class="dropdown-item py-2" href="/Campaign/HealthDeclaration">
+                                <i class="bi bi-clipboard2-pulse text-danger me-2"></i>
+                                <span>Phiếu khảo sát sức khỏe</span>
                             </a>
                         </li>
                     }

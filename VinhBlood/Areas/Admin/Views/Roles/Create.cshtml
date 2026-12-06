@@ -1,0 +1,56 @@
+@model VinhBlood.Models.TbRole
+@{
+    ViewData["Title"] = "Thêm Vai Trò Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-2">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách vai trò
+    </a>
+    <h2 class="fw-bold"><i class="bi bi-plus-circle text-danger me-2"></i>Thêm Vai Trò / Phân Quyền Mới</h2>
+    <p class="text-muted">Định nghĩa vai trò mới và phạm vi nhiệm vụ của người dùng trong hệ thống VinhBlood</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="RoleName" class="form-label fw-semibold">Tên vai trò <span class="text-danger">*</span></label>
+                    <input asp-for="RoleName" class="form-control" placeholder="Ví dụ: Kỹ thuật viên xét nghiệm, Tình nguyện viên hậu cần..." required />
+                    <span asp-validation-for="RoleName" class="text-danger"></span>
+                    <small class="text-muted">Tên vai trò nên ngắn gọn, rõ ràng và không được trùng với các vai trò đã có.</small>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label fw-semibold">Mô tả nhiệm vụ & Phạm vi quyền hạn</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả cụ thể vai trò này chịu trách nhiệm gì, được phép thao tác trên những phân hệ nào trong hệ thống..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-custom rounded-pill px-4">
+                        <i class="bi bi-check-circle me-1"></i> Lưu vai trò mới
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-light">
+            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-info-circle me-2"></i>Lưu ý về Phân quyền</h5>
+            <ul class="text-muted small ps-3 mb-0">
+                <li class="mb-2"><strong>Vai trò Quản trị viên (Admin):</strong> Nắm toàn quyền cao nhất trên mọi phân hệ hệ thống.</li>
+                <li class="mb-2"><strong>Vai trò Bác sĩ / Y tế:</strong> Có thẩm quyền y khoa thực hiện Khám sàng lọc và Lấy máu.</li>
+                <li class="mb-2"><strong>Vai trò Ban tổ chức / Nhân viên:</strong> Phụ trách Bàn đón tiếp, quét mã CCCD/MSSV, ghi nhận đăng ký và quản lý quà tặng.</li>
+                <li class="mb-2"><strong>Vai trò Sinh viên / TNV:</strong> Xem thông tin cá nhân, lịch hẹn và nhận mã chứng nhận điện tử.</li>
+                <li>Sau khi tạo vai trò, bạn có thể chuyển qua mục <strong>Quản lý tài khoản</strong> để gán vai trò này cho các tài khoản tương ứng.</li>
+            </ul>
+        </div>
+    </div>
+</div>

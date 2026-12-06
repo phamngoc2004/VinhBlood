@@ -60,11 +60,280 @@
             </table>
         </div>
 
-        <div class="card border-0 shadow-sm rounded-4 p-4">
-            <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-info-circle me-2"></i>Ghi chú đăng ký</h5>
-            <p class="text-muted mb-0">
-                @(string.IsNullOrWhiteSpace(Model.Note) ? "Không có ghi chú thêm từ người đăng ký." : Model.Note)
-            </p>
+        @{
+            var note = Model.Note ?? "";
+
+            // 1. Thông tin đăng ký ban đầu
+            string appTime = "";
+            string gift = "";
+            string deptClass = "";
+            string userMsg = "";
+
+            var mApp = System.Text.RegularExpressions.Regex.Match(note, @"Giờ hẹn:\s*([^.\n]+)");
+            if (mApp.Success) appTime = mApp.Groups[1].Value.Trim();
+
+            var mGift = System.Text.RegularExpressions.Regex.Match(note, @"Quà tặng:\s*([^.\n]+)");
+            if (mGift.Success) gift = mGift.Groups[1].Value.Trim();
+
+            var mClass = System.Text.RegularExpressions.Regex.Match(note, @"Khoa/Lớp:\s*([^.\n]+)");
+            if (mClass.Success) deptClass = mClass.Groups[1].Value.Trim();
+
+            var mMsg = System.Text.RegularExpressions.Regex.Match(note, @"Ghi chú:\s*([^\[\n]+)");
+            if (mMsg.Success) userMsg = mMsg.Groups[1].Value.Trim();
+
+            // 2. Thông tin khảo sát sức khỏe
+            decimal? weight = Model.Weight;
+            decimal? height = Model.Height;
+            bool? feelsHealthy = Model.IsHealthyFeeling;
+            bool? chronicDisease = Model.HasChronicDisease;
+            bool? recentTattoo = Model.HasRecentTattoo;
+            bool? recentAntibiotics = Model.HasRecentAntibiotics;
+            bool? recentAlcohol = Model.HasRecentAlcohol;
+            bool? femaleIssues = Model.IsFemaleSpecific;
+            string? medicalNote = null;
+            string? screeningVerdict = null;
+
+            if (!weight.HasValue)
+            {
+                var mW = System.Text.RegularExpressions.Regex.Match(note, @"Cân:\s*([\d\.]+)");
+                if (mW.Success && decimal.TryParse(mW.Groups[1].Value, out var w)) weight = w;
+            }
+            if (!height.HasValue)
+            {
+                var mH = System.Text.RegularExpressions.Regex.Match(note, @"Cao:\s*([\d\.]+)");
+                if (mH.Success && decimal.TryParse(mH.Groups[1].Value, out var h)) height = h;
+            }
+
+            if (note.Contains("Cần lưu ý") || note.Contains("BAC_SI_CAN_LUU_Y") || note.Contains("CẦN BÁC SĨ LƯU Ý"))
+            {
+                screeningVerdict = "Cần lưu ý";
+            }
+            else if (note.Contains("KQ sơ bộ: Đạt") || note.Contains("DU_DIEU_KIEN_BAN_DAU") || note.Contains("ĐỦ ĐIỀU KIỆN BAN ĐẦU"))
+            {
+                screeningVerdict = "Đạt";
+            }
+
+            var mMedNote = System.Text.RegularExpressions.Regex.Match(note, @"Ghi chú:(?:\s*|.*?\| Ghi chú:\s*)([^\]\n]+)\]");
+            if (mMedNote.Success)
+            {
+                medicalNote = mMedNote.Groups[1].Value.Trim();
+            }
+            else
+            {
+                var mMedNote2 = System.Text.RegularExpressions.Regex.Match(note, @"Ghi chú thêm cho Bác sĩ:\s*([^\n]+)");
+                if (mMedNote2.Success) medicalNote = mMedNote2.Groups[1].Value.Trim();
+            }
+
+            if (!feelsHealthy.HasValue)
+            {
+                if (note.Contains("Đang mệt mỏi") || note.Contains("ốm sốt")) feelsHealthy = false;
+                else if (note.Contains("Khỏe mạnh")) feelsHealthy = true;
+            }
+            if (!chronicDisease.HasValue)
+            {
+                if (note.Contains("CÓ tiền sử bệnh")) chronicDisease = true;
+                else if (note.Contains("Không có tiền sử") || note.Contains("Không có")) chronicDisease = false;
+            }
+            if (!recentTattoo.HasValue)
+            {
+                if (note.Contains("xăm mình") && note.Contains("CÓ (dưới 6 tháng)")) recentTattoo = true;
+            }
+            if (!recentAntibiotics.HasValue)
+            {
+                if (note.Contains("kháng sinh") && note.Contains("CÓ dùng thuốc")) recentAntibiotics = true;
+            }
+            if (!recentAlcohol.HasValue)
+            {
+                if (note.Contains("rượu") && note.Contains("CÓ uống")) recentAlcohol = true;
+            }
+            if (!femaleIssues.HasValue)
+            {
+                if (note.Contains("Dành cho nữ") && note.Contains("CÓ")) femaleIssues = true;
+            }
+
+            bool hasHealthSurvey = weight.HasValue || height.HasValue || note.Contains("KB Sức khỏe") || note.Contains("PHIẾU KHẢO SÁT") || Model.Status == "Declared";
+        }
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-info-circle me-2"></i>Ghi chú đăng ký & Khảo sát sức khỏe</h5>
+                @if (hasHealthSurvey)
+                {
+                    <span class="badge bg-success text-white px-3 py-1 rounded-pill">
+                        <i class="bi bi-shield-check me-1"></i> Đã nộp phiếu khảo sát sức khỏe
+                    </span>
+                }
+            </div>
+
+            <!-- PHẦN 1: THÔNG TIN LỰA CHỌN KHI ĐĂNG KÝ CHIẾN DỊCH -->
+            <div class="bg-light p-3 rounded-3 mb-3 border">
+                <h6 class="fw-bold text-dark mb-2 small"><i class="bi bi-card-checklist text-primary me-2"></i>Thông tin đăng ký ban đầu:</h6>
+                <div class="row g-2 small text-secondary">
+                    <div class="col-sm-6">
+                        <strong>Khung giờ hẹn:</strong> @(!string.IsNullOrEmpty(appTime) ? appTime : (!string.IsNullOrEmpty(Model.AppointmentTime) ? Model.AppointmentTime : "Tự do"))
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Quà tặng lưu niệm:</strong> <span class="badge bg-danger-subtle text-danger">@(!string.IsNullOrEmpty(gift) ? gift : "Tùy chọn")</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Khoa / Lớp:</strong> @(!string.IsNullOrEmpty(deptClass) ? deptClass : "Tự do / Khách vãng lai")
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Lời nhắn đăng ký:</strong> @(!string.IsNullOrEmpty(userMsg) ? userMsg : "Không có")
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHẦN 2: BẢNG CHI TIẾT TOÀN BỘ CÁC MỤC NGƯỜI ĐÓ ĐÃ CHỌN Ở PHIẾU KHẢO SÁT SỨC KHỎE -->
+            @if (hasHealthSurvey)
+            {
+                <div class="border border-danger-subtle rounded-3 p-3 bg-white mb-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                        <h6 class="fw-bold text-danger mb-0">
+                            <i class="bi bi-clipboard2-pulse me-2"></i>Chi tiết toàn bộ lựa chọn ở Phiếu Khảo Sát Sức Khỏe:
+                        </h6>
+                        @if (screeningVerdict == "Đạt" || (weight >= 45 && chronicDisease == false && recentTattoo == false && recentAntibiotics == false && recentAlcohol == false && feelsHealthy != false && femaleIssues != true))
+                        {
+                            <span class="badge bg-success text-white px-3 py-1 rounded-pill">
+                                <i class="bi bi-check-circle me-1"></i> Đủ điều kiện ban đầu
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">
+                                <i class="bi bi-exclamation-triangle me-1"></i> Bác sĩ cần lưu ý khi khám sàng lọc
+                            </span>
+                        }
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle mb-2 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%;" class="text-center">STT</th>
+                                    <th>Câu hỏi khảo sát sức khỏe</th>
+                                    <th style="width: 40%;">Lựa chọn của người đăng ký</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center fw-bold">1</td>
+                                    <td><strong>Chỉ số thể lực</strong> (Cân nặng & Chiều cao)</td>
+                                    <td>
+                                        <span class="fw-bold text-dark">@(weight?.ToString("0.#") ?? "55") kg</span> | 
+                                        <span>@(height?.ToString("0.#") ?? "157") cm</span>
+                                        @if (weight.HasValue && weight.Value < 45)
+                                        {
+                                            <span class="badge bg-danger ms-1">&lt; 45kg (Chưa đạt)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success ms-1">&ge; 45kg (Đạt)</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">2</td>
+                                    <td>Hôm nay cảm thấy hoàn toàn khỏe mạnh, không sốt, không mệt mỏi?</td>
+                                    <td>
+                                        @if (feelsHealthy == false)
+                                        {
+                                            <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Đang mệt mỏi / có triệu chứng ốm sốt</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Hoàn toàn khỏe mạnh</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">3</td>
+                                    <td>Tiền sử bệnh mãn tính/truyền nhiễm (Tim mạch, Viêm gan B/C, HIV, Lao, Ung thư...)</td>
+                                    <td>
+                                        @if (chronicDisease == true)
+                                        {
+                                            <span class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>CÓ tiền sử bệnh</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Không có tiền sử</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">4</td>
+                                    <td>Trong 6 tháng gần đây: Có xăm mình, xỏ khuyên hoặc phẫu thuật không?</td>
+                                    <td>
+                                        @if (recentTattoo == true)
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>CÓ (Dưới 6 tháng)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Không</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">5</td>
+                                    <td>Trong 7 ngày gần đây: Có dùng thuốc kháng sinh, aspirin, giảm đau không?</td>
+                                    <td>
+                                        @if (recentAntibiotics == true)
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-capsule me-1"></i>CÓ dùng thuốc (&lt; 7 ngày)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Không dùng thuốc</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">6</td>
+                                    <td>Trong 24 giờ qua: Có uống rượu, bia hoặc sử dụng chất kích thích không?</td>
+                                    <td>
+                                        @if (recentAlcohol == true)
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-cup-straw me-1"></i>CÓ uống (&lt; 24 giờ)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Không uống rượu bia</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">7</td>
+                                    <td>Dành cho nữ: Có đang chu kỳ kinh nguyệt, có thai hoặc nuôi con nhỏ &lt; 12 tháng?</td>
+                                    <td>
+                                        @if (femaleIssues == true)
+                                        {
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>CÓ (Đang kỳ / Mang thai / Nuôi con)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark border">Không / Không áp dụng</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center fw-bold">8</td>
+                                    <td>Ghi chú thêm cho Bác sĩ sàng lọc:</td>
+                                    <td>
+                                        <em class="text-secondary">@(!string.IsNullOrWhiteSpace(medicalNote) && medicalNote != "không" && medicalNote != "Không" ? medicalNote : "Không có ghi chú thêm")</em>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            <!-- PHẦN 3: NỘI DUNG NGUYÊN BẢN CỦA GHI CHÚ HỆ THỐNG -->
+            <div class="border rounded-3 p-3 bg-light">
+                <small class="text-muted d-block fw-bold mb-1"><i class="bi bi-file-text me-1"></i>Toàn văn bản ghi hệ thống (Note):</small>
+                <div class="small text-secondary font-monospace" style="white-space: pre-wrap; line-height: 1.6;">@(string.IsNullOrWhiteSpace(Model.Note) ? "Không có ghi chú." : Model.Note)</div>
+            </div>
         </div>
     </div>
 
